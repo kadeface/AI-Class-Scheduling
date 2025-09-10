@@ -13,6 +13,8 @@ import { K12ConstraintChecker } from './k12-constraint-checker';
 import { K12ScoreOptimizer } from './k12-score-optimizer';
 import { K12RoomAllocator } from './k12-room-allocator';
 import { PeriodTimeConfig } from '../../models/PeriodTimeConfig';
+// 🆕 新增：导入OR-Tools引擎
+import { ORToolsSchedulingEngine, ORToolsScheduleResult } from './ortools-scheduling-engine';
 
 
 // 🆕 新增：分离时间维度和班级维度的类型定义
@@ -663,7 +665,7 @@ export class K12SchedulingEngine {
   private generateFinalResult(): K12ScheduleResult {
     const assignedCount = this.currentAssignments.size;
     
-    // 🔧 修复：计算总需要的课时数，而不是教学计划数量
+    // �� 修复：计算总需要的课时数，而不是教学计划数量
     const totalRequiredHours = this.calculateTotalRequiredHours();
     const unassignedCount = Math.max(0, totalRequiredHours - assignedCount);
 

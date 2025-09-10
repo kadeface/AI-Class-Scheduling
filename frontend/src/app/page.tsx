@@ -7,19 +7,7 @@
  */
 
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { 
-  Users, 
-  GraduationCap, 
-  School, 
-  BookOpen, 
-  MapPin, 
-  Calendar,
-  TrendingUp,
-  Activity,
-  Clock
-} from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 /**
@@ -43,7 +31,7 @@ const StatCard = ({
         <p className="text-2xl font-bold text-gray-900 dark:text-white">{value}</p>
         {trend && (
           <p className="text-sm text-green-600 dark:text-green-400 flex items-center mt-1">
-            <TrendingUp className="h-4 w-4 mr-1" />
+            <span className="mr-1">↗</span>
             {trend}
           </p>
         )}
@@ -63,40 +51,40 @@ const QuickActions = () => (
     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">快捷操作</h3>
     <div className="grid grid-cols-2 gap-3">
       <Link href="/management/users" className="w-full">
-        <Button variant="outline" className="justify-start h-auto p-4 w-full">
-          <Users className="h-5 w-5 mr-2" />
+        <div className="inline-flex items-center justify-start whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 border border-gray-300 bg-white shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-white h-auto p-4 w-full">
+          <span className="h-5 w-5 mr-2">👥</span>
           <div className="text-left">
             <div className="font-medium">用户管理</div>
             <div className="text-xs text-gray-500">添加或编辑用户</div>
           </div>
-        </Button>
+        </div>
       </Link>
       <Link href="/management/teachers" className="w-full">
-        <Button variant="outline" className="justify-start h-auto p-4 w-full">
-          <GraduationCap className="h-5 w-5 mr-2" />
+        <div className="inline-flex items-center justify-start whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 border border-gray-300 bg-white shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-white h-auto p-4 w-full">
+          <span className="h-5 w-5 mr-2">🎓</span>
           <div className="text-left">
             <div className="font-medium">教师管理</div>
             <div className="text-xs text-gray-500">管理教师信息</div>
           </div>
-        </Button>
+        </div>
       </Link>
       <Link href="/management/schedules/integrated" className="w-full">
-        <Button variant="outline" className="justify-start h-auto p-4 w-full">
-          <Calendar className="h-5 w-5 mr-2" />
+        <div className="inline-flex items-center justify-start whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 border border-gray-300 bg-white shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-white h-auto p-4 w-full">
+          <span className="h-5 w-5 mr-2">📅</span>
           <div className="text-left">
             <div className="font-medium">智能排课</div>
             <div className="text-xs text-gray-500">自动生成课表</div>
           </div>
-        </Button>
+        </div>
       </Link>
       <Link href="/reports" className="w-full">
-        <Button variant="outline" className="justify-start h-auto p-4 w-full">
-          <Activity className="h-5 w-5 mr-2" />
+        <div className="inline-flex items-center justify-start whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 border border-gray-300 bg-white shadow-sm hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:hover:bg-gray-700 dark:text-white h-auto p-4 w-full">
+          <span className="h-5 w-5 mr-2">📊</span>
           <div className="text-left">
             <div className="font-medium">查看报表</div>
             <div className="text-xs text-gray-500">统计分析</div>
           </div>
-        </Button>
+        </div>
       </Link>
     </div>
   </div>
@@ -122,7 +110,7 @@ const RecentActivity = () => (
             <p className="text-xs text-gray-500 dark:text-gray-400">{item.detail}</p>
           </div>
           <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-            <Clock className="h-3 w-3 mr-1" />
+            <span className="h-3 w-3 mr-1">🕐</span>
             {item.time}
           </div>
         </div>
@@ -159,28 +147,28 @@ export default function Home() {
       <div className="space-y-6">
         {/* 统计概览 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard
-            title="教师数量"
-            value={stats.teacherCount.toString()}
-            icon={GraduationCap}
-            trend="+3 本月"
-          />
-          <StatCard
-            title="班级数量"
-            value={stats.classCount.toString()}
-            icon={School}
-          />
-          <StatCard
-            title="课程数量"
-            value={stats.courseCount.toString()}
-            icon={BookOpen}
-            trend="+2 本月"
-          />
-          <StatCard
-            title="课室数量"
-            value={stats.roomCount.toString()}
-            icon={MapPin}
-          />
+        <StatCard
+          title="教师数量"
+          value={stats.teacherCount.toString()}
+          icon={() => <span className="h-6 w-6">🎓</span>}
+          trend="+3 本月"
+        />
+        <StatCard
+          title="班级数量"
+          value={stats.classCount.toString()}
+          icon={() => <span className="h-6 w-6">🏫</span>}
+        />
+        <StatCard
+          title="课程数量"
+          value={stats.courseCount.toString()}
+          icon={() => <span className="h-6 w-6">📚</span>}
+          trend="+2 本月"
+        />
+        <StatCard
+          title="课室数量"
+          value={stats.roomCount.toString()}
+          icon={() => <span className="h-6 w-6">📍</span>}
+        />
         </div>
 
         {/* 主要内容区域 */}
@@ -195,13 +183,13 @@ export default function Home() {
 
         {/* 欢迎信息 */}
         <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-white">
-          <h2 className="text-xl font-bold mb-2">欢迎使用长师附小智能排课系统</h2>
+          <h2 className="text-xl font-bold mb-2">欢迎使用开平市教师发展中心智能排课系统</h2>
           <p className="text-blue-100 mb-4">
             这是一个面向K-12阶段的智能排课与场室管理系统，提供完整的教务管理解决方案。
           </p>
-          <Button variant="secondary" size="sm">
+          <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-50 bg-gray-100 text-gray-900 shadow-sm hover:bg-gray-200 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 h-8 rounded-md px-3 text-xs">
             查看使用指南
-          </Button>
+          </button>
         </div>
       </div>
     </DashboardLayout>

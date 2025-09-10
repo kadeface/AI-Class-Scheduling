@@ -118,6 +118,9 @@ export default function IntegratedSchedulePage() {
   const [selectedRulesId, setSelectedRulesId] = useState<string>('');
   const [isLoadingRules, setIsLoadingRules] = useState(false);
   
+  // 算法选择状态
+  const [selectedAlgorithm, setSelectedAlgorithm] = useState<string>('auto');
+  
   // 时间段配置状态
   const [periodTimeConfigs, setPeriodTimeConfigs] = useState<PeriodTimeConfig[]>([]);
   const [isLoadingPeriodTimes, setIsLoadingPeriodTimes] = useState(false);
@@ -428,7 +431,7 @@ export default function IntegratedSchedulePage() {
       const requestBody: any = {
         academicYear: filters.academicYear,
         semester: filters.semester,
-        algorithm: 'balanced' // 使用均衡模式
+        algorithm: selectedAlgorithm === 'auto' ? 'balanced' : selectedAlgorithm // 根据选择设置算法
       };
 
       // 如果选择了特定规则，添加到请求中
@@ -713,6 +716,21 @@ export default function IntegratedSchedulePage() {
               )}
             </div>
 
+            <div className="flex items-center gap-2 min-w-0">
+              <label className="text-sm font-medium whitespace-nowrap">算法:</label>
+              <Select 
+                value={selectedAlgorithm} 
+                onValueChange={setSelectedAlgorithm}
+                options={[
+                  { value: "auto", label: "智能选择 (推荐)" },
+                  { value: "k12", label: "K12算法" }
+                  // OR-Tools算法暂时禁用，因为macOS兼容性问题
+                  // { value: "ortools", label: "OR-Tools算法" }
+                ]}
+                className="w-40"
+              />
+            </div>
+
             <Separator orientation="vertical" className="h-6 hidden sm:block" />
 
             {currentTask?.status === 'running' ? (
@@ -732,28 +750,47 @@ export default function IntegratedSchedulePage() {
             )}
           </div>
 
-          {/* 排课规则信息 */}
-          {selectedRulesId && availableSchedulingRules.length > 0 && (
-            <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <Settings className="h-4 w-4 text-blue-600" />
-                  <span className="font-medium text-blue-800">当前排课规则:</span>
-                  <span className="text-blue-700">
-                    {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.name}
-                  </span>
-                  {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.isDefault && (
-                    <Badge variant="secondary" className="text-xs">默认规则</Badge>
-                  )}
+          {/* 排课规则和算法信息 */}
+          <div className="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2">
+            {/* 排课规则信息 */}
+            {selectedRulesId && availableSchedulingRules.length > 0 && (
+              <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Settings className="h-4 w-4 text-blue-600" />
+                    <span className="font-medium text-blue-800">当前排课规则:</span>
+                    <span className="text-blue-700">
+                      {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.name}
+                    </span>
+                    {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.isDefault && (
+                      <Badge variant="secondary" className="text-xs">默认规则</Badge>
+                    )}
+                  </div>
                 </div>
+                {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.description && (
+                  <p className="text-xs text-blue-600 mt-1 ml-0 sm:ml-6">
+                    {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.description}
+                  </p>
+                )}
               </div>
-              {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.description && (
-                <p className="text-xs text-blue-600 mt-1 ml-0 sm:ml-6">
-                  {availableSchedulingRules.find(rule => rule._id === selectedRulesId)?.description}
-                </p>
-              )}
+            )}
+
+            {/* 算法信息 */}
+            <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+              <div className="flex items-center gap-2 text-sm">
+                <Zap className="h-4 w-4 text-green-600" />
+                <span className="font-medium text-green-800">当前算法:</span>
+                <span className="text-green-700">
+                  {selectedAlgorithm === 'auto' ? '智能选择 (推荐)' :
+                   selectedAlgorithm === 'k12' ? 'K12算法' : '未知'}
+                </span>
+              </div>
+              <div className="text-xs text-green-600 mt-1 ml-6">
+                {selectedAlgorithm === 'auto' ? '系统自动选择最适合的算法，平衡性能和质量' :
+                 selectedAlgorithm === 'k12' ? '传统K12排课算法，稳定可靠，适合中小规模数据' : ''}
+              </div>
             </div>
-          )}
+          </div>
 
           {/* 排课进度 */}
           {currentTask && (
