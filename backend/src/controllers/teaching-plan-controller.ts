@@ -119,6 +119,13 @@ export const getTeachingPlans = async (req: Request, res: Response): Promise<voi
     // 构建查询条件
     const query: any = {};
 
+    // 默认只查活跃数据，除非明确传入isActive参数
+    if (isActive !== undefined) {
+      query.isActive = isActive === 'true' || isActive === true;
+    } else {
+      query.isActive = true;
+    }
+
     if (classId) {
       query.class = classId;
     }
@@ -133,10 +140,6 @@ export const getTeachingPlans = async (req: Request, res: Response): Promise<voi
 
     if (status) {
       query.status = status;
-    }
-
-    if (isActive !== undefined) {
-      query.isActive = isActive === 'true' || isActive === true;
     }
 
     // 如果指定了教师，查找包含该教师的教学计划
@@ -653,6 +656,68 @@ export const getCurrentPlan = async (req: Request, res: Response): Promise<void>
     const response: ApiResponse = {
       success: false,
       message: '获取当前教学计划失败',
+      error: error instanceof Error ? error.message : '服务器内部错误'
+    };
+
+    res.status(500).json(response);
+  }
+};
+
+/**
+ * 获取有教学计划的可用学年列表
+ * 
+ * Args:
+ *   req: Express请求对象
+ *   res: Express响应对象
+ * 
+ * Returns:
+ *   Promise<void>: 返回可用的学年列表
+ */
+export const getAvailableAcademicYears = async (req: Request, res: Response): Promise<void> => {
+  try {
+    console.log('🔍 开始获取可用学年...');
+    
+    // 先检查数据库连接
+    const dbState = mongoose.connection.readyState;
+    console.log('📊 数据库连接状态:', dbState === 1 ? '已连接' : '未连接');
+    
+    // 检查教学计划总数
+    const totalPlans = await TeachingPlan.countDocuments({});
+    console.log('📚 教学计划总数:', totalPlans);
+    
+    // 检查活跃的教学计划数量
+    const activePlans = await TeachingPlan.countDocuments({ isActive: true });
+    console.log('✅ 活跃教学计划数量:', activePlans);
+    
+    // 获取所有可用的教学计划学年（不限制状态）
+    const academicYears = await TeachingPlan.distinct('academicYear', {
+      isActive: true
+    });
+    
+    console.log('🎯 查询到的学年:', academicYears);
+
+    // 按学年倒序排列（最新的在前）
+    const sortedYears = academicYears.sort((a, b) => {
+      const yearA = parseInt(a.split('-')[0]);
+      const yearB = parseInt(b.split('-')[0]);
+      return yearB - yearA;
+    });
+
+    const response: ApiResponse<{ academicYears: string[] }> = {
+      success: true,
+      message: '获取可用学年成功',
+      data: {
+        academicYears: sortedYears
+      }
+    };
+
+    res.json(response);
+  } catch (error) {
+    console.error('获取可用学年错误:', error);
+    
+    const response: ApiResponse = {
+      success: false,
+      message: '获取可用学年失败',
       error: error instanceof Error ? error.message : '服务器内部错误'
     };
 

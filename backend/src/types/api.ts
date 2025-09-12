@@ -5,6 +5,23 @@
  */
 
 /**
+ * 科目时间约束接口定义
+ * 用于配置特定科目必须在特定时间段出现的约束条件
+ */
+export interface SubjectTimeConstraint {
+  subject: string;                    // 科目名称（如：语文、数学、英语）
+  requiredOccurrences: number;        // 必须出现的次数
+  timeRange: {
+    startDay: number;                 // 开始星期（1=周一，2=周二，...）
+    endDay: number;                   // 结束星期（4=周四，5=周五，...）
+  };
+  period: number;                     // 节次（7=第7节，8=第8节，...）
+  weekType: 'all' | 'odd' | 'even';  // 周次类型：全周、单周、双周
+  priority: number;                   // 优先级（数字越小优先级越高）
+  description?: string;               // 约束描述（可选）
+}
+
+/**
  * 统一API响应接口
  * 
  * Args:
@@ -544,6 +561,31 @@ export interface RoomConstraintsRequest {
 }
 
 /**
+ * 固定时间课程接口定义 (API层)
+ */
+export interface FixedTimeCourseRequest {
+  type: string;                        // 🆕 支持动态科目和固定时间课程类型
+  courseId: string;                     // 🆕 新增：课程ID，用于关联具体的课程信息
+  dayOfWeek: number;                    // 星期几 (1-7)
+  period: number;                        // 第几节课 (1-12)
+  weekType: 'all' | 'odd' | 'even';    // 周次类型
+  startWeek: number;                    // 开始周次
+  endWeek: number;                      // 结束周次
+  notes?: string;                       // 备注信息
+}
+
+/**
+ * 固定时间课程全局配置接口 (API层)
+ */
+export interface FixedTimeCoursesConfigRequest {
+  enabled: boolean;                     // 是否启用固定时间课程
+  courses: FixedTimeCourseRequest[];    // 固定时间课程列表
+  priority: boolean;                    // 是否优先于其他课程
+  allowOverride: boolean;               // 是否允许手动调整
+  conflictStrategy: 'strict' | 'flexible' | 'warning'; // 冲突处理策略
+}
+
+/**
  * 课程排列规则接口定义 (API层)
  */
 export interface CourseArrangementRulesRequest {
@@ -553,6 +595,30 @@ export interface CourseArrangementRulesRequest {
   avoidFirstLastPeriod: string[];      // 避免第一节或最后一节的科目
   coreSubjectPriority: boolean;        // 核心科目优先安排在黄金时段
   labCoursePreference: 'morning' | 'afternoon' | 'flexible'; // 实验课时间偏好
+  
+  // 新增：核心课程策略
+  coreSubjectStrategy?: {
+    enableCoreSubjectStrategy: boolean;        // 是否启用核心课程策略
+    coreSubjects: string[];                    // 核心课程列表
+    distributionMode: 'daily' | 'balanced' | 'concentrated'; // 分布模式
+    maxDailyOccurrences: number;               // 每日最大出现次数
+    minDaysPerWeek: number;                    // 每周最少出现天数
+    avoidConsecutiveDays: boolean;             // 是否避免连续天安排
+    preferredTimeSlots: number[];              // 偏好时间段
+    avoidTimeSlots: number[];                  // 避免时间段
+    maxConcentration: number;                  // 最大集中度
+    balanceWeight: number;                     // 平衡权重
+    enforceEvenDistribution: boolean;          // 是否强制均匀分布
+  };
+  
+  // 新增：固定时间课程配置
+  fixedTimeCourses?: FixedTimeCoursesConfigRequest; // 固定时间课程配置
+  
+  // 🆕 新增：科目时间约束配置
+  subjectTimeConstraints?: {
+    enabled: boolean;                           // 是否启用科目时间约束
+    constraints: SubjectTimeConstraint[];       // 约束条件列表
+  };
 }
 
 /**
@@ -581,6 +647,7 @@ export interface CreateSchedulingRulesRequest {
   courseArrangementRules: CourseArrangementRulesRequest; // 课程排列规则
   conflictResolutionRules: ConflictResolutionRulesRequest; // 冲突处理规则
   isDefault?: boolean;                 // 是否为默认规则集
+  createdBy?: string;                  // 创建人ID（可选，后端会自动设置）
 }
 
 /**

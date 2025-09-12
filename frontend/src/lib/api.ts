@@ -4,8 +4,35 @@
  * 提供与后端API交互的统一接口，包括错误处理和类型安全
  */
 
+import subjects from './subjects.json';
+
 // 基础配置
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+
+/**
+ * 科目时间约束接口定义
+ * 用于配置特定科目必须在特定时间段出现的约束条件
+ */
+export interface SubjectTimeConstraint {
+  subject: string;                    // 科目名称（如：语文、数学、英语）
+  requiredOccurrences: number;        // 必须出现的次数
+  timeRange: {
+    startDay: number;                 // 开始星期（1=周一，2=周二，...）
+    endDay: number;                   // 结束星期（4=周四，5=周五，...）
+  };
+  period: number;                     // 节次（7=第7节，8=第8节，...）
+  weekType: 'all' | 'odd' | 'even';  // 周次类型：全周、单周、双周
+  priority: number;                   // 优先级（数字越小优先级越高）
+  description?: string;               // 约束描述（可选）
+}
+
+/**
+ * 科目时间约束配置接口
+ */
+export interface SubjectTimeConstraintsConfig {
+  enabled: boolean;                   // 是否启用科目时间约束
+  constraints: SubjectTimeConstraint[]; // 约束条件列表
+}
 
 /**
  * 统一API响应类型
@@ -19,7 +46,7 @@ export interface ApiResponse<T = any> {
 
 /**
  * 分页响应类型
- */
+ */ 
 export interface PaginatedResponse<T> {
   items: T[];
   total: number;
@@ -357,13 +384,9 @@ export const roomApi = {
 export const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 /**
- * 学科列表
+ * 学科列表（自动与后端同步）
  */
-export const SUBJECTS = [
-  '语文', '数学', '英语', '物理', '化学', '生物',
-  '历史', '地理', '政治', '音乐', '美术', '体育',
-  '信息技术', '通用技术', '心理健康', '班会'
-];
+export const SUBJECTS = subjects as string[];
 
 /**
  * 教室类型列表
@@ -561,6 +584,7 @@ export interface TimeRules {
   morningPeriods: number[];
   afternoonPeriods: number[];
   forbiddenSlots?: TimeSlot[];
+
 }
 
 /**
@@ -586,6 +610,48 @@ export interface RoomConstraints {
 }
 
 /**
+ * 核心课程策略接口定义
+ */
+export interface ICoreSubjectStrategy {
+  enableCoreSubjectStrategy: boolean;        // 是否启用核心课程策略
+  coreSubjects: string[];                    // 核心课程列表（如：语文、数学、英语等）
+  distributionMode: 'daily' | 'balanced' | 'concentrated'; // 分布模式
+  maxDailyOccurrences: number;               // 每日最大出现次数（建议：1-2次）
+  minDaysPerWeek: number;                    // 每周最少出现天数（建议：4-5天）
+  avoidConsecutiveDays: boolean;             // 是否避免连续天安排
+  preferredTimeSlots: number[];              // 偏好时间段（节次数组）
+  avoidTimeSlots: number[];                  // 避免时间段（节次数组）
+  maxConcentration: number;                  // 最大集中度（连续天数限制）
+  balanceWeight: number;                     // 平衡权重（0-100）
+  enforceEvenDistribution: boolean;          // 是否强制均匀分布
+}
+
+/**
+ * 固定时间课程配置接口
+ */
+export interface FixedTimeCourse {
+  type: string; // 🆕 支持动态科目和固定时间课程类型
+  name: string; // 🆕 新增：课程名称，直接存储显示名称
+  dayOfWeek: number;
+  period: number;
+  weekType: 'all' | 'odd' | 'even';
+  startWeek: number;
+  endWeek: number;
+  notes?: string;
+}
+
+/**
+ * 固定时间课程全局配置接口
+ */
+export interface FixedTimeCoursesConfig {
+  enabled: boolean;
+  courses: FixedTimeCourse[];
+  priority: boolean;
+  allowOverride: boolean;
+  conflictStrategy: 'strict' | 'flexible' | 'warning';
+}
+
+/**
  * 课程排列规则接口定义
  */
 export interface CourseArrangementRules {
@@ -595,6 +661,15 @@ export interface CourseArrangementRules {
   avoidFirstLastPeriod: string[];
   coreSubjectPriority: boolean;
   labCoursePreference: 'morning' | 'afternoon' | 'flexible';
+  
+  // 新增：核心课程策略
+  coreSubjectStrategy: ICoreSubjectStrategy;
+  
+  // 新增：固定时间课程配置
+  fixedTimeCourses?: FixedTimeCoursesConfig;
+  
+  // 🆕 新增：科目时间约束配置
+  subjectTimeConstraints?: SubjectTimeConstraintsConfig;
 }
 
 /**
@@ -654,6 +729,7 @@ export interface CreateSchedulingRulesRequest {
   courseArrangementRules: CourseArrangementRules;
   conflictResolutionRules: ConflictResolutionRules;
   isDefault?: boolean;
+  createdBy?: string;                  // 创建人ID（可选，后端会自动设置）
 }
 
 /**
@@ -717,6 +793,102 @@ export const schedulingRulesApi = {
       body: { targetAcademicYear, targetSemester, newName }
     })
 };
+
+// ==================== 核心课程策略API ====================
+
+/**
+ * 获取核心课程策略配置
+ * 
+ * Args:
+ *   rulesId: 排课规则ID
+ * 
+ * Returns:
+ *   Promise<ApiResponse<{rulesId: string, coreSubjectStrategy: ICoreSubjectStrategy | null, isEnabled: boolean}>>: 核心课程策略配置
+ * 
+ * Raises:
+ *   Error: 网络错误或API错误
+ */
+export async function getCoreSubjectStrategy(rulesId: string): Promise<ApiResponse<{
+  rulesId: string;
+  coreSubjectStrategy: ICoreSubjectStrategy | null;
+  isEnabled: boolean;
+}>> {
+  return apiRequest(`/scheduling-rules/${rulesId}/core-subject-strategy`);
+}
+
+/**
+ * 更新核心课程策略配置
+ * 
+ * Args:
+ *   rulesId: 排课规则ID
+ *   strategy: 核心课程策略配置
+ * 
+ * Returns:
+ *   Promise<ApiResponse<{rulesId: string, coreSubjectStrategy: ICoreSubjectStrategy, message: string}>>: 更新结果
+ * 
+ * Raises:
+ *   Error: 网络错误或API错误
+ */
+export async function updateCoreSubjectStrategy(
+  rulesId: string, 
+  strategy: ICoreSubjectStrategy
+): Promise<ApiResponse<{
+  rulesId: string;
+  coreSubjectStrategy: ICoreSubjectStrategy;
+  message: string;
+}>> {
+  return apiRequest(`/scheduling-rules/${rulesId}/core-subject-strategy`, {
+    method: 'PUT',
+    body: strategy
+  });
+}
+
+/**
+ * 验证核心课程策略配置
+ * 
+ * Args:
+ *   rulesId: 排课规则ID
+ *   strategy: 核心课程策略配置
+ * 
+ * Returns:
+ *   Promise<ApiResponse<{isValid: boolean, errors: string[], suggestions: string[]}>>: 验证结果
+ * 
+ * Raises:
+ *   Error: 网络错误或API错误
+ */
+export async function validateCoreSubjectStrategy(
+  rulesId: string, 
+  strategy: ICoreSubjectStrategy
+): Promise<ApiResponse<{
+  isValid: boolean;
+  errors: string[];
+  suggestions: string[];
+}>> {
+  return apiRequest(`/scheduling-rules/${rulesId}/core-subject-strategy/validate`, {
+    method: 'POST',
+    body: strategy
+  });
+}
+
+/**
+ * 分析核心课程分布情况
+ * 
+ * Args:
+ *   rulesId: 排课规则ID
+ * 
+ * Returns:
+ *   Promise<ApiResponse<{currentDistribution: Record<string, number>, recommendations: string[], quality: string}>>: 分布分析结果
+ * 
+ * Raises:
+ *   Error: 网络错误或API错误
+ */
+export async function analyzeCoreSubjectDistribution(rulesId: string): Promise<ApiResponse<{
+  currentDistribution: Record<string, number>;
+  recommendations: string[];
+  quality: string;
+}>> {
+  return apiRequest(`/scheduling-rules/${rulesId}/core-subject-distribution-analysis`);
+}
 
 // ==================== 常量定义 ====================
 
@@ -790,6 +962,48 @@ export const WEEKDAY_OPTIONS = [
 ];
 
 /**
+ * 核心课程策略分布模式选项
+ */
+export const CORE_SUBJECT_DISTRIBUTION_MODES = [
+  { value: 'daily', label: '每日分布' },
+  { value: 'balanced', label: '平衡分布' },
+  { value: 'concentrated', label: '集中分布' }
+] as const;
+
+/**
+ * 核心课程策略默认配置
+ */
+export const DEFAULT_CORE_SUBJECT_STRATEGY: ICoreSubjectStrategy = {
+  enableCoreSubjectStrategy: true,
+  coreSubjects: ['语文', '数学', '英语'],
+  distributionMode: 'daily',
+  maxDailyOccurrences: 2,
+  minDaysPerWeek: 5,
+  avoidConsecutiveDays: true,
+  preferredTimeSlots: [1, 2, 3, 5, 6],
+  avoidTimeSlots: [7, 8],
+  maxConcentration: 3,
+  balanceWeight: 80,
+  enforceEvenDistribution: true
+};
+
+/**
+ * 根据学校类型获取推荐的核心课程列表
+ */
+export function getRecommendedCoreSubjects(schoolType: string): string[] {
+  switch (schoolType) {
+    case 'primary':
+      return ['语文', '数学', '英语', '科学', '道德与法治'];
+    case 'middle':
+      return ['语文', '数学', '英语', '物理', '化学', '生物'];
+    case 'high':
+      return ['语文', '数学', '英语', '物理', '化学', '生物', '历史', '地理', '政治'];
+    default:
+      return ['语文', '数学', '英语'];
+  }
+}
+
+/**
  * 格式化教学计划状态显示
  */
 export function formatTeachingPlanStatus(status: string): { label: string; color: string } {
@@ -804,3 +1018,21 @@ export function formatSchoolType(schoolType: string): string {
   const type = SCHOOL_TYPES.find(t => t.value === schoolType);
   return type?.label || schoolType;
 }
+
+/**
+ * 课程时间配置API
+ */
+export const scheduleConfigApi = {
+  // 获取指定学年学期的课程时间配置
+  getPeriodTimes: (academicYear: string, semester: string) =>
+    apiRequest<any>(`/schedule-config/period-times?academicYear=${academicYear}&semester=${semester}`),
+  
+  // 获取所有可用的节次配置
+  getAllPeriods: () => apiRequest<any>('/schedule-config/periods'),
+  
+  // 创建或更新课程时间配置
+  upsertPeriodTime: (data: any) => apiRequest<any>('/schedule-config/period-times', { method: 'POST', body: data }),
+  
+  // 删除课程时间配置
+  deletePeriodTime: (id: string) => apiRequest<void>(`/schedule-config/period-times/${id}`, { method: 'DELETE' })
+};

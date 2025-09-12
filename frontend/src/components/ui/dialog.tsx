@@ -15,8 +15,8 @@ import { Button } from './button';
  * 对话框属性接口
  */
 interface DialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   children: React.ReactNode;
   className?: string;
 }
@@ -72,16 +72,20 @@ interface DialogFooterProps {
  * 
  * Returns:
  *   React.ReactElement: 对话框组件
- */export function Dialog({ open, onOpenChange, children, className }: DialogProps) {
+ */
+export function Dialog({ open, onOpenChange, children, className }: DialogProps) {
+  // 如果没有提供 open 状态，则默认显示
+  const isOpen = open !== undefined ? open : true;
+  
   // 处理 ESC 键关闭
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && open) {
+      if (event.key === 'Escape' && isOpen && onOpenChange) {
         onOpenChange(false);
       }
     };
 
-    if (open) {
+    if (isOpen) {
       document.addEventListener('keydown', handleEscape);
       // 防止背景滚动
       document.body.style.overflow = 'hidden';
@@ -91,9 +95,9 @@ interface DialogFooterProps {
       document.removeEventListener('keydown', handleEscape);
       document.body.style.overflow = 'unset';
     };
-  }, [open, onOpenChange]);
+  }, [isOpen, onOpenChange]);
 
-  if (!open) return null;
+  if (isOpen === false) return null;
 
   return (
     <div className="fixed inset-0 z-50">
@@ -102,12 +106,11 @@ interface DialogFooterProps {
         className="fixed inset-0 bg-black/50 backdrop-blur-sm"
         onClick={() => onOpenChange(false)}
       />
-      
       {/* 对话框容器 */}
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <div className={cn(
-          'relative bg-white dark:bg-gray-800 rounded-lg shadow-xl',
-          'w-full max-w-lg max-h-[90vh] overflow-hidden',
+          'relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl',
+          'w-full max-w-[1100px] max-h-[90vh] overflow-hidden',
           'transform transition-all duration-200 ease-out',
           className
         )}>
@@ -120,10 +123,17 @@ interface DialogFooterProps {
 
 /**
  * 对话框内容组件
+ * 
+ * Args:
+ *   children: 子组件
+ *   className: 自定义样式类
+ * 
+ * Returns:
+ *   React.ReactElement: 对话框内容
  */
 export function DialogContent({ children, className }: DialogContentProps) {
   return (
-    <div className={cn('flex flex-col max-h-[90vh]', className)}>
+    <div className={cn('flex flex-col max-h-[90vh] overflow-x-auto bg-white rounded-2xl', className)}>
       {children}
     </div>
   );
@@ -149,7 +159,7 @@ export function DialogHeader({ children, className }: DialogHeaderProps) {
 export function DialogTitle({ children, className }: DialogTitleProps) {
   return (
     <h2 className={cn(
-      'text-lg font-semibold text-gray-900 dark:text-white',
+      'text-2xl font-bold text-gray-900 dark:text-white',
       className
     )}>
       {children}
@@ -177,7 +187,7 @@ export function DialogDescription({ children, className }: DialogDescriptionProp
 export function DialogFooter({ children, className }: DialogFooterProps) {
   return (
     <div className={cn(
-      'flex items-center justify-end space-x-3 p-6 border-t border-gray-200 dark:border-gray-700',
+      'flex items-center justify-end space-x-4 p-6 border-t border-gray-200 dark:border-gray-700',
       className
     )}>
       {children}
@@ -204,4 +214,21 @@ export function DialogClose({ onClose, className }: DialogCloseProps) {
       <X className="h-4 w-4" />
     </Button>
   );
+}
+
+/**
+ * 对话框触发器组件
+ * 
+ * Args:
+ *   children: 子组件
+ * 
+ * Returns:
+ *   React.ReactElement: 对话框触发器
+ */
+interface DialogTriggerProps {
+  children: React.ReactNode;
+}
+
+export function DialogTrigger({ children }: DialogTriggerProps) {
+  return <>{children}</>;
 }

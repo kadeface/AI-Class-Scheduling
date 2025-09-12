@@ -24,6 +24,26 @@ export interface ITimeRules {
     dayOfWeek: number;
     periods: number[];
   }[];
+    // 新增属性
+    maxMorningPeriods?: number;          // 上午最多课时数
+    maxAfternoonPeriods?: number;        // 下午最多课时数
+    morningStartPeriod?: number;         // 上午开始节次
+    afternoonStartPeriod?: number;       // 下午开始节次
+}
+
+/**
+ * 教师轮换策略接口定义
+ * 
+ * 定义教师授课轮换的智能策略
+ */
+export interface ITeacherRotationStrategy {
+  enableRotation: boolean;              // 是否启用教师轮换
+  rotationMode: 'round_robin' | 'balanced' | 'custom'; // 轮换模式
+  roundCompletion: boolean;             // 是否要求完成一轮后再下一轮
+  minIntervalBetweenClasses: number;    // 同一班级间最小间隔节次
+  maxConsecutiveClasses: number;        // 同一班级最大连续节次
+  rotationOrder: 'alphabetical' | 'grade_based' | 'custom'; // 轮换顺序策略
+  customRotationOrder?: string[];       // 自定义轮换顺序
 }
 
 /**
@@ -38,6 +58,9 @@ export interface ITeacherConstraints {
   avoidFridayAfternoon: boolean;       // 是否避免周五下午排课
   respectTeacherPreferences: boolean;  // 是否尊重教师时间偏好
   allowCrossGradeTeaching: boolean;    // 是否允许跨年级教学
+  
+  // 新增：教师轮换策略
+  rotationStrategy: ITeacherRotationStrategy; // 教师轮换策略
 }
 
 /**
@@ -53,6 +76,99 @@ export interface IRoomConstraints {
 }
 
 /**
+ * 科目特定约束规则接口定义
+ * 
+ * 定义特定科目的约束规则，如体育课不能连排等
+ */
+export interface ISubjectSpecificRules {
+  subjectName: string;                    // 科目名称
+  avoidConsecutive: boolean;              // 是否避免连续安排
+  minInterval: number;                    // 最小间隔节次（0表示无限制）
+  preferredTimeSlots: number[];           // 偏好时间段（节次数组）
+  avoidTimeSlots: number[];               // 避免时间段（节次数组）
+  relatedSubjects: string[];              // 关联科目（需要间隔安排的科目）
+  maxDailyOccurrences: number;            // 每日最大出现次数
+  priority: 'high' | 'medium' | 'low';   // 科目优先级
+  specialConstraints?: {                  // 特殊约束
+    type: 'physical' | 'lab' | 'theory' | 'art' | 'other'; // 科目类型
+    requiresRest: boolean;                // 是否需要休息时间
+    minRestPeriods: number;               // 最小休息节次数
+  };
+}
+
+/**
+ * 🆕 科目时间约束配置接口定义
+ * 
+ * 定义特定科目必须在特定时间段出现的约束条件
+ */
+export interface ISubjectTimeConstraintsConfig {
+  enabled: boolean;                     // 是否启用科目时间约束
+  constraints: ISubjectTimeConstraint[]; // 科目时间约束列表
+}
+
+/**
+ * 🆕 科目时间约束接口定义
+ * 
+ * 定义单个科目的时间约束条件
+ */
+export interface ISubjectTimeConstraint {
+  subject: string;                      // 科目名称
+  requiredOccurrences: number;          // 要求出现的次数
+  timeRange: {                          // 时间范围
+    startDay: number;                   // 开始星期（1-7）
+    endDay: number;                     // 结束星期（1-7）
+  };
+  period: number;                       // 节次
+  weekType: 'all' | 'odd' | 'even';    // 周次类型（全周/单周/双周）
+  priority: number;                     // 优先级（1-10）
+  description?: string;                 // 描述（可选）
+}
+
+/**
+ * 核心课程策略接口定义
+ * 
+ * 定义核心课程的分布和约束策略
+ */
+export interface ICoreSubjectStrategy {
+  enableCoreSubjectStrategy: boolean;        // 是否启用核心课程策略
+  coreSubjects: string[];                    // 核心课程列表（如：语文、数学、英语等）
+  distributionMode: 'daily' | 'balanced' | 'concentrated'; // 分布模式
+  maxDailyOccurrences: number;               // 每日最大出现次数（建议：1-2次）
+  minDaysPerWeek: number;                    // 每周最少出现天数（建议：4-5天）
+  avoidConsecutiveDays: boolean;             // 是否避免连续天安排
+  preferredTimeSlots: number[];              // 偏好时间段（节次数组）
+  avoidTimeSlots: number[];                  // 避免时间段（节次数组）
+  maxConcentration: number;                  // 最大集中度（连续天数限制）
+  balanceWeight: number;                     // 平衡权重（0-100）
+  enforceEvenDistribution: boolean;          // 是否强制均匀分布
+}
+
+/**
+ * 固定时间课程接口定义
+ */
+export interface IFixedTimeCourse {
+  type: string;                        // 🆕 支持动态科目和固定时间课程类型
+  name: string;                         // 🆕 新增：课程名称，直接存储显示名称
+  dayOfWeek: number;                    // 星期几 (1-7)
+  period: number;                        // 第几节课 (1-12)
+  weekType: 'all' | 'odd' | 'even';    // 周次类型
+  startWeek: number;                    // 开始周次
+  endWeek: number;                      // 结束周次
+  notes?: string;                       // 备注信息
+}
+
+/**
+ * 固定时间课程全局配置接口
+ */
+export interface IFixedTimeCoursesConfig {
+  enabled: boolean;                     // 是否启用固定时间课程
+  courses: IFixedTimeCourse[];          // 固定时间课程列表
+  priority: boolean;                    // 是否优先于其他课程
+  allowOverride: boolean;               // 是否允许手动调整
+  conflictStrategy: 'strict' | 'flexible' | 'warning'; // 冲突处理策略
+}
+
+/**
  * 课程排列规则接口定义
  * 
  * 定义课程安排相关的约束规则
@@ -64,6 +180,20 @@ export interface ICourseArrangementRules {
   avoidFirstLastPeriod: string[];      // 避免第一节或最后一节的科目
   coreSubjectPriority: boolean;        // 核心科目优先安排在黄金时段
   labCoursePreference: 'morning' | 'afternoon' | 'flexible'; // 实验课时间偏好
+  
+  // 新增：科目特定约束
+  subjectSpecificRules: ISubjectSpecificRules[]; // 科目特定约束规则
+  enableSubjectConstraints: boolean;   // 是否启用科目特定约束
+  defaultSubjectInterval: number;      // 默认科目间隔节次
+  
+  // 新增：核心课程策略
+  coreSubjectStrategy: ICoreSubjectStrategy; // 核心课程策略配置
+  
+  // 新增：固定时间课程配置
+  fixedTimeCourses?: IFixedTimeCoursesConfig; // 固定时间课程配置
+  
+  // 🆕 新增：科目时间约束配置
+  subjectTimeConstraints?: ISubjectTimeConstraintsConfig; // 科目时间约束配置
 }
 
 /**
@@ -182,6 +312,50 @@ const TimeRulesSchema = new Schema<ITimeRules>({
 }, { _id: false });
 
 /**
+ * 教师轮换策略Schema定义
+ */
+const TeacherRotationStrategySchema = new Schema<ITeacherRotationStrategy>({
+  enableRotation: {
+    type: Boolean,
+    default: true
+  },
+  
+  rotationMode: {
+    type: String,
+    enum: ['round_robin', 'balanced', 'custom'],
+    default: 'round_robin'
+  },
+  
+  roundCompletion: {
+    type: Boolean,
+    default: true
+  },
+  
+  minIntervalBetweenClasses: {
+    type: Number,
+    min: [0, '同一班级间最小间隔节次不能为负数'],
+    default: 1
+  },
+  
+  maxConsecutiveClasses: {
+    type: Number,
+    min: [1, '同一班级最大连续节次至少为1'],
+    default: 2
+  },
+  
+  rotationOrder: {
+    type: String,
+    enum: ['alphabetical', 'grade_based', 'custom'],
+    default: 'alphabetical'
+  },
+  
+  customRotationOrder: {
+    type: [String],
+    default: []
+  }
+}, { _id: false });
+
+/**
  * 教师约束Schema定义
  */
 const TeacherConstraintsSchema = new Schema<ITeacherConstraints>({
@@ -219,6 +393,12 @@ const TeacherConstraintsSchema = new Schema<ITeacherConstraints>({
   allowCrossGradeTeaching: {
     type: Boolean,
     default: true
+  },
+  
+  // 新增：教师轮换策略
+  rotationStrategy: {
+    type: TeacherRotationStrategySchema,
+    default: () => ({})
   }
 }, { _id: false });
 
@@ -245,6 +425,128 @@ const TeacherConstraintsSchema = new Schema<ITeacherConstraints>({
     required: [true, '特殊教室优先级不能为空'],
     enum: ['strict', 'preferred', 'flexible'],
     default: 'preferred'
+  }
+}, { _id: false });
+
+/**
+ * 科目特定约束规则Schema定义
+ */
+const SubjectSpecificRulesSchema = new Schema<ISubjectSpecificRules>({
+  subjectName: {
+    type: String,
+    required: [true, '科目名称不能为空'],
+    trim: true
+  },
+  
+  avoidConsecutive: {
+    type: Boolean,
+    default: false
+  },
+  
+  minInterval: {
+    type: Number,
+    min: [0, '最小间隔节次不能为负数'],
+    default: 0
+  },
+  
+  preferredTimeSlots: {
+    type: [Number],
+    default: []
+  },
+  
+  avoidTimeSlots: {
+    type: [Number],
+    default: []
+  },
+  
+  relatedSubjects: {
+    type: [String],
+    default: []
+  },
+  
+  maxDailyOccurrences: {
+    type: Number,
+    min: [1, '每日最大出现次数至少为1'],
+    default: 2
+  },
+  
+  priority: {
+    type: String,
+    enum: ['high', 'medium', 'low'],
+    default: 'medium'
+  },
+  
+  specialConstraints: {
+    type: {
+      type: String,
+      enum: ['physical', 'lab', 'theory', 'art', 'other'],
+      default: 'other'
+    },
+    requiresRest: {
+      type: Boolean,
+      default: false
+    },
+    minRestPeriods: {
+      type: Number,
+      min: [0, '最小休息节次数不能为负数'],
+      default: 0
+    }
+  }
+}, { _id: false });
+
+/**
+ * 核心课程策略Schema定义
+ */
+const CoreSubjectStrategySchema = new Schema<ICoreSubjectStrategy>({
+  enableCoreSubjectStrategy: {
+    type: Boolean,
+    default: false
+  },
+  coreSubjects: {
+    type: [String],
+    default: []
+  },
+  distributionMode: {
+    type: String,
+    enum: ['daily', 'balanced', 'concentrated'],
+    default: 'balanced'
+  },
+  maxDailyOccurrences: {
+    type: Number,
+    min: [1, '每日最大出现次数至少为1'],
+    default: 2
+  },
+  minDaysPerWeek: {
+    type: Number,
+    min: [1, '每周最少出现天数至少为1'],
+    default: 4
+  },
+  avoidConsecutiveDays: {
+    type: Boolean,
+    default: true
+  },
+  preferredTimeSlots: {
+    type: [Number],
+    default: []
+  },
+  avoidTimeSlots: {
+    type: [Number],
+    default: []
+  },
+  maxConcentration: {
+    type: Number,
+    min: [1, '最大集中度至少为1'],
+    default: 2
+  },
+  balanceWeight: {
+    type: Number,
+    min: [0, '平衡权重不能为负数'],
+    max: [100, '平衡权重不能超过100'],
+    default: 50
+  },
+  enforceEvenDistribution: {
+    type: Boolean,
+    default: true
   }
 }, { _id: false });
 
@@ -287,6 +589,186 @@ const CourseArrangementRulesSchema = new Schema<ICourseArrangementRules>({
     required: [true, '实验课时间偏好不能为空'],
     enum: ['morning', 'afternoon', 'flexible'],
     default: 'afternoon'
+  },
+  
+  // 新增：科目特定约束
+  subjectSpecificRules: {
+    type: [SubjectSpecificRulesSchema],
+    default: []
+  },
+  
+  enableSubjectConstraints: {
+    type: Boolean,
+    default: true
+  },
+  
+  defaultSubjectInterval: {
+    type: Number,
+    min: [0, '默认科目间隔节次不能为负数'],
+    default: 1
+  },
+  
+  // 新增：核心课程策略
+  coreSubjectStrategy: {
+    type: CoreSubjectStrategySchema,
+    default: () => ({})
+  },
+  
+  // 新增：固定时间课程配置
+  fixedTimeCourses: {
+    type: new Schema<IFixedTimeCoursesConfig>({
+      enabled: {
+        type: Boolean,
+        default: false
+      },
+      courses: {
+        type: [new Schema<IFixedTimeCourse>({
+          type: {
+            type: String,
+            required: [true, '课程类型不能为空'],
+            // 🆕 移除enum限制，支持动态科目和固定时间课程类型
+            message: '课程类型不能为空'
+          },
+          name: {
+            type: String,
+            required: [true, '课程名称不能为空'],
+            message: '课程名称用于显示和识别'
+          },
+          dayOfWeek: {
+            type: Number,
+            required: [true, '星期不能为空'],
+            min: [1, '星期必须在1-7之间'],
+            max: [7, '星期必须在1-7之间']
+          },
+          period: {
+            type: Number,
+            required: [true, '节次不能为空'],
+            min: [1, '节次必须从1开始'],
+            max: [12, '节次不能超过12']
+          },
+          weekType: {
+            type: String,
+            required: [true, '周次类型不能为空'],
+            enum: {
+              values: ['all', 'odd', 'even'],
+              message: '周次类型必须是: all(全周), odd(单周), even(双周) 中的一个'
+            },
+            default: 'all'
+          },
+          startWeek: {
+            type: Number,
+            required: [true, '开始周次不能为空'],
+            min: [1, '开始周次不能小于1'],
+            max: [30, '开始周次不能超过30'],
+            default: 1
+          },
+          endWeek: {
+            type: Number,
+            required: [true, '结束周次不能为空'],
+            min: [1, '结束周次不能小于1'],
+            max: [30, '结束周次不能超过30'],
+            default: 20
+          },
+          notes: {
+            type: String,
+            maxlength: [200, '备注信息不能超过200个字符']
+          }
+        }, { _id: false })],
+        default: []
+      },
+      priority: {
+        type: Boolean,
+        default: false
+      },
+      allowOverride: {
+        type: Boolean,
+        default: false
+      },
+      conflictStrategy: {
+        type: String,
+        required: [true, '冲突处理策略不能为空'],
+        enum: {
+          values: ['strict', 'flexible', 'warning'],
+          message: '冲突处理策略必须是: strict(严格), flexible(灵活), warning(警告) 中的一个'
+        },
+        default: 'strict'
+      }
+    }, { _id: false }),
+    default: () => ({
+      enabled: false,
+      courses: [],
+      priority: false,
+      allowOverride: false,
+      conflictStrategy: 'strict'
+    })
+  },
+  
+  // 🆕 新增：科目时间约束配置
+  subjectTimeConstraints: {
+    type: new Schema<ISubjectTimeConstraintsConfig>({
+      enabled: {
+        type: Boolean,
+        default: false
+      },
+      constraints: {
+        type: [new Schema<ISubjectTimeConstraint>({
+          subject: {
+            type: String,
+            required: [true, '科目名称不能为空']
+          },
+          requiredOccurrences: {
+            type: Number,
+            required: [true, '要求出现次数不能为空'],
+            min: [1, '要求出现次数至少为1'],
+            max: [10, '要求出现次数不能超过10'],
+            default: 1
+          },
+          timeRange: {
+            startDay: {
+              type: Number,
+              required: [true, '开始星期不能为空'],
+              min: [1, '开始星期必须在1-7之间'],
+              max: [7, '开始星期必须在1-7之间']
+            },
+            endDay: {
+              type: Number,
+              required: [true, '结束星期不能为空'],
+              min: [1, '结束星期必须在1-7之间'],
+              max: [7, '结束星期必须在1-7之间']
+            }
+          },
+          period: {
+            type: Number,
+            required: [true, '节次不能为空'],
+            min: [1, '节次必须从1开始'],
+            max: [12, '节次不能超过12']
+          },
+          weekType: {
+            type: String,
+            enum: {
+              values: ['all', 'odd', 'even'],
+              message: '周次类型必须是有效的类型'
+            },
+            default: 'all'
+          },
+          priority: {
+            type: Number,
+            min: [1, '优先级至少为1'],
+            max: [10, '优先级不能超过10'],
+            default: 1
+          },
+          description: {
+            type: String,
+            default: ''
+          }
+        }, { _id: false })],
+        default: []
+      }
+    }, { _id: false }),
+    default: () => ({
+      enabled: false,
+      constraints: []
+    })
   }
 }, { _id: false });
 

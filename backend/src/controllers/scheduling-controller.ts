@@ -55,17 +55,31 @@ export class SchedulingController {
    */
   static async startScheduling(req: Request, res: Response): Promise<void> {
     try {
+      console.log('🔍 后端接收到的请求体:', JSON.stringify(req.body, null, 2));
+      
       const {
-        academicYear,
-        semester,
-        classIds,
-        rulesId,
-        algorithmConfig,
-        preserveExisting = false
+        academicYear,        // 学年 (如: "2024-2025")
+        semester,            // 学期 (1 或 2)
+        classIds,            // 指定班级ID数组 (可选)
+        rulesId,             // 排课规则ID (可选)
+        algorithmConfig,     // 算法配置参数 (可选)
+        preserveExisting = false,  // 是否保留现有排课 (默认false)
+        useK12 = false      // 是否使用K12排课引擎 (新增，默认false)
       } = req.body;
+
+      console.log('🔍 排课规则参数检查:');
+      console.log('   rulesId原始值:', rulesId);
+      console.log('   rulesId类型:', typeof rulesId);
+      console.log('   rulesId是否为空:', !rulesId);
+      console.log('   rulesId是否为有效ObjectId:', rulesId ? mongoose.Types.ObjectId.isValid(rulesId) : 'N/A');
+      console.log('   useK12选项:', useK12);
+      console.log('   排课引擎:', useK12 ? 'K12排课引擎' : '传统排课引擎');
 
       // 验证必需参数
       if (!academicYear || !semester) {
+        console.error('❌ 参数验证失败: 学年或学期为空');
+        console.error('   academicYear:', academicYear);
+        console.error('   semester:', semester);
         res.status(400).json({
           success: false,
           error: '学年和学期不能为空'
@@ -73,18 +87,36 @@ export class SchedulingController {
         return;
       }
 
+      // 验证排课规则ID格式（如果提供）
+      if (rulesId && !mongoose.Types.ObjectId.isValid(rulesId)) {
+        console.error('❌ 排课规则ID格式无效:', rulesId);
+        res.status(400).json({
+          success: false,
+          error: `无效的排课规则ID格式: ${rulesId}`
+        });
+        return;
+      }
+
       // 生成任务ID
       const taskId = new mongoose.Types.ObjectId().toString();
+      console.log('✅ 生成任务ID:', taskId);
 
-      // 构建排课请求
-      const request: SchedulingRequest = {
+      // 创建排课请求
+      const schedulingRequest: SchedulingRequest = {
         academicYear,
         semester,
-        classIds: classIds ? classIds.map((id: string) => new mongoose.Types.ObjectId(id)) : undefined,
-        rulesId: rulesId ? new mongoose.Types.ObjectId(rulesId) : undefined,
+        classIds,
+        rulesId,
         algorithmConfig,
-        preserveExisting
+        preserveExisting,
+        useK12
       };
+
+      console.log('🔍 构建的排课请求:');
+      console.log('   rulesId转换后:', schedulingRequest.rulesId);
+      console.log('   rulesId类型:', typeof schedulingRequest.rulesId);
+      console.log('   rulesId是否为ObjectId:', schedulingRequest.rulesId instanceof mongoose.Types.ObjectId);
+      console.log('   完整请求对象:', JSON.stringify(schedulingRequest, null, 2));
 
       // 创建任务状态
       const task: SchedulingTask = {
@@ -101,35 +133,49 @@ export class SchedulingController {
       };
 
       SchedulingController.schedulingTasks.set(taskId, task);
+      console.log('✅ 任务状态已创建并存储');
 
       // 创建进度回调
       const progressCallback: ProgressCallback = (progress) => {
         task.progress = progress;
+        // 只在关键阶段输出进度信息
+        if (progress.percentage % 20 === 0 || progress.percentage === 100) {
+          console.log(`📊 排课进度: ${progress.stage} - ${progress.percentage}%`);
+        }
       };
 
+      console.log('🚀 开始异步执行排课任务...');
+      
       // 异步执行排课
-      SchedulingController.schedulingService.executeScheduling(request, progressCallback)
+      SchedulingController.schedulingService.executeScheduling(schedulingRequest, progressCallback)
         .then(result => {
+          console.log('✅ 排课任务执行成功');
           task.status = 'completed';
           task.result = result;
           task.endTime = new Date();
         })
         .catch(error => {
+          console.error('❌ 排课任务执行失败:', error);
           task.status = 'failed';
           task.error = error.message;
           task.endTime = new Date();
         });
 
+      console.log('📤 返回任务启动响应');
       res.json({
         success: true,
         data: {
           taskId,
-          message: '排课任务已启动'
+          message: '排课任务已启动',
+          rulesInfo: {
+            rulesId: rulesId || '使用默认规则',
+            rulesType: rulesId ? '指定规则' : '默认规则'
+          }
         }
       });
 
     } catch (error) {
-      console.error('启动排课任务失败:', error);
+      console.error('❌ 启动排课任务失败:', error);
       res.status(500).json({
         success: false,
         error: error instanceof Error ? error.message : '未知错误'

@@ -47,7 +47,12 @@ import {
   TIME_PREFERENCES,
   ROOM_PRIORITY_OPTIONS,
   formatSchoolType,
-  WEEKDAY_OPTIONS
+  WEEKDAY_OPTIONS,
+  DEFAULT_CORE_SUBJECT_STRATEGY,
+  getRecommendedCoreSubjects,
+  CORE_SUBJECT_DISTRIBUTION_MODES,
+  courseApi,
+  scheduleConfigApi
 } from '@/lib/api';
 import { formatDateTime, cn } from '@/lib/utils';
 
@@ -84,6 +89,109 @@ const ACADEMIC_YEAR_OPTIONS = generateAcademicYearOptions();
  *   React.ReactElement: 排课规则管理页面
  */
 export default function SchedulingRulesPage() {
+  // 安全的访问函数，用于避免 coreSubjectStrategy 字段缺失导致的错误
+  const getSafeCoreSubjectStrategy = () => {
+    return formData.courseArrangementRules?.coreSubjectStrategy && 
+      typeof formData.courseArrangementRules.coreSubjectStrategy === 'object' &&
+      'enableCoreSubjectStrategy' in formData.courseArrangementRules.coreSubjectStrategy
+      ? formData.courseArrangementRules.coreSubjectStrategy
+      : DEFAULT_CORE_SUBJECT_STRATEGY;
+  };
+
+  /**
+   * 🆕 获取可用的课程科目列表（去重）
+   * 
+   * Returns:
+   *   Promise<void>: 异步获取课程科目
+   */
+  const fetchAvailableSubjects = async () => {
+    try {
+      setSubjectsLoading(true);
+      const response = await courseApi.getList({ limit: 1000, isActive: true });
+      
+      if (response.success && response.data) {
+        // 提取所有课程的科目，去重并排序
+        const subjects = [...new Set(response.data.items.map(course => course.subject))].sort();
+        setAvailableSubjects(subjects);
+        console.log('获取到可用科目:', subjects);
+      } else {
+        console.warn('获取课程科目失败:', response);
+        setAvailableSubjects([]);
+      }
+    } catch (error) {
+      console.error('获取课程科目失败:', error);
+      setAvailableSubjects([]);
+    } finally {
+      setSubjectsLoading(false);
+    }
+  };
+
+  /**
+   * 🆕 获取可用的节次配置列表
+   * 
+   * Returns:
+   *   Promise<void>: 异步获取节次配置
+   */
+  const fetchAvailablePeriods = async () => {
+    try {
+      setPeriodsLoading(true);
+      const response = await scheduleConfigApi.getAllPeriods();
+      
+      if (response.success && response.data) {
+        // 提取所有可用的节次，去重并排序
+        const periods = [...new Set(response.data as number[])].sort((a, b) => a - b);
+        setAvailablePeriods(periods);
+        console.log('获取到可用节次:', periods);
+      } else {
+        console.warn('获取节次配置失败:', response);
+        // 如果获取失败，使用默认节次
+        setAvailablePeriods([1, 2, 3, 4, 5, 6, 7, 8]);
+      }
+    } catch (error) {
+      console.error('获取节次配置失败:', error);
+      // 使用默认节次作为后备
+      setAvailablePeriods([1, 2, 3, 4, 5, 6, 7, 8]);
+    } finally {
+      setPeriodsLoading(false);
+    }
+  };
+
+  /**
+   * 根据课程类型获取对应的课程名称
+   * 
+   * Args:
+   *   courseType: 课程类型（如 'class-meeting'）
+   * 
+   * Returns:
+   *   string: 课程名称
+   */
+  const getCourseNameByType = (courseType: string): string => {
+    // 🆕 添加调试日志
+    console.log('getCourseNameByType 被调用，参数:', courseType);
+    console.log('availableSubjects:', availableSubjects);
+    
+    // 🆕 如果是动态科目，直接返回科目名称
+    if (availableSubjects.includes(courseType)) {
+      console.log('识别为动态科目:', courseType);
+      return courseType;
+    }
+    
+    // 保留一些特殊课程类型的映射
+    const courseTypeMap: { [key: string]: string } = {
+      'class-meeting': '班会',
+      'flag-raising': '升旗仪式',
+      'eye-exercise': '眼保健操',
+      'morning-reading': '晨读',
+      'afternoon-reading': '午读',
+      'cleaning': '大扫除',
+      'other': '其他'
+    };
+    
+    const result = courseTypeMap[courseType] || courseType;
+    console.log('返回课程名称:', result);
+    return result;
+  };
+
   // 状态管理
   const [schedulingRules, setSchedulingRules] = useState<SchedulingRules[]>([]);
   const [loading, setLoading] = useState(true);
@@ -92,6 +200,28 @@ export default function SchedulingRulesPage() {
     pageSize: 10,
     total: 0,
   });
+
+  // 🆕 新增：课程科目状态管理
+  const [availableSubjects, setAvailableSubjects] = useState<string[]>([]);
+  const [subjectsLoading, setSubjectsLoading] = useState(false);
+
+  // 🆕 新增：节次配置状态管理
+  const [availablePeriods, setAvailablePeriods] = useState<number[]>([]);
+  const [periodsLoading, setPeriodsLoading] = useState(false);
+
+  // 🆕 新增：科目时间约束状态管理
+  const [subjectTimeConstraints, setSubjectTimeConstraints] = useState<Array<{
+    subject: string;
+    requiredOccurrences: number;
+    timeRange: {
+      startDay: number;
+      endDay: number;
+    };
+    period: number;
+    weekType: 'all' | 'odd' | 'even';
+    priority: number;
+    description?: string;
+  }>>([]);
 
   // 搜索和筛选状态
   const [searchParams, setSearchParams] = useState<SchedulingRulesQueryParams>({
@@ -123,27 +253,27 @@ export default function SchedulingRulesPage() {
   const [formData, setFormData] = useState<CreateSchedulingRulesRequest>({
     name: '',
     description: '',
-    schoolType: 'high',
-    academicYear: `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`,
+    schoolType: 'mixed',
+    academicYear: '',
     semester: 1,
     timeRules: {
       dailyPeriods: 8,
       workingDays: [1, 2, 3, 4, 5],
       periodDuration: 45,
       breakDuration: 10,
-      lunchBreakStart: 4,
-      lunchBreakDuration: 90,
+      lunchBreakStart: 5,
+      lunchBreakDuration: 60,
       morningPeriods: [1, 2, 3, 4],
       afternoonPeriods: [5, 6, 7, 8],
-      forbiddenSlots: [],
+
     },
     teacherConstraints: {
       maxDailyHours: 6,
       maxContinuousHours: 3,
-      minRestBetweenCourses: 1,
+      minRestBetweenCourses: 10,
       avoidFridayAfternoon: true,
       respectTeacherPreferences: true,
-      allowCrossGradeTeaching: true,
+      allowCrossGradeTeaching: false,
     },
     roomConstraints: {
       respectCapacityLimits: true,
@@ -158,6 +288,14 @@ export default function SchedulingRulesPage() {
       avoidFirstLastPeriod: [],
       coreSubjectPriority: true,
       labCoursePreference: 'morning',
+      coreSubjectStrategy: DEFAULT_CORE_SUBJECT_STRATEGY,
+      fixedTimeCourses: {
+        enabled: false,
+        courses: [],
+        priority: false,
+        allowOverride: false,
+        conflictStrategy: 'strict'
+      },
     },
     conflictResolutionRules: {
       teacherConflictResolution: 'strict',
@@ -168,6 +306,33 @@ export default function SchedulingRulesPage() {
     },
     isDefault: false,
   });
+
+  // 🆕 添加简化的固定时间课程状态管理函数
+  const updateFixedTimeCourses = (updater: (courses: any[]) => any[]) => {
+    setFormData(prev => {
+      const currentCourses = prev.courseArrangementRules?.fixedTimeCourses?.courses || [];
+      const newCourses = updater(currentCourses);
+      
+      return {
+        ...prev,
+        courseArrangementRules: {
+          ...prev.courseArrangementRules,
+          fixedTimeCourses: {
+            ...prev.courseArrangementRules?.fixedTimeCourses,
+            courses: newCourses
+          }
+        }
+      };
+    });
+  };
+
+  const updateFixedTimeCourse = (index: number, updates: Partial<any>) => {
+    updateFixedTimeCourses(courses => {
+      const newCourses = [...courses];
+      newCourses[index] = { ...newCourses[index], ...updates };
+      return newCourses;
+    });
+  };
 
   // 复制规则表单数据
   const [copyFormData, setCopyFormData] = useState({
@@ -217,6 +382,10 @@ export default function SchedulingRulesPage() {
    */
   useEffect(() => {
     fetchSchedulingRules();
+    // 🆕 获取可用课程科目
+    fetchAvailableSubjects();
+    // 🆕 获取可用节次配置
+    fetchAvailablePeriods();
   }, [pagination.current, pagination.pageSize]);
 
   /**
@@ -253,27 +422,26 @@ export default function SchedulingRulesPage() {
     setFormData({
       name: '',
       description: '',
-      schoolType: 'high',
-      academicYear: `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`,
+      schoolType: 'mixed',
+      academicYear: '',
       semester: 1,
       timeRules: {
         dailyPeriods: 8,
         workingDays: [1, 2, 3, 4, 5],
         periodDuration: 45,
         breakDuration: 10,
-        lunchBreakStart: 4,
-        lunchBreakDuration: 90,
+        lunchBreakStart: 5,
+        lunchBreakDuration: 60,
         morningPeriods: [1, 2, 3, 4],
         afternoonPeriods: [5, 6, 7, 8],
-        forbiddenSlots: [],
       },
       teacherConstraints: {
         maxDailyHours: 6,
         maxContinuousHours: 3,
-        minRestBetweenCourses: 1,
+        minRestBetweenCourses: 10,
         avoidFridayAfternoon: true,
         respectTeacherPreferences: true,
-        allowCrossGradeTeaching: true,
+        allowCrossGradeTeaching: false,
       },
       roomConstraints: {
         respectCapacityLimits: true,
@@ -288,6 +456,14 @@ export default function SchedulingRulesPage() {
         avoidFirstLastPeriod: [],
         coreSubjectPriority: true,
         labCoursePreference: 'morning',
+        coreSubjectStrategy: DEFAULT_CORE_SUBJECT_STRATEGY,
+        fixedTimeCourses: {
+          enabled: false,
+          courses: [],
+          priority: false,
+          allowOverride: false,
+          conflictStrategy: 'strict'
+        },
       },
       conflictResolutionRules: {
         teacherConflictResolution: 'strict',
@@ -306,16 +482,38 @@ export default function SchedulingRulesPage() {
    */
   const openEditDialog = (rules: SchedulingRules) => {
     setSelectedRules(rules);
+    
+    // 确保 coreSubjectStrategy 字段存在并且有正确的结构
+    const safeCoreSubjectStrategy = rules.courseArrangementRules?.coreSubjectStrategy && 
+      typeof rules.courseArrangementRules.coreSubjectStrategy === 'object' &&
+      'enableCoreSubjectStrategy' in rules.courseArrangementRules.coreSubjectStrategy
+      ? rules.courseArrangementRules.coreSubjectStrategy
+      : DEFAULT_CORE_SUBJECT_STRATEGY;
+    
     setFormData({
       name: rules.name,
       description: rules.description,
       schoolType: rules.schoolType,
       academicYear: rules.academicYear,
       semester: rules.semester,
-      timeRules: rules.timeRules,
+      timeRules: {
+        ...rules.timeRules,
+        morningPeriods: rules.timeRules.morningPeriods || [1, 2, 3, 4],
+        afternoonPeriods: rules.timeRules.afternoonPeriods || [5, 6, 7, 8],
+      },
       teacherConstraints: rules.teacherConstraints,
       roomConstraints: rules.roomConstraints,
-      courseArrangementRules: rules.courseArrangementRules,
+      courseArrangementRules: {
+        ...rules.courseArrangementRules,
+        coreSubjectStrategy: safeCoreSubjectStrategy,
+        fixedTimeCourses: rules.courseArrangementRules?.fixedTimeCourses || {
+          enabled: false,
+          courses: [],
+          priority: false,
+          allowOverride: false,
+          conflictStrategy: 'strict'
+        }
+      },
       conflictResolutionRules: rules.conflictResolutionRules,
       isDefault: rules.isDefault,
     });
@@ -377,6 +575,16 @@ export default function SchedulingRulesPage() {
     setOperationError('');
     
     try {
+      // 🆕 添加调试日志
+      console.log('=== 调试：formData 详细内容 ===');
+      console.log('完整的 formData:', formData);
+      console.log('fixedTimeCourses 类型:', typeof formData.courseArrangementRules.fixedTimeCourses);
+      console.log('fixedTimeCourses 内容:', formData.courseArrangementRules.fixedTimeCourses);
+      console.log('courses 类型:', typeof formData.courseArrangementRules.fixedTimeCourses?.courses);
+      console.log('courses 内容:', formData.courseArrangementRules.fixedTimeCourses?.courses);
+      console.log('courses 是否为数组:', Array.isArray(formData.courseArrangementRules.fixedTimeCourses?.courses));
+      console.log('=== 调试结束 ===');
+      
       console.log('开始创建排课规则:', formData);
       const response = await schedulingRulesApi.create(formData);
       
@@ -439,6 +647,17 @@ export default function SchedulingRulesPage() {
     setOperationError('');
     
     try {
+      // 🆕 添加调试日志
+      console.log('=== 调试：更新时的 formData 详细内容 ===');
+      console.log('完整的 formData:', formData);
+      console.log('fixedTimeCourses 类型:', typeof formData.courseArrangementRules.fixedTimeCourses);
+      console.log('fixedTimeCourses 内容:', formData.courseArrangementRules.fixedTimeCourses);
+      console.log('courses 类型:', typeof formData.courseArrangementRules.fixedTimeCourses?.courses);
+      console.log('courses 内容:', formData.courseArrangementRules.fixedTimeCourses?.courses);
+      console.log('courses 是否为数组:', Array.isArray(formData.courseArrangementRules.fixedTimeCourses?.courses));
+      console.log('=== 调试结束 ===');
+      
+      console.log('开始更新排课规则:', formData);
       const response = await schedulingRulesApi.update(selectedRules._id, formData);
       if (response.success) {
         closeDialogs();
@@ -1002,6 +1221,77 @@ export default function SchedulingRulesPage() {
                       ))}
                     </div>
                   </div>
+                  <Separator className="my-4" />
+                {/* 上下午节次设置 */}
+                <Separator className="my-4" />
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <Label>上午节次设置</Label>
+                    <div className="mt-2 space-y-2">
+                      <div className="flex flex-wrap gap-1">
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                          <button
+                            key={period}
+                            type="button"
+                            onClick={() => {
+                              const current = formData.timeRules.morningPeriods;
+                              const newPeriods = current.includes(period)
+                                ? current.filter(p => p !== period)
+                                : [...current, period];
+                              setFormData(prev => ({
+                                ...prev,
+                                timeRules: { ...prev.timeRules, morningPeriods: newPeriods }
+                              }));
+                            }}
+                            className={cn(
+                              'px-2 py-1 text-xs rounded border',
+                              formData.timeRules.morningPeriods.includes(period)
+                                ? 'bg-blue-500 text-white border-blue-500'
+                                : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                            )}
+                          >
+                            第{period}节
+                          </button>
+                        ))}
+                      </div>
+                      <p className="text-xs text-gray-500">点击选择上午的节次</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label>下午节次设置</Label>
+                    <div className="mt-2 space-y-2">
+                      <div className="flex flex-wrap gap-1">
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                          <button
+                            key={period}
+                            type="button"
+                            onClick={() => {
+                              const current = formData.timeRules.afternoonPeriods;
+                              const newPeriods = current.includes(period)
+                                ? current.filter(p => p !== period)
+                                : [...current, period];
+                              setFormData(prev => ({
+                                ...prev,
+                                timeRules: { ...prev.timeRules, afternoonPeriods: newPeriods }
+                              }));
+                            }}
+                            className={cn(
+                              'px-2 py-1 text-xs rounded border',
+                              formData.timeRules.afternoonPeriods.includes(period)
+                                ? 'bg-blue-500 text-white border-blue-500'
+                                : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                            )}
+                          >
+                            第{period}节
+                          </button>
+                        ))}
+                      </div>
+                      <p className="text-xs text-gray-500">点击选择下午的节次</p>
+                    </div>
+                  </div>
+                </div>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1278,6 +1568,1088 @@ export default function SchedulingRulesPage() {
                       </div>
                     )}
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* 核心课程策略配置 */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BookOpen className="h-5 w-5" />
+                    核心课程策略
+                  </CardTitle>
+                  <CardDescription>
+                    配置核心课程的分布策略，确保核心课程均匀分布在一周内
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* 启用开关 */}
+                  <div className="flex items-center space-x-2 mb-4">
+                    <Switch
+                      id="enableCoreSubjectStrategy"
+                      checked={getSafeCoreSubjectStrategy().enableCoreSubjectStrategy}
+                      onCheckedChange={(checked) => setFormData(prev => ({
+                        ...prev,
+                        courseArrangementRules: {
+                          ...prev.courseArrangementRules,
+                          coreSubjectStrategy: {
+                            ...getSafeCoreSubjectStrategy(),
+                            enableCoreSubjectStrategy: checked
+                          }
+                        }
+                      }))}
+                    />
+                    <Label htmlFor="enableCoreSubjectStrategy" className="text-base font-medium">
+                      启用核心课程策略
+                    </Label>
+                  </div>
+
+                  {getSafeCoreSubjectStrategy().enableCoreSubjectStrategy && (
+                    <div className="space-y-6">
+                      {/* 核心课程列表 */}
+                      <div>
+                        <Label htmlFor="coreSubjects">核心课程列表 *</Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex flex-wrap gap-2">
+                            {getSafeCoreSubjectStrategy().coreSubjects.map((subject, index) => (
+                              <div key={index} className="flex items-center gap-2 bg-blue-50 px-3 py-1 rounded-full">
+                                <span className="text-sm">{subject}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const newSubjects = getSafeCoreSubjectStrategy().coreSubjects.filter((_, i) => i !== index);
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        coreSubjectStrategy: {
+                                          ...prev.courseArrangementRules.coreSubjectStrategy,
+                                          coreSubjects: newSubjects
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                  className="text-red-500 hover:text-red-700"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="flex gap-2">
+                            <Select
+                              value=""
+                              onValueChange={(value) => {
+                                if (value && !getSafeCoreSubjectStrategy().coreSubjects.includes(value)) {
+                                  setFormData(prev => ({
+                                    ...prev,
+                                    courseArrangementRules: {
+                                      ...prev.courseArrangementRules,
+                                      coreSubjectStrategy: {
+                                        ...prev.courseArrangementRules.coreSubjectStrategy,
+                                        coreSubjects: [...getSafeCoreSubjectStrategy().coreSubjects, value]
+                                      }
+                                    }
+                                  }));
+                                }
+                              }}
+                            >
+                              <option value="">选择课程...</option>
+                              {['语文', '数学', '英语', '物理', '化学', '生物', '历史', '地理', '政治', '科学', '道德与法治'].map(subject => (
+                                <option key={subject} value={subject}>
+                                  {subject}
+                                </option>
+                              ))}
+                            </Select>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const recommendedSubjects = getRecommendedCoreSubjects(formData.schoolType);
+                                setFormData(prev => ({
+                                  ...prev,
+                                  courseArrangementRules: {
+                                    ...prev.courseArrangementRules,
+                                    coreSubjectStrategy: {
+                                      ...prev.courseArrangementRules.coreSubjectStrategy,
+                                      coreSubjects: recommendedSubjects
+                                    }
+                                  }
+                                }));
+                              }}
+                            >
+                              推荐配置
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 分布模式和时间设置 */}
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <Label htmlFor="distributionMode">分布模式 *</Label>
+                          <Select
+                            value={getSafeCoreSubjectStrategy().distributionMode}
+                            onValueChange={(value) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  distributionMode: value as any
+                                }
+                              }
+                            }))}
+                          >
+                            {CORE_SUBJECT_DISTRIBUTION_MODES.map(mode => (
+                              <option key={mode.value} value={mode.value}>
+                                {mode.label}
+                              </option>
+                            ))}
+                          </Select>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {getSafeCoreSubjectStrategy().distributionMode === 'daily' && '每日分布：核心课程每天都有安排'}
+                            {getSafeCoreSubjectStrategy().distributionMode === 'balanced' && '平衡分布：核心课程在一周内均匀分布'}
+                            {getSafeCoreSubjectStrategy().distributionMode === 'concentrated' && '集中分布：核心课程集中在特定几天'}
+                          </p>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="maxDailyOccurrences">每日最大出现次数 *</Label>
+                          <Input
+                            id="maxDailyOccurrences"
+                            type="number"
+                            min="1"
+                            max="4"
+                            value={getSafeCoreSubjectStrategy().maxDailyOccurrences}
+                            onChange={(e) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  maxDailyOccurrences: parseInt(e.target.value) || 2
+                                }
+                              }
+                            }))}
+                          />
+                          <p className="text-xs text-gray-500 mt-1">建议：1-2次，避免某一天课程过重</p>
+                        </div>
+                      </div>
+
+                      {/* 每周要求和连续天控制 */}
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <Label htmlFor="minDaysPerWeek">每周最少出现天数 *</Label>
+                          <Input
+                            id="minDaysPerWeek"
+                            type="number"
+                            min="3"
+                            max="7"
+                            value={getSafeCoreSubjectStrategy().minDaysPerWeek}
+                            onChange={(e) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  minDaysPerWeek: parseInt(e.target.value) || 5
+                                }
+                              }
+                            }))}
+                          />
+                          <p className="text-xs text-gray-500 mt-1">建议：4-5天，确保核心课程覆盖足够的天数</p>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="maxConcentration">最大集中度</Label>
+                          <Input
+                            id="maxConcentration"
+                            type="number"
+                            min="1"
+                            max="5"
+                            value={getSafeCoreSubjectStrategy().maxConcentration}
+                            onChange={(e) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  maxConcentration: parseInt(e.target.value) || 3
+                                }
+                              }
+                            }))}
+                          />
+                          <p className="text-xs text-gray-500 mt-1">连续天数限制，避免核心课程过于集中</p>
+                        </div>
+                      </div>
+
+                      {/* 时间段偏好设置 */}
+                      <div>
+                        <Label>时间段偏好设置</Label>
+                        <div className="mt-2 grid gap-4 md:grid-cols-2">
+                          <div>
+                            <Label htmlFor="preferredTimeSlots" className="text-sm">偏好时间段</Label>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                                <button
+                                  key={period}
+                                  type="button"
+                                  onClick={() => {
+                                    const current = getSafeCoreSubjectStrategy().preferredTimeSlots;
+                                    const newPeriods = current.includes(period)
+                                      ? current.filter(p => p !== period)
+                                      : [...current, period];
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        coreSubjectStrategy: {
+                                          ...prev.courseArrangementRules.coreSubjectStrategy,
+                                          preferredTimeSlots: newPeriods
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                  className={cn(
+                                    'px-2 py-1 text-xs rounded border',
+                                    getSafeCoreSubjectStrategy().preferredTimeSlots.includes(period)
+                                      ? 'bg-blue-500 text-white border-blue-500'
+                                      : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                                  )}
+                                >
+                                  第{period}节
+                                </button>
+                              ))}
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1">选择核心课程偏好的时间段</p>
+                          </div>
+
+                          <div>
+                            <Label htmlFor="avoidTimeSlots" className="text-sm">避免时间段</Label>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                                <button
+                                  key={period}
+                                  type="button"
+                                  onClick={() => {
+                                    const current = getSafeCoreSubjectStrategy().avoidTimeSlots;
+                                    const newPeriods = current.includes(period)
+                                      ? current.filter(p => p !== period)
+                                      : [...current, period];
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        coreSubjectStrategy: {
+                                          ...prev.courseArrangementRules.coreSubjectStrategy,
+                                          avoidTimeSlots: newPeriods
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                  className={cn(
+                                    'px-2 py-1 text-xs rounded border',
+                                    getSafeCoreSubjectStrategy().avoidTimeSlots.includes(period)
+                                      ? 'bg-red-500 text-white border-red-500'
+                                      : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                                  )}
+                                >
+                                  第{period}节
+                                </button>
+                              ))}
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1">选择核心课程要避免的时间段</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 高级选项 */}
+                      <div className="space-y-4">
+                        <Separator />
+                        <h4 className="font-medium text-gray-900">高级选项</h4>
+                        
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="avoidConsecutiveDays"
+                              checked={getSafeCoreSubjectStrategy().avoidConsecutiveDays}
+                              onCheckedChange={(checked) => setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  coreSubjectStrategy: {
+                                    ...prev.courseArrangementRules.coreSubjectStrategy,
+                                    avoidConsecutiveDays: checked
+                                  }
+                                }
+                              }))}
+                            />
+                            <Label htmlFor="avoidConsecutiveDays">避免连续天安排</Label>
+                          </div>
+
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="enforceEvenDistribution"
+                              checked={getSafeCoreSubjectStrategy().enforceEvenDistribution}
+                              onCheckedChange={(checked) => setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  coreSubjectStrategy: {
+                                    ...prev.courseArrangementRules.coreSubjectStrategy,
+                                    enforceEvenDistribution: checked
+                                  }
+                                }
+                              }))}
+                            />
+                            <Label htmlFor="enforceEvenDistribution">强制均匀分布</Label>
+                          </div>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="balanceWeight">平衡权重</Label>
+                          <div className="mt-1 flex items-center gap-2">
+                            <Input
+                              id="balanceWeight"
+                              type="range"
+                              min="0"
+                              max="100"
+                              value={getSafeCoreSubjectStrategy().balanceWeight}
+                              onChange={(e) => setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  coreSubjectStrategy: {
+                                    ...prev.courseArrangementRules.coreSubjectStrategy,
+                                    balanceWeight: parseInt(e.target.value) || 80
+                                  }
+                                }
+                              }))}
+                              className="flex-1"
+                            />
+                            <span className="text-sm font-medium w-12 text-right">
+                              {getSafeCoreSubjectStrategy().balanceWeight}%
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-500 mt-1">
+                            调整核心课程分布策略在排课算法中的重要性权重
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* 固定时间课程配置 */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    固定时间课程配置
+                  </CardTitle>
+                  <CardDescription>
+                    配置班会、升旗仪式等每周固定时间进行的课程安排
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* 启用开关 */}
+                  <div className="flex items-center space-x-2 mb-4">
+                    <Switch
+                      id="enableFixedTimeCourses"
+                      checked={formData.courseArrangementRules.fixedTimeCourses?.enabled || false}
+                      onCheckedChange={(checked) => setFormData(prev => ({
+                        ...prev,
+                        courseArrangementRules: {
+                          ...prev.courseArrangementRules,
+                          fixedTimeCourses: {
+                            ...prev.courseArrangementRules.fixedTimeCourses,
+                            enabled: checked
+                          }
+                        }
+                      }))}
+                    />
+                    <Label htmlFor="enableFixedTimeCourses" className="text-base font-medium">
+                      启用固定时间课程
+                    </Label>
+                  </div>
+
+                  {formData.courseArrangementRules.fixedTimeCourses?.enabled && (
+                    <div className="space-y-6">
+                      {/* 固定时间课程列表 - 第一个位置 */}
+                      <div>
+                        <Label>固定时间课程列表</Label>
+                        <div className="mt-2 space-y-3">
+                          {(formData.courseArrangementRules.fixedTimeCourses?.courses || []).map((course, index) => (
+                            <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                              <div className="grid gap-4 md:grid-cols-4">
+                                <div>
+                                  <Label className="text-sm">课程类型</Label>
+                                  <Select
+                                    value={course.type}
+                                    onValueChange={(value) => {
+                                      updateFixedTimeCourse(index, { 
+                                        type: value as any,
+                                        name: getCourseNameByType(value) // 🆕 自动更新名称
+                                      });
+                                    }}
+                                  >
+                                    <option value="">请选择课程类型</option>
+                                    {/* 🆕 动态显示可用科目 */}
+                                    {availableSubjects.map(subject => (
+                                      <option key={subject} value={subject}>
+                                        {subject}
+                                      </option>
+                                    ))}
+                                    {/* 保留特殊课程类型 */}
+                                    <option value="class-meeting">班会</option>
+                                    <option value="flag-raising">升旗仪式</option>
+                                    <option value="eye-exercise">眼保健操</option>
+                                    <option value="morning-reading">晨读</option>
+                                    <option value="afternoon-reading">午读</option>
+                                    <option value="cleaning">大扫除</option>
+                                    <option value="other">其他</option>
+                                  </Select>
+                                  {subjectsLoading && (
+                                    <p className="text-xs text-gray-500 mt-1">正在加载课程科目...</p>
+                                  )}
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">星期</Label>
+                                  <Select
+                                    value={course.dayOfWeek.toString()}
+                                    onValueChange={(value) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], dayOfWeek: parseInt(value) };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    <option value="1">周一</option>
+                                    <option value="2">周二</option>
+                                    <option value="3">周三</option>
+                                    <option value="4">周四</option>
+                                    <option value="5">周五</option>
+                                    <option value="6">周六</option>
+                                    <option value="7">周日</option>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">节次</Label>
+                                  <Select
+                                    value={course.period.toString()}
+                                    onValueChange={(value) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], period: parseInt(value) };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    {/* 🆕 动态显示可用节次 - 第一个位置 */}
+                                    {availablePeriods.map(period => (
+                                      <option key={period} value={period.toString()}>
+                                        第{period}节
+                                      </option>
+                                    ))}
+                                  </Select>
+                                  {periodsLoading && (
+                                    <p className="text-xs text-gray-500 mt-1">正在加载节次配置...</p>
+                                  )}
+                                </div>
+                                
+                                <div className="flex items-end">
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      const newCourses = (formData.courseArrangementRules.fixedTimeCourses?.courses || []).filter((_, i) => i !== index);
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                              
+                              {/* 周次设置 */}
+                              <div className="mt-3 grid gap-4 md:grid-cols-3">
+                                <div>
+                                  <Label className="text-sm">周次类型</Label>
+                                  <Select
+                                    value={course.weekType || 'all'}
+                                    onValueChange={(value) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], weekType: value as any };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    <option value="all">全周</option>
+                                    <option value="odd">单周</option>
+                                    <option value="even">双周</option>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">开始周次</Label>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max="30"
+                                    value={course.startWeek || 1}
+                                    onChange={(e) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], startWeek: parseInt(e.target.value) || 1 };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">结束周次</Label>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max="30"
+                                    value={course.endWeek || 20}
+                                    onChange={(e) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], endWeek: parseInt(e.target.value) || 20 };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                              
+                              {/* 备注 */}
+                              <div className="mt-3">
+                                <Label className="text-sm">备注</Label>
+                                <Input
+                                  placeholder="课程说明或特殊要求"
+                                  value={course.notes || ''}
+                                  onChange={(e) => {
+                                    const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                    newCourses[index] = { ...newCourses[index], notes: e.target.value };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        fixedTimeCourses: {
+                                          ...prev.courseArrangementRules.fixedTimeCourses,
+                                          courses: newCourses
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                          
+                          {/* 添加新课程按钮 */}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                              const newCourse = {
+                                type: '' as any, // 🆕 改为空字符串，让用户选择
+                                name: '', // 🆕 名称也改为空
+                                dayOfWeek: 1,
+                                period: 1,
+                                weekType: 'all' as const,
+                                startWeek: 1,
+                                endWeek: 20,
+                                notes: ''
+                              };
+                              updateFixedTimeCourses(courses => [...courses, newCourse]);
+                            }}
+                            className="w-full"
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            添加固定时间课程
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* 全局设置 */}
+                      <div className="space-y-4">
+                        <Separator />
+                        <h4 className="font-medium text-gray-900">全局设置</h4>
+                        
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="fixedTimePriority"
+                              checked={formData.courseArrangementRules.fixedTimeCourses?.priority || false}
+                              onCheckedChange={(checked) => {
+                                setFormData(prev => ({
+                                  ...prev,
+                                  courseArrangementRules: {
+                                    ...prev.courseArrangementRules,
+                                    fixedTimeCourses: {
+                                      ...prev.courseArrangementRules.fixedTimeCourses,
+                                      priority: checked
+                                    }
+                                  }
+                                }));
+                              }}
+                            />
+                            <Label htmlFor="fixedTimePriority">固定时间课程优先</Label>
+                          </div>
+                          
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="allowFixedTimeOverride"
+                              checked={formData.courseArrangementRules.fixedTimeCourses?.allowOverride || false}
+                              onCheckedChange={(checked) => {
+                                setFormData(prev => ({
+                                  ...prev,
+                                  courseArrangementRules: {
+                                    ...prev.courseArrangementRules,
+                                    fixedTimeCourses: {
+                                      ...prev.courseArrangementRules.fixedTimeCourses,
+                                      allowOverride: checked
+                                    }
+                                  }
+                                }));
+                              }}
+                            />
+                            <Label htmlFor="allowFixedTimeOverride">允许手动调整</Label>
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label className="text-sm">冲突处理策略</Label>
+                          <Select
+                            value={formData.courseArrangementRules.fixedTimeCourses?.conflictStrategy || 'strict'}
+                            onValueChange={(value) => {
+                              setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  fixedTimeCourses: {
+                                    ...prev.courseArrangementRules.fixedTimeCourses,
+                                    conflictStrategy: value as any
+                                  }
+                                }
+                              }));
+                            }}
+                          >
+                            <option value="strict">严格模式（不允许冲突）</option>
+                            <option value="flexible">灵活模式（允许调整其他课程）</option>
+                            <option value="warning">警告模式（提示冲突但允许继续）</option>
+                          </Select>
+                          <p className="text-xs text-gray-500 mt-1">
+                            当固定时间课程与其他课程冲突时的处理方式
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* 🆕 新增：科目时间约束配置 */}
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    科目时间约束配置
+                  </CardTitle>
+                  <CardDescription>
+                    配置特定科目必须在特定时间段出现的约束条件（如：语文必须在周一到周四第7节出现2次）
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* 启用开关 */}
+                  <div className="flex items-center space-x-2 mb-4">
+                    <Switch
+                      id="enableSubjectTimeConstraints"
+                      checked={formData.courseArrangementRules.subjectTimeConstraints?.enabled || false}
+                      onCheckedChange={(checked) => {
+                        setFormData(prev => ({
+                          ...prev,
+                          courseArrangementRules: {
+                            ...prev.courseArrangementRules,
+                            subjectTimeConstraints: {
+                              ...prev.courseArrangementRules.subjectTimeConstraints,
+                              enabled: checked
+                            }
+                          }
+                        }));
+                      }}
+                    />
+                    <Label htmlFor="enableSubjectTimeConstraints" className="text-base font-medium">
+                      启用科目时间约束
+                    </Label>
+                  </div>
+
+                  {/* 约束配置列表 */}
+                  {formData.courseArrangementRules.subjectTimeConstraints?.enabled && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-base font-medium">约束条件列表</Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                            newConstraints.push({
+                              subject: '',
+                              requiredOccurrences: 1,
+                              timeRange: { startDay: 1, endDay: 4 },
+                              period: 7,
+                              weekType: 'all',
+                              priority: newConstraints.length + 1,
+                              description: ''
+                            });
+                            setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                subjectTimeConstraints: {
+                                  ...prev.courseArrangementRules.subjectTimeConstraints,
+                                  constraints: newConstraints
+                                }
+                              }
+                            }));
+                          }}
+                        >
+                          <Plus className="h-4 w-4 mr-2" />
+                          添加约束
+                        </Button>
+                      </div>
+
+                      <div className="space-y-3">
+                        {(formData.courseArrangementRules.subjectTimeConstraints?.constraints || []).map((constraint, index) => (
+                          <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                            <div className="grid gap-4 md:grid-cols-6">
+                              {/* 科目选择 */}
+                              <div>
+                                <Label className="text-sm">科目</Label>
+                                <Select
+                                  value={constraint.subject}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], subject: value };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  <option value="">请选择科目</option>
+                                  {availableSubjects.map(subject => (
+                                    <option key={subject} value={subject}>
+                                      {subject}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 出现次数 */}
+                              <div>
+                                <Label className="text-sm">出现次数</Label>
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  max="10"
+                                  value={constraint.requiredOccurrences}
+                                  onChange={(e) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], requiredOccurrences: parseInt(e.target.value) || 1 };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+
+                              {/* 开始星期 */}
+                              <div>
+                                <Label className="text-sm">开始星期</Label>
+                                <Select
+                                  value={constraint.timeRange.startDay.toString()}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { 
+                                      ...newConstraints[index], 
+                                      timeRange: { 
+                                        ...newConstraints[index].timeRange, 
+                                        startDay: parseInt(value) 
+                                      } 
+                                    };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  {WEEKDAY_OPTIONS.map(day => (
+                                    <option key={day.value} value={day.value.toString()}>
+                                      {day.label}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 结束星期 */}
+                              <div>
+                                <Label className="text-sm">结束星期</Label>
+                                <Select
+                                  value={constraint.timeRange.endDay.toString()}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { 
+                                      ...newConstraints[index], 
+                                      timeRange: { 
+                                        ...newConstraints[index].timeRange, 
+                                        endDay: parseInt(value) 
+                                      } 
+                                    };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  {WEEKDAY_OPTIONS.map(day => (
+                                    <option key={day.value} value={day.value.toString()}>
+                                      {day.label}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 节次 */}
+                              <div>
+                                <Label className="text-sm">节次</Label>
+                                <Select
+                                  value={constraint.period.toString()}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], period: parseInt(value) };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  {availablePeriods.map(period => (
+                                    <option key={period} value={period.toString()}>
+                                      第{period}节
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 删除按钮 */}
+                              <div className="flex items-end">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    const newConstraints = (formData.courseArrangementRules.subjectTimeConstraints?.constraints || []).filter((_, i) => i !== index);
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* 周次类型和优先级 */}
+                            <div className="mt-3 grid gap-4 md:grid-cols-3">
+                              <div>
+                                <Label className="text-sm">周次类型</Label>
+                                <Select
+                                  value={constraint.weekType}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], weekType: value as any };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  <option value="all">全周</option>
+                                  <option value="odd">单周</option>
+                                  <option value="even">双周</option>
+                                </Select>
+                              </div>
+
+                              <div>
+                                <Label className="text-sm">优先级</Label>
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  max="10"
+                                  value={constraint.priority}
+                                  onChange={(e) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], priority: parseInt(e.target.value) || 1 };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+
+                              <div>
+                                <Label className="text-sm">描述（可选）</Label>
+                                <Input
+                                  value={constraint.description || ''}
+                                  placeholder="如：晚托课程要求"
+                                  onChange={(e) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], description: e.target.value };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* 示例说明 */}
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h4 className="font-medium text-blue-900 mb-2">💡 使用说明</h4>
+                        <p className="text-sm text-blue-800">
+                          科目时间约束用于确保特定科目在指定时间段内出现足够的次数。例如：
+                        </p>
+                        <ul className="text-sm text-blue-800 mt-2 space-y-1">
+                          <li>• <strong>语文</strong>：必须在<strong>周一到周四第7节</strong>出现<strong>2次</strong></li>
+                          <li>• <strong>数学</strong>：必须在<strong>周一到周四第7节</strong>出现<strong>1次</strong></li>
+                          <li>• <strong>英语</strong>：必须在<strong>周一到周四第7节</strong>出现<strong>1次</strong></li>
+                        </ul>
+                        <p className="text-sm text-blue-800 mt-2">
+                          排课引擎会确保这些约束得到满足，但具体在哪一天安排由引擎灵活决定。
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1633,9 +3005,80 @@ export default function SchedulingRulesPage() {
                       ))}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                        
+      {/* 上下午节次设置 - 在编辑对话框中添加 */}
+      <Separator className="my-4" />
+      
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <Label>上午节次设置</Label>
+          <div className="mt-2 space-y-2">
+            <div className="flex flex-wrap gap-1">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                <button
+                  key={period}
+                  type="button"
+                  onClick={() => {
+                    const current = formData.timeRules.morningPeriods;
+                    const newPeriods = current.includes(period)
+                      ? current.filter(p => p !== period)
+                      : [...current, period];
+                    setFormData(prev => ({
+                      ...prev,
+                      timeRules: { ...prev.timeRules, morningPeriods: newPeriods }
+                    }));
+                  }}
+                  className={cn(
+                    'px-2 py-1 text-xs rounded border',
+                    formData.timeRules.morningPeriods.includes(period)
+                      ? 'bg-blue-500 text-white border-blue-500'
+                      : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                  )}
+                >
+                  第{period}节
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-gray-500">点击选择上午的节次</p>
+          </div>
+        </div>
+
+        <div>
+          <Label>下午节次设置</Label>
+          <div className="mt-2 space-y-2">
+            <div className="flex flex-wrap gap-1">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                <button
+                  key={period}
+                  type="button"
+                  onClick={() => {
+                    const current = formData.timeRules.afternoonPeriods;
+                    const newPeriods = current.includes(period)
+                      ? current.filter(p => p !== period)
+                      : [...current, period];
+                    setFormData(prev => ({
+                      ...prev,
+                      timeRules: { ...prev.timeRules, afternoonPeriods: newPeriods }
+                    }));
+                  }}
+                  className={cn(
+                    'px-2 py-1 text-xs rounded border',
+                    formData.timeRules.afternoonPeriods.includes(period)
+                      ? 'bg-blue-500 text-white border-blue-500'
+                      : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                  )}
+                >
+                  第{period}节
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-gray-500">点击选择下午的节次</p>
+          </div>
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+</TabsContent>
 
             {/* 教师约束 - 复用创建对话框内容 */}
             <TabsContent value="teacher" className="space-y-4">
@@ -1909,6 +3352,1088 @@ export default function SchedulingRulesPage() {
                       </div>
                     )}
                   </div>
+                </CardContent>
+              </Card>
+
+              {/* 核心课程策略配置 */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BookOpen className="h-5 w-5" />
+                    核心课程策略
+                  </CardTitle>
+                  <CardDescription>
+                    配置核心课程的分布策略，确保核心课程均匀分布在一周内
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* 启用开关 */}
+                  <div className="flex items-center space-x-2 mb-4">
+                    <Switch
+                      id="edit-enableCoreSubjectStrategy"
+                      checked={getSafeCoreSubjectStrategy().enableCoreSubjectStrategy}
+                      onCheckedChange={(checked) => setFormData(prev => ({
+                        ...prev,
+                        courseArrangementRules: {
+                          ...prev.courseArrangementRules,
+                          coreSubjectStrategy: {
+                            ...prev.courseArrangementRules.coreSubjectStrategy,
+                            enableCoreSubjectStrategy: checked
+                          }
+                        }
+                      }))}
+                    />
+                    <Label htmlFor="edit-enableCoreSubjectStrategy" className="text-base font-medium">
+                      启用核心课程策略
+                    </Label>
+                  </div>
+
+                  {getSafeCoreSubjectStrategy().enableCoreSubjectStrategy && (
+                    <div className="space-y-6">
+                      {/* 核心课程列表 */}
+                      <div>
+                        <Label htmlFor="edit-coreSubjects">核心课程列表 *</Label>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex flex-wrap gap-2">
+                            {getSafeCoreSubjectStrategy().coreSubjects.map((subject, index) => (
+                              <div key={index} className="flex items-center gap-2 bg-blue-50 px-3 py-1 rounded-full">
+                                <span className="text-sm">{subject}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const newSubjects = getSafeCoreSubjectStrategy().coreSubjects.filter((_, i) => i !== index);
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        coreSubjectStrategy: {
+                                          ...prev.courseArrangementRules.coreSubjectStrategy,
+                                          coreSubjects: newSubjects
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                  className="text-red-500 hover:text-red-700"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="flex gap-2">
+                            <Select
+                              value=""
+                              onValueChange={(value) => {
+                                if (value && !getSafeCoreSubjectStrategy().coreSubjects.includes(value)) {
+                                  setFormData(prev => ({
+                                    ...prev,
+                                    courseArrangementRules: {
+                                      ...prev.courseArrangementRules,
+                                      coreSubjectStrategy: {
+                                        ...prev.courseArrangementRules.coreSubjectStrategy,
+                                        coreSubjects: [...getSafeCoreSubjectStrategy().coreSubjects, value]
+                                      }
+                                    }
+                                  }));
+                                }
+                              }}
+                            >
+                              <option value="">选择课程...</option>
+                              {['语文', '数学', '英语', '物理', '化学', '生物', '历史', '地理', '政治', '科学', '道德与法治'].map(subject => (
+                                <option key={subject} value={subject}>
+                                  {subject}
+                                </option>
+                              ))}
+                            </Select>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                const recommendedSubjects = getRecommendedCoreSubjects(formData.schoolType);
+                                setFormData(prev => ({
+                                  ...prev,
+                                  courseArrangementRules: {
+                                    ...prev.courseArrangementRules,
+                                    coreSubjectStrategy: {
+                                      ...prev.courseArrangementRules.coreSubjectStrategy,
+                                      coreSubjects: recommendedSubjects
+                                    }
+                                  }
+                                }));
+                              }}
+                            >
+                              推荐配置
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 分布模式和时间设置 */}
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <Label htmlFor="edit-distributionMode">分布模式 *</Label>
+                          <Select
+                            value={getSafeCoreSubjectStrategy().distributionMode}
+                            onValueChange={(value) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  distributionMode: value as any
+                                }
+                              }
+                            }))}
+                          >
+                            {CORE_SUBJECT_DISTRIBUTION_MODES.map(mode => (
+                              <option key={mode.value} value={mode.value}>
+                                {mode.label}
+                              </option>
+                            ))}
+                          </Select>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {getSafeCoreSubjectStrategy().distributionMode === 'daily' && '每日分布：核心课程每天都有安排'}
+                            {getSafeCoreSubjectStrategy().distributionMode === 'balanced' && '平衡分布：核心课程在一周内均匀分布'}
+                            {getSafeCoreSubjectStrategy().distributionMode === 'concentrated' && '集中分布：核心课程集中在特定几天'}
+                          </p>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="edit-maxDailyOccurrences">每日最大出现次数 *</Label>
+                          <Input
+                            id="edit-maxDailyOccurrences"
+                            type="number"
+                            min="1"
+                            max="4"
+                            value={getSafeCoreSubjectStrategy().maxDailyOccurrences}
+                            onChange={(e) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  maxDailyOccurrences: parseInt(e.target.value) || 2
+                                }
+                              }
+                            }))}
+                          />
+                          <p className="text-xs text-gray-500 mt-1">建议：1-2次，避免某一天课程过重</p>
+                        </div>
+                      </div>
+
+                      {/* 每周要求和连续天控制 */}
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <Label htmlFor="edit-minDaysPerWeek">每周最少出现天数 *</Label>
+                          <Input
+                            id="edit-minDaysPerWeek"
+                            type="number"
+                            min="3"
+                            max="7"
+                            value={getSafeCoreSubjectStrategy().minDaysPerWeek}
+                            onChange={(e) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  minDaysPerWeek: parseInt(e.target.value) || 5
+                                }
+                              }
+                            }))}
+                          />
+                          <p className="text-xs text-gray-500 mt-1">建议：4-5天，确保核心课程覆盖足够的天数</p>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="edit-maxConcentration">最大集中度</Label>
+                          <Input
+                            id="edit-maxConcentration"
+                            type="number"
+                            min="1"
+                            max="5"
+                            value={getSafeCoreSubjectStrategy().maxConcentration}
+                            onChange={(e) => setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                coreSubjectStrategy: {
+                                  ...prev.courseArrangementRules.coreSubjectStrategy,
+                                  maxConcentration: parseInt(e.target.value) || 3
+                                }
+                              }
+                            }))}
+                          />
+                          <p className="text-xs text-gray-500 mt-1">连续天数限制，避免核心课程过于集中</p>
+                        </div>
+                      </div>
+
+                      {/* 时间段偏好设置 */}
+                      <div>
+                        <Label>时间段偏好设置</Label>
+                        <div className="mt-2 grid gap-4 md:grid-cols-2">
+                          <div>
+                            <Label htmlFor="edit-preferredTimeSlots" className="text-sm">偏好时间段</Label>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                                <button
+                                  key={period}
+                                  type="button"
+                                  onClick={() => {
+                                    const current = getSafeCoreSubjectStrategy().preferredTimeSlots;
+                                    const newPeriods = current.includes(period)
+                                      ? current.filter(p => p !== period)
+                                      : [...current, period];
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        coreSubjectStrategy: {
+                                          ...prev.courseArrangementRules.coreSubjectStrategy,
+                                          preferredTimeSlots: newPeriods
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                  className={cn(
+                                    'px-2 py-1 text-xs rounded border',
+                                    getSafeCoreSubjectStrategy().preferredTimeSlots.includes(period)
+                                      ? 'bg-blue-500 text-white border-blue-500'
+                                      : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                                  )}
+                                >
+                                  第{period}节
+                                </button>
+                              ))}
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1">选择核心课程偏好的时间段</p>
+                          </div>
+
+                          <div>
+                            <Label htmlFor="edit-avoidTimeSlots" className="text-sm">避免时间段</Label>
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {[1, 2, 3, 4, 5, 6, 7, 8].map(period => (
+                                <button
+                                  key={period}
+                                  type="button"
+                                  onClick={() => {
+                                    const current = getSafeCoreSubjectStrategy().avoidTimeSlots;
+                                    const newPeriods = current.includes(period)
+                                      ? current.filter(p => p !== period)
+                                      : [...current, period];
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        coreSubjectStrategy: {
+                                          ...prev.courseArrangementRules.coreSubjectStrategy,
+                                          avoidTimeSlots: newPeriods
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                  className={cn(
+                                    'px-2 py-1 text-xs rounded border',
+                                    getSafeCoreSubjectStrategy().avoidTimeSlots.includes(period)
+                                      ? 'bg-red-500 text-white border-red-500'
+                                      : 'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                                  )}
+                                >
+                                  第{period}节
+                                </button>
+                              ))}
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1">选择核心课程要避免的时间段</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 高级选项 */}
+                      <div className="space-y-4">
+                        <Separator />
+                        <h4 className="font-medium text-gray-900">高级选项</h4>
+                        
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="edit-avoidConsecutiveDays"
+                              checked={getSafeCoreSubjectStrategy().avoidConsecutiveDays}
+                              onCheckedChange={(checked) => setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  coreSubjectStrategy: {
+                                    ...prev.courseArrangementRules.coreSubjectStrategy,
+                                    avoidConsecutiveDays: checked
+                                  }
+                                }
+                              }))}
+                            />
+                            <Label htmlFor="edit-avoidConsecutiveDays">避免连续天安排</Label>
+                          </div>
+
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="edit-enforceEvenDistribution"
+                              checked={getSafeCoreSubjectStrategy().enforceEvenDistribution}
+                              onCheckedChange={(checked) => setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  coreSubjectStrategy: {
+                                    ...prev.courseArrangementRules.coreSubjectStrategy,
+                                    enforceEvenDistribution: checked
+                                  }
+                                }
+                              }))}
+                            />
+                            <Label htmlFor="edit-enforceEvenDistribution">强制均匀分布</Label>
+                          </div>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="edit-balanceWeight">平衡权重</Label>
+                          <div className="mt-1 flex items-center gap-2">
+                            <Input
+                              id="edit-balanceWeight"
+                              type="range"
+                              min="0"
+                              max="100"
+                              value={getSafeCoreSubjectStrategy().balanceWeight}
+                              onChange={(e) => setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  coreSubjectStrategy: {
+                                    ...prev.courseArrangementRules.coreSubjectStrategy,
+                                    balanceWeight: parseInt(e.target.value) || 80
+                                  }
+                                }
+                              }))}
+                              className="flex-1"
+                            />
+                            <span className="text-sm font-medium w-12 text-right">
+                              {getSafeCoreSubjectStrategy().balanceWeight}%
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-500 mt-1">
+                            调整核心课程分布策略在排课算法中的重要性权重
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* 固定时间课程配置 */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    固定时间课程配置
+                  </CardTitle>
+                  <CardDescription>
+                    配置班会、升旗仪式等每周固定时间进行的课程安排
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* 启用开关 */}
+                  <div className="flex items-center space-x-2 mb-4">
+                    <Switch
+                      id="edit-enableFixedTimeCourses"
+                      checked={formData.courseArrangementRules.fixedTimeCourses?.enabled || false}
+                      onCheckedChange={(checked) => setFormData(prev => ({
+                        ...prev,
+                        courseArrangementRules: {
+                          ...prev.courseArrangementRules,
+                          fixedTimeCourses: {
+                            ...prev.courseArrangementRules.fixedTimeCourses,
+                            enabled: checked
+                          }
+                        }
+                      }))}
+                    />
+                    <Label htmlFor="edit-enableFixedTimeCourses" className="text-base font-medium">
+                      启用固定时间课程
+                    </Label>
+                  </div>
+
+                  {formData.courseArrangementRules.fixedTimeCourses?.enabled && (
+                    <div className="space-y-6">
+                      {/* 固定时间课程列表 - 第二个位置 */}
+                      <div>
+                        <Label>固定时间课程列表</Label>
+                        <div className="mt-2 space-y-3">
+                          {(formData.courseArrangementRules.fixedTimeCourses?.courses || []).map((course, index) => (
+                            <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                              <div className="grid gap-4 md:grid-cols-4">
+                                <div>
+                                  <Label className="text-sm">课程类型</Label>
+                                  <Select
+                                    value={course.type}
+                                    onValueChange={(value) => {
+                                      updateFixedTimeCourse(index, { 
+                                        type: value as any,
+                                        name: getCourseNameByType(value) // 🆕 自动更新名称
+                                      });
+                                    }}
+                                  >
+                                    <option value="">请选择课程类型</option>
+                                    {/* 🆕 动态显示可用科目 */}
+                                    {availableSubjects.map(subject => (
+                                      <option key={subject} value={subject}>
+                                        {subject}
+                                      </option>
+                                    ))}
+                                    {/* 保留特殊课程类型 */}
+                                    <option value="class-meeting">班会</option>
+                                    <option value="flag-raising">升旗仪式</option>
+                                    <option value="eye-exercise">眼保健操</option>
+                                    <option value="morning-reading">晨读</option>
+                                    <option value="afternoon-reading">午读</option>
+                                    <option value="cleaning">大扫除</option>
+                                    <option value="other">其他</option>
+                                  </Select>
+                                  {subjectsLoading && (
+                                    <p className="text-xs text-gray-500 mt-1">正在加载课程科目...</p>
+                                  )}
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">星期</Label>
+                                  <Select
+                                    value={course.dayOfWeek.toString()}
+                                    onValueChange={(value) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], dayOfWeek: parseInt(value) };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    <option value="1">周一</option>
+                                    <option value="2">周二</option>
+                                    <option value="3">周三</option>
+                                    <option value="4">周四</option>
+                                    <option value="5">周五</option>
+                                    <option value="6">周六</option>
+                                    <option value="7">周日</option>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">节次</Label>
+                                  <Select
+                                    value={course.period.toString()}
+                                    onValueChange={(value) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], period: parseInt(value) };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    {/* 🆕 动态显示可用节次 - 第二个位置 */}
+                                    {availablePeriods.map(period => (
+                                      <option key={period} value={period.toString()}>
+                                        第{period}节
+                                      </option>
+                                    ))}
+                                  </Select>
+                                  {periodsLoading && (
+                                    <p className="text-xs text-gray-500 mt-1">正在加载节次配置...</p>
+                                  )}
+                                </div>
+                                
+                                <div className="flex items-end">
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      const newCourses = (formData.courseArrangementRules.fixedTimeCourses?.courses || []).filter((_, i) => i !== index);
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                              
+                              {/* 周次设置 */}
+                              <div className="mt-3 grid gap-4 md:grid-cols-3">
+                                <div>
+                                  <Label className="text-sm">周次类型</Label>
+                                  <Select
+                                    value={course.weekType || 'all'}
+                                    onValueChange={(value) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], weekType: value as any };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  >
+                                    <option value="all">全周</option>
+                                    <option value="odd">单周</option>
+                                    <option value="even">双周</option>
+                                  </Select>
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">开始周次</Label>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max="30"
+                                    value={course.startWeek || 1}
+                                    onChange={(e) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], startWeek: parseInt(e.target.value) || 1 };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <Label className="text-sm">结束周次</Label>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max="30"
+                                    value={course.endWeek || 20}
+                                    onChange={(e) => {
+                                      const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                      newCourses[index] = { ...newCourses[index], endWeek: parseInt(e.target.value) || 20 };
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        courseArrangementRules: {
+                                          ...prev.courseArrangementRules,
+                                          fixedTimeCourses: {
+                                            ...prev.courseArrangementRules.fixedTimeCourses,
+                                            courses: newCourses
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                              
+                              {/* 备注 */}
+                              <div className="mt-3">
+                                <Label className="text-sm">备注</Label>
+                                <Input
+                                  placeholder="课程说明或特殊要求"
+                                  value={course.notes || ''}
+                                  onChange={(e) => {
+                                    const newCourses = [...(formData.courseArrangementRules.fixedTimeCourses?.courses || [])];
+                                    newCourses[index] = { ...newCourses[index], notes: e.target.value };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        fixedTimeCourses: {
+                                          ...prev.courseArrangementRules.fixedTimeCourses,
+                                          courses: newCourses
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                          
+                          {/* 添加新课程按钮 */}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                              const newCourse = {
+                                type: '' as any, // 🆕 改为空字符串，让用户选择
+                                name: '', // 🆕 名称也改为空
+                                dayOfWeek: 1,
+                                period: 1,
+                                weekType: 'all' as const,
+                                startWeek: 1,
+                                endWeek: 20,
+                                notes: ''
+                              };
+                              updateFixedTimeCourses(courses => [...courses, newCourse]);
+                            }}
+                            className="w-full"
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            添加固定时间课程
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* 全局设置 */}
+                      <div className="space-y-4">
+                        <Separator />
+                        <h4 className="font-medium text-gray-900">全局设置</h4>
+                        
+                        <div className="grid gap-4 md:grid-cols-2">
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="edit-fixedTimePriority"
+                              checked={formData.courseArrangementRules.fixedTimeCourses?.priority || false}
+                              onCheckedChange={(checked) => {
+                                setFormData(prev => ({
+                                  ...prev,
+                                  courseArrangementRules: {
+                                    ...prev.courseArrangementRules,
+                                    fixedTimeCourses: {
+                                      ...prev.courseArrangementRules.fixedTimeCourses,
+                                      priority: checked
+                                    }
+                                  }
+                                }));
+                              }}
+                            />
+                            <Label htmlFor="edit-fixedTimePriority">固定时间课程优先</Label>
+                          </div>
+                          
+                          <div className="flex items-center space-x-2">
+                            <Switch
+                              id="edit-allowFixedTimeOverride"
+                              checked={formData.courseArrangementRules.fixedTimeCourses?.allowOverride || false}
+                              onCheckedChange={(checked) => {
+                                setFormData(prev => ({
+                                  ...prev,
+                                  courseArrangementRules: {
+                                    ...prev.courseArrangementRules,
+                                    fixedTimeCourses: {
+                                      ...prev.courseArrangementRules.fixedTimeCourses,
+                                      allowOverride: checked
+                                    }
+                                  }
+                                }));
+                              }}
+                            />
+                            <Label htmlFor="edit-allowFixedTimeOverride">允许手动调整</Label>
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label className="text-sm">冲突处理策略</Label>
+                          <Select
+                            value={formData.courseArrangementRules.fixedTimeCourses?.conflictStrategy || 'strict'}
+                            onValueChange={(value) => {
+                              setFormData(prev => ({
+                                ...prev,
+                                courseArrangementRules: {
+                                  ...prev.courseArrangementRules,
+                                  fixedTimeCourses: {
+                                    ...prev.courseArrangementRules.fixedTimeCourses,
+                                    conflictStrategy: value as any
+                                  }
+                                }
+                              }));
+                            }}
+                          >
+                            <option value="strict">严格模式（不允许冲突）</option>
+                            <option value="flexible">灵活模式（允许调整其他课程）</option>
+                            <option value="warning">警告模式（提示冲突但允许继续）</option>
+                          </Select>
+                          <p className="text-xs text-gray-500 mt-1">
+                            当固定时间课程与其他课程冲突时的处理方式
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* 🆕 新增：科目时间约束配置 - 编辑模式 */}
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="h-5 w-5" />
+                    科目时间约束配置
+                  </CardTitle>
+                  <CardDescription>
+                    配置特定科目必须在特定时间段出现的约束条件（如：语文必须在周一到周四第7节出现2次）
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* 启用开关 */}
+                  <div className="flex items-center space-x-2 mb-4">
+                    <Switch
+                      id="edit-enableSubjectTimeConstraints"
+                      checked={formData.courseArrangementRules.subjectTimeConstraints?.enabled || false}
+                      onCheckedChange={(checked) => {
+                        setFormData(prev => ({
+                          ...prev,
+                          courseArrangementRules: {
+                            ...prev.courseArrangementRules,
+                            subjectTimeConstraints: {
+                              ...prev.courseArrangementRules.subjectTimeConstraints,
+                              enabled: checked
+                            }
+                          }
+                        }));
+                      }}
+                    />
+                    <Label htmlFor="edit-enableSubjectTimeConstraints" className="text-base font-medium">
+                      启用科目时间约束
+                    </Label>
+                  </div>
+
+                  {/* 约束配置列表 */}
+                  {formData.courseArrangementRules.subjectTimeConstraints?.enabled && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-base font-medium">约束条件列表</Label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                            newConstraints.push({
+                              subject: '',
+                              requiredOccurrences: 1,
+                              timeRange: { startDay: 1, endDay: 4 },
+                              period: 7,
+                              weekType: 'all',
+                              priority: newConstraints.length + 1,
+                              description: ''
+                            });
+                            setFormData(prev => ({
+                              ...prev,
+                              courseArrangementRules: {
+                                ...prev.courseArrangementRules,
+                                subjectTimeConstraints: {
+                                  ...prev.courseArrangementRules.subjectTimeConstraints,
+                                  constraints: newConstraints
+                                }
+                              }
+                            }));
+                          }}
+                        >
+                          <Plus className="h-4 w-4 mr-2" />
+                          添加约束
+                        </Button>
+                      </div>
+
+                      <div className="space-y-3">
+                        {(formData.courseArrangementRules.subjectTimeConstraints?.constraints || []).map((constraint, index) => (
+                          <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                            <div className="grid gap-4 md:grid-cols-6">
+                              {/* 科目选择 */}
+                              <div>
+                                <Label className="text-sm">科目</Label>
+                                <Select
+                                  value={constraint.subject}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], subject: value };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  <option value="">请选择科目</option>
+                                  {availableSubjects.map(subject => (
+                                    <option key={subject} value={subject}>
+                                      {subject}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 出现次数 */}
+                              <div>
+                                <Label className="text-sm">出现次数</Label>
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  max="10"
+                                  value={constraint.requiredOccurrences}
+                                  onChange={(e) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], requiredOccurrences: parseInt(e.target.value) || 1 };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+
+                              {/* 开始星期 */}
+                              <div>
+                                <Label className="text-sm">开始星期</Label>
+                                <Select
+                                  value={constraint.timeRange.startDay.toString()}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { 
+                                      ...newConstraints[index], 
+                                      timeRange: { 
+                                        ...newConstraints[index].timeRange, 
+                                        startDay: parseInt(value) 
+                                      } 
+                                    };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  {WEEKDAY_OPTIONS.map(day => (
+                                    <option key={day.value} value={day.value.toString()}>
+                                      {day.label}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 结束星期 */}
+                              <div>
+                                <Label className="text-sm">结束星期</Label>
+                                <Select
+                                  value={constraint.timeRange.endDay.toString()}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { 
+                                      ...newConstraints[index], 
+                                      timeRange: { 
+                                        ...newConstraints[index].timeRange, 
+                                        endDay: parseInt(value) 
+                                      } 
+                                    };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  {WEEKDAY_OPTIONS.map(day => (
+                                    <option key={day.value} value={day.value.toString()}>
+                                      {day.label}
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 节次 */}
+                              <div>
+                                <Label className="text-sm">节次</Label>
+                                <Select
+                                  value={constraint.period.toString()}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], period: parseInt(value) };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  {availablePeriods.map(period => (
+                                    <option key={period} value={period.toString()}>
+                                      第{period}节
+                                    </option>
+                                  ))}
+                                </Select>
+                              </div>
+
+                              {/* 删除按钮 */}
+                              <div className="flex items-end">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    const newConstraints = (formData.courseArrangementRules.subjectTimeConstraints?.constraints || []).filter((_, i) => i !== index);
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* 周次类型和优先级 */}
+                            <div className="mt-3 grid gap-4 md:grid-cols-3">
+                              <div>
+                                <Label className="text-sm">周次类型</Label>
+                                <Select
+                                  value={constraint.weekType}
+                                  onValueChange={(value) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], weekType: value as any };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                >
+                                  <option value="all">全周</option>
+                                  <option value="odd">单周</option>
+                                  <option value="even">双周</option>
+                                </Select>
+                              </div>
+
+                              <div>
+                                <Label className="text-sm">优先级</Label>
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  max="10"
+                                  value={constraint.priority}
+                                  onChange={(e) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], priority: parseInt(e.target.value) || 1 };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+
+                              <div>
+                                <Label className="text-sm">描述（可选）</Label>
+                                <Input
+                                  value={constraint.description || ''}
+                                  placeholder="如：晚托课程要求"
+                                  onChange={(e) => {
+                                    const newConstraints = [...(formData.courseArrangementRules.subjectTimeConstraints?.constraints || [])];
+                                    newConstraints[index] = { ...newConstraints[index], description: e.target.value };
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      courseArrangementRules: {
+                                        ...prev.courseArrangementRules,
+                                        subjectTimeConstraints: {
+                                          ...prev.courseArrangementRules.subjectTimeConstraints,
+                                          constraints: newConstraints
+                                        }
+                                      }
+                                    }));
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* 示例说明 */}
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h4 className="font-medium text-blue-900 mb-2">💡 使用说明</h4>
+                        <p className="text-sm text-blue-800">
+                          科目时间约束用于确保特定科目在指定时间段内出现足够的次数。例如：
+                        </p>
+                        <ul className="text-sm text-blue-800 mt-2 space-y-1">
+                          <li>• <strong>语文</strong>：必须在<strong>周一到周四第7节</strong>出现<strong>2次</strong></li>
+                          <li>• <strong>数学</strong>：必须在<strong>周一到周四第7节</strong>出现<strong>1次</strong></li>
+                          <li>• <strong>英语</strong>：必须在<strong>周一到周四第7节</strong>出现<strong>1次</strong></li>
+                        </ul>
+                        <p className="text-sm text-blue-800 mt-2">
+                          排课引擎会确保这些约束得到满足，但具体在哪一天安排由引擎灵活决定。
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>
