@@ -1,17 +1,17 @@
 /**
- * 测试K12引擎的数据保存功能
+ * 测试K12引擎的数据保存功�?
  */
 
 const mongoose = require('mongoose');
 const { K12SchedulingEngine } = require('../src/services/scheduling/k12-scheduling-engine');
 
-// 连接数据库
+// 连接数据�?
 async function connectDB() {
   try {
     await mongoose.connect('mongodb://localhost:27017/ai-class-scheduling');
-    console.log('✅ 数据库连接成功');
+    console.log('�?数据库连接成�?);
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('�?数据库连接失�?', error);
     process.exit(1);
   }
 }
@@ -28,7 +28,7 @@ async function testK12DataSave() {
     const mockTeachingPlans = [
       {
         _id: 'test-plan-1',
-        class: { _id: 'test-class-1', name: '一年级1班' },
+        class: { _id: 'test-class-1', name: '一年级1�? },
         courseAssignments: [
           {
             course: { _id: 'test-course-1', name: '语文', subject: '语文' },
@@ -55,7 +55,7 @@ async function testK12DataSave() {
     ];
     
     const mockRooms = [
-      { _id: 'test-room-1', name: '一年级1班', assignedClass: 'test-class-1' }
+      { _id: 'test-room-1', name: '一年级1�?, assignedClass: 'test-class-1' }
     ];
     
     // 执行排课
@@ -71,9 +71,9 @@ async function testK12DataSave() {
     
     console.log('\n📊 K12排课结果:');
     console.log('成功:', result.success);
-    console.log('已分配:', result.assignedVariables);
-    console.log('未分配:', result.unassignedVariables);
-    console.log('总评分:', result.totalScore);
+    console.log('已分�?', result.assignedVariables);
+    console.log('未分�?', result.unassignedVariables);
+    console.log('总评�?', result.totalScore);
     
     // 检查数据库中的数据
     console.log('\n🔍 检查数据库中的排课数据...');
@@ -92,24 +92,24 @@ async function testK12DataSave() {
         console.log(`     课程: ${schedule.course?.name || '未知'}`);
         console.log(`     教师: ${schedule.teacher?.name || '未知'}`);
         console.log(`     教室: ${schedule.room?.name || '未知'}`);
-        console.log(`     时间: 周${schedule.dayOfWeek}第${schedule.period}节`);
+        console.log(`     时间: �?{schedule.dayOfWeek}�?{schedule.period}节`);
       });
     } else {
-      console.log('❌ 数据库中没有找到排课记录！');
+      console.log('�?数据库中没有找到排课记录�?);
     }
     
   } catch (error) {
-    console.error('❌ 测试失败:', error);
+    console.error('�?测试失败:', error);
   }
 }
 
-// 主函数
+// 主函�?
 async function main() {
   try {
     await connectDB();
     await testK12DataSave();
   } catch (error) {
-    console.error('❌ 脚本执行失败:', error);
+    console.error('�?脚本执行失败:', error);
   } finally {
     await mongoose.disconnect();
     console.log('\n🔌 数据库连接已关闭');

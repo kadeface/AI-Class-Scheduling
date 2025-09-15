@@ -1,7 +1,7 @@
 /**
  * 测试正确学期数据脚本
  * 
- * 用于测试 2025-2026-1 学期的排课数据
+ * 用于测试 2025-2026-1 学期的排课数�?
  * 验证前端查询逻辑是否正常
  */
 
@@ -15,10 +15,10 @@ import { Schedule, Class, Course, Teacher, Room } from '../models';
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 /**
- * 测试正确学期的排课数据
+ * 测试正确学期的排课数�?
  */
 async function testCorrectSemester(): Promise<void> {
-  console.log('🧪 测试正确学期的排课数据...');
+  console.log('🧪 测试正确学期的排课数�?..');
   
   try {
     const academicYear = '2025-2026';
@@ -85,7 +85,7 @@ async function testCorrectSemester(): Promise<void> {
       .sort((a, b) => a[0].localeCompare(b[0]))
       .forEach(([className, stats]) => {
         console.log(`\n🏫 ${className}`);
-        console.log(`   总课时: ${stats.totalHours}`);
+        console.log(`   总课时数: ${stats.totalHours}`);
         console.log(`   学科: ${Array.from(stats.subjects).join(', ')}`);
         
         // 显示课表预览
@@ -145,10 +145,10 @@ async function testCorrectSemester(): Promise<void> {
       .populate('room', 'name roomNumber')
       .sort({ dayOfWeek: 1, period: 1 });
       
-      console.log(`📅 查询到 ${classSchedules.length} 条排课记录`);
+      console.log(`📅 查询到${classSchedules.length} 条排课记录`);
       
       if (classSchedules.length > 0) {
-        console.log('✅ 前端查询逻辑正常，能够获取到排课数据');
+        console.log('前端查询逻辑正常，能够获取到排课数据');
         
         // 构建前端数据格式
         const weekSchedule: any = {};
@@ -186,12 +186,12 @@ async function testCorrectSemester(): Promise<void> {
         console.log(`   排课覆盖率: ${((totalHours / (5 * 8)) * 100).toFixed(1)}%`);
         
       } else {
-        console.log('❌ 前端查询逻辑异常，无法获取排课数据');
+        console.log('前端查询逻辑异常，无法获取排课数据');
       }
     }
     
   } catch (error) {
-    console.error('❌ 测试正确学期数据失败:', error);
+    console.error('测试正确学期数据失败:', error);
     throw error;
   }
 }
@@ -204,8 +204,8 @@ async function generateFixSuggestions(): Promise<void> {
   console.log('='.repeat(60));
   
   console.log('🔍 问题分析:');
-  console.log('   1. 智能排课确实执行了，生成了 224 条排课记录');
-  console.log('   2. 但是排课到了错误的学期: 2025-2026-1');
+  console.log('   1. 智能排课确实执行了，生成224 条排课记录');
+  console.log('   2. 但是排课到了错误的学期 2025-2026-1');
   console.log('   3. 前端查询 2024-2025-1 学期时返回空结果');
   
   console.log('\n🔧 修复方案:');
@@ -238,16 +238,16 @@ async function main(): Promise<void> {
     
     // 连接数据库
     await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    console.log('数据库连接成功\n');
     
     // 执行测试
     await testCorrectSemester();
     await generateFixSuggestions();
     
-    console.log('\n🎉 测试完成！');
+    console.log('\n🎉 测试完成');
     
   } catch (error) {
-    console.error('❌ 测试过程出错:', error);
+    console.error('测试过程出错:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.connection.close();

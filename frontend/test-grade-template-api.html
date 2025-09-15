@@ -36,18 +36,18 @@
         
         async function testGetList() {
             try {
-                log('开始测试获取模板列表...');
+                log('开始测试获取模板列�?..');
                 const response = await fetch(`${API_BASE_URL}/grade-templates`);
                 const data = await response.json();
                 
                 if (response.ok) {
-                    log(`✅ 成功获取模板列表: ${data.data?.length || 0} 个模板`, 'success');
+                    log(`�?成功获取模板列表: ${data.data?.length || 0} 个模板`, 'success');
                     console.log('模板列表数据:', data);
                 } else {
-                    log(`❌ 获取模板列表失败: ${data.error || response.statusText}`, 'error');
+                    log(`�?获取模板列表失败: ${data.error || response.statusText}`, 'error');
                 }
             } catch (error) {
-                log(`❌ 请求异常: ${error.message}`, 'error');
+                log(`�?请求异常: ${error.message}`, 'error');
             }
         }
         
@@ -58,13 +58,13 @@
                 const data = await response.json();
                 
                 if (response.ok) {
-                    log(`✅ 成功获取${grade}默认模板: ${data.data?.name || '未命名'}`, 'success');
+                    log(`成功获取${grade}默认模板: ${data.data?.name || '未命名'}`, 'success');
                     console.log(`${grade}默认模板数据:`, data);
                 } else {
-                    log(`❌ 获取${grade}默认模板失败: ${data.error || response.statusText}`, 'error');
+                    log(`获取${grade}默认模板失败: ${data.error || response.statusText}`, 'error');
                 }
             } catch (error) {
-                log(`❌ 请求异常: ${error.message}`, 'error');
+                log(`请求异常: ${error.message}`, 'error');
             }
         }
         

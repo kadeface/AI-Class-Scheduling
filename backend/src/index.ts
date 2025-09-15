@@ -6,7 +6,7 @@
  * - 连接MongoDB数据库
  * - 配置中间件
  * - 注册路由
- * - 启动HTTP服务器
+ * - 启动HTTP服务
  */
 
 import express from 'express';
@@ -66,6 +66,12 @@ function configureMiddleware(): void {
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));
   
+  // 设置响应编码
+  app.use((req, res, next) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    next();
+  });
+  
   // 处理OPTIONS预检请求
   // app.options('*', cors());
 }
@@ -86,7 +92,7 @@ function configureRoutes(): void {
     });
   });
   
-  // 根路径
+  // 根路由
   app.get('/', (req, res) => {
     res.json({
       success: true,
@@ -149,7 +155,7 @@ function configureRoutes(): void {
  */
 function configureErrorHandling(): void {
   app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-    console.error('❌ 服务器错误:', err);
+    console.error('服务器错误:', err);
     
     res.status(err.status || 500).json({
       success: false,
@@ -164,7 +170,7 @@ function configureErrorHandling(): void {
 /**
  * 启动服务器
  * 
- * 初始化所有配置并启动HTTP服务器
+ * 初始化所有配置并启动HTTP服务
  */
 async function startServer(): Promise<void> {
   try {
@@ -192,7 +198,7 @@ async function startServer(): Promise<void> {
     });
     
   } catch (error) {
-    console.error('❌ 服务器启动失败:', error);
+    console.error('服务器启动失败:', error);
     process.exit(1);
   }
 }

@@ -1,8 +1,6 @@
 /**
- * 工具函数库
- * 
- * 提供通用的工具函数，包括CSS类名合并、格式化等功能
- */
+ * 工具函数�? * 
+ * 提供通用的工具函数，包括CSS类名合并、格式化等功�? */
 
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -11,11 +9,9 @@ import { twMerge } from 'tailwind-merge';
  * 合并和优化CSS类名
  * 
  * Args:
- *   inputs: CSS类名数组或条件对象
- * 
+ *   inputs: CSS类名数组或条件对�? * 
  * Returns:
- *   string: 优化后的CSS类名字符串
- */
+ *   string: 优化后的CSS类名字符�? */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -60,14 +56,11 @@ export function formatDateTime(date: Date | string): string {
 
 /**
  * 安全字符串去空格
- * 兼容 null/undefined/数字/字符串
- *
+ * 兼容 null/undefined/数字/字符串 *
  * Args:
- *   val: 任意类型的值
- *
+ *   val: 任意类型的值 *
  * Returns:
- *   去除首尾空格后的字符串
- */
+ *   去除首尾空格后的字符串 */
 export function safeTrim(val: any): string {
   return val == null ? '' : String(val).trim();
 }

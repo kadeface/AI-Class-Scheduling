@@ -1,11 +1,11 @@
 /**
  * 排课服务
  * 
- * 🔧 调试信息规则：循环数据只输出前3条，避免日志冗长
+ * 🔧 调试信息规则：循环数据只输出一条，避免日志冗长
  * 
  * 架构说明：
  * 1. 冲突检测：由K12排课引擎统一处理，包括硬约束和软约束
- * 2. 排课算法：K12引擎实现混合算法策略（约束满足 + 局部搜索优化）
+ * 2. 排课算法：K12引擎实现混合算法策略（约束满足+ 局部搜索优化）
  * 3. 数据保存：此服务只负责保存引擎返回的已验证结果
  * 4. 职责分离：引擎负责算法和约束，服务负责数据管理和持久化
  * 
@@ -53,7 +53,7 @@ export interface SchedulingRequest {
 }
 
 /**
- * 排课服务类
+ * 排课服务
  */
 export class SchedulingService {
   
@@ -163,7 +163,7 @@ export class SchedulingService {
       }
       
       if (k12Result.success) {
-        console.log(`✅ K12排课引擎执行成功: ${k12Result.assignedVariables} 门课程已安排`);
+        console.log(`K12排课引擎执行成功: ${k12Result.assignedVariables} 门课程已安排`);
       } else {
         console.log(`⚠️ K12排课引擎部分成功: ${k12Result.assignedVariables} 门课程已安排，${k12Result.unassignedVariables} 门课程未安排`);
       }
@@ -181,11 +181,11 @@ export class SchedulingService {
           isFeasible: k12Result.hardConstraintViolations === 0  // 🔧 修复：根据硬约束违反判断是否可行
         },
         statistics: {
-          totalVariables: (k12Result.assignedVariables || 0) + (k12Result.unassignedVariables || 0),  // 🔧 修复：总变量数 = 已分配 + 未分配
-          assignedVariables: k12Result.assignedVariables || 0,  // 🔧 修复：已分配变量数
-          unassignedVariables: k12Result.unassignedVariables || 0,  // 🔧 修复：未分配变量数
-          hardViolations: k12Result.hardConstraintViolations || 0,  // 🔧 修复：硬约束违反数
-          softViolations: k12Result.softConstraintViolations || 0,  // 🔧 修复：软约束违反数
+          totalVariables: (k12Result.assignedVariables || 0) + (k12Result.unassignedVariables || 0),  // 🔧 修复：总变量数 = 已分�?+ 未分�?
+          assignedVariables: k12Result.assignedVariables || 0,  // 🔧 修复：已分配变量
+          unassignedVariables: k12Result.unassignedVariables || 0,  // 🔧 修复：未分配变量
+          hardViolations: k12Result.hardConstraintViolations || 0,  // 🔧 修复：硬约束违反
+          softViolations: k12Result.softConstraintViolations || 0,  // 🔧 修复：软约束违反
           totalScore: k12Result.totalScore || 0,  // 🔧 修复：总评分
           iterations: 1,
           executionTime: 0
@@ -199,7 +199,7 @@ export class SchedulingService {
       // 6. 保存结果到数据库
       await this.saveSchedulingResult(result, request);
       
-      console.log('�� [K12排课服务] 排课完成');
+      console.log('✅ [K12排课服务] 排课完成');
       return result;
       
     } catch (error) {
@@ -337,7 +337,7 @@ export class SchedulingService {
       // 加载排课规则进行验证
       const rules = await this.loadSchedulingRules();
       
-      // K12排课引擎已经确保所有分配都满足约束，无需重复检测
+      // K12排课引擎已经确保所有分配都满足约束，无需重复检查
       const conflicts: any[] = [];
       const violations: any[] = [];
       
@@ -404,7 +404,7 @@ export class SchedulingService {
         }
       ]);
 
-      // 统计教室使用率
+      // 统计教室使用量
       const roomUsage = await Schedule.aggregate([
         {
           $match: {
@@ -486,7 +486,7 @@ export class SchedulingService {
    *   Error: 当找不到指定规则或默认规则时
    */
   private async loadSchedulingRules(rulesId?: mongoose.Types.ObjectId): Promise<ISchedulingRules> {
-    console.log('🔍 排课规则加载检查:');
+    console.log('🔍 排课规则加载检查');
     console.log('   传入的rulesId:', rulesId);
     console.log('   rulesId类型:', typeof rulesId);
     console.log('   rulesId是否为ObjectId:', rulesId instanceof mongoose.Types.ObjectId);
@@ -506,9 +506,9 @@ export class SchedulingService {
           throw new Error(`找不到指定的排课规则: ${rulesId}`);
         }
         
-        // 检查规则是否激活
+        // 检查规则是否激�?
         if (!rules.isActive) {
-          console.warn('   ⚠️ 指定的排课规则未激活:', rules.name);
+          console.warn('   ⚠️ 指定的排课规则未激�?', rules.name);
         }
         
         console.log('   ✅ 成功加载指定排课规则:');
@@ -542,7 +542,7 @@ export class SchedulingService {
           }
         }
         
-        console.log('   ✅ 成功加载默认/备选排课规则:');
+        console.log('   ✅ 成功加载默认/备选排课规则');
         console.log('      规则名称:', rules.name);
         console.log('      规则描述:', rules.description);
         console.log('      是否激活:', rules.isActive);
@@ -643,7 +643,7 @@ export class SchedulingService {
     // 修复班级populate
     await this.fixClassPopulate(plans);
 
-    console.log('✅ [教学计划加载] 数据修复完成');
+    console.log('�?[教学计划加载] 数据修复完成');
     return plans;
   }
 
@@ -699,11 +699,11 @@ export class SchedulingService {
           if (classInfo) {
             plan.class = classInfo.toObject() as any;
             (plan as any).markModified('class');
-            console.log(`✅ 修复班级populate: ${classInfo.name}`);
+            console.log(`✅修复班级populate: ${classInfo.name}`);
           }
         }
       } catch (error) {
-        console.error(`修复班级populate失败:`, error);
+        console.error(`❌修复班级populate失败:`, error);
       }
     }
   }
@@ -737,10 +737,10 @@ export class SchedulingService {
     // 从排课规则获取时间配置
     const { timeRules } = schedulingRules;
     
-    console.log('🔍 [时间槽生成] 从排课规则获取配置:');
-    console.log(`   - 每日课时数: ${timeRules.dailyPeriods}`);
-    console.log(`   - 工作日: ${timeRules.workingDays.join(', ')}`);
-    console.log(`   - 单节课时长: ${timeRules.periodDuration} 分钟`);
+    console.log('🔍 [时间槽生成] 从排课规则获取配置');
+    console.log(`   - 每日课时: ${timeRules.dailyPeriods}`);
+    console.log(`   - 工作天: ${timeRules.workingDays.join(', ')}`);
+    console.log(`   - 单节课时: ${timeRules.periodDuration} 分钟`);
     console.log(`   - 上午节次: ${timeRules.morningPeriods.join(', ')}`);
     console.log(`   - 下午节次: ${timeRules.afternoonPeriods.join(', ')}`);
     
@@ -748,9 +748,9 @@ export class SchedulingService {
       // 🎯 修复：从数据库获取真实的时间配置
       const { PeriodTimeConfig } = await import('../../models/PeriodTimeConfig');
       
-      console.log(`   🔍 从数据库获取 ${academicYear} 学年 ${semester} 学期的时间配置...`);
+      console.log(`   🔍 从数据库获取 ${academicYear} 学年 ${semester} 学期的时间配�?..`);
       
-      // 获取该学年学期的所有时间配置
+      // 获取该学年学期的所有时间配�?
       const periodConfigs = await PeriodTimeConfig.find({
         academicYear: academicYear,
         semester: semester.toString(),
@@ -762,24 +762,24 @@ export class SchedulingService {
         return this.generateDefaultTimeSlots(timeRules);
       }
       
-      console.log(`   ✅ 找到 ${periodConfigs.length} 个时间配置`);
+      console.log(`   �?找到 ${periodConfigs.length} 个时间配置`);
       
       const timeSlots: TimeSlot[] = [];
       
       // 根据数据库配置生成时间槽
       for (const day of timeRules.workingDays) {
         for (let period = 1; period <= timeRules.dailyPeriods; period++) {
-          // 检查是否为禁用时间段
+          // 检查是否为禁用时间�?
           const isForbidden = timeRules.forbiddenSlots?.some(slot => 
             slot.dayOfWeek === day && slot.periods.includes(period)
           );
           
           if (isForbidden) {
-            console.log(`   ⚠️ 跳过禁用时间段: 周${day}第${period}节`);
+            console.log(`   ⚠️ 跳过禁用时间�? �?{day}�?{period}节`);
             continue;
           }
           
-          // 🎯 修复：从数据库配置获取真实时间
+          // 🎯 修复：从数据库配置获取真实时�?
           const periodConfig = periodConfigs.find(config => config.period === period);
           
           if (periodConfig) {
@@ -791,11 +791,11 @@ export class SchedulingService {
             });
             
             if (period === 7) {
-              console.log(`   🕐 第${period}节时间: ${periodConfig.startTime} - ${periodConfig.endTime}`);
+              console.log(`   🕐 �?{period}节时�? ${periodConfig.startTime} - ${periodConfig.endTime}`);
             }
           } else {
-            console.log(`   ⚠️ 第${period}节没有时间配置，使用默认时间`);
-            // 使用默认时间作为备选
+            console.log(`   ⚠️ �?{period}节没有时间配置，使用默认时间`);
+            // 使用默认时间作为备�?
             const defaultTime = this.getDefaultTimeForPeriod(period);
             timeSlots.push({
               dayOfWeek: day,
@@ -807,23 +807,23 @@ export class SchedulingService {
         }
       }
       
-      console.log(`✅ [时间槽生成] 成功生成 ${timeSlots.length} 个时间槽（基于数据库配置）`);
+      console.log(`�?[时间槽生成] 成功生成 ${timeSlots.length} 个时间槽（基于数据库配置）`);
       return timeSlots;
       
     } catch (error) {
-      console.error('   ❌ 从数据库获取时间配置失败，使用默认配置:', error);
+      console.error('   �?从数据库获取时间配置失败，使用默认配�?', error);
       return this.generateDefaultTimeSlots(timeRules);
     }
   }
 
   /**
-   * 生成默认时间槽（当数据库配置不可用时）
+   * 生成默认时间槽（当数据库配置不可用时�?
    * 
    * Args:
    *   timeRules: 时间规则配置
    * 
    * Returns:
-   *   TimeSlot[]: 默认时间槽列表
+   *   TimeSlot[]: 默认时间槽列�?
    */
   private generateDefaultTimeSlots(timeRules: any): TimeSlot[] {
     console.log('   🔧 使用默认时间配置生成时间槽...');
@@ -832,7 +832,7 @@ export class SchedulingService {
     
     for (const day of timeRules.workingDays) {
       for (let period = 1; period <= timeRules.dailyPeriods; period++) {
-        // 检查是否为禁用时间段
+        // 检查是否为禁用时间槽
         const isForbidden = timeRules.forbiddenSlots?.some((slot: any) => 
           slot.dayOfWeek === day && slot.periods.includes(period)
         );
@@ -861,7 +861,7 @@ export class SchedulingService {
    * 获取指定节次的默认时间
    * 
    * Args:
-   *   period: 节次号
+   *   period: 节次
    * 
    * Returns:
    *   {startTime: string, endTime: string}: 默认时间
@@ -875,7 +875,7 @@ export class SchedulingService {
       4: { startTime: '10:30', endTime: '11:10' },
       5: { startTime: '11:20', endTime: '12:00' },
       6: { startTime: '14:00', endTime: '14:40' },
-      7: { startTime: '14:50', endTime: '15:30' }, // 🎯 修复：第7节应该是下午2:50-3:30
+      7: { startTime: '14:50', endTime: '15:30' },
       8: { startTime: '15:40', endTime: '16:20' },
       9: { startTime: '16:30', endTime: '17:10' },
       10: { startTime: '17:20', endTime: '18:00' }
@@ -913,7 +913,7 @@ export class SchedulingService {
       return allRooms;
       
     } catch (error) {
-      console.error('❌ 加载教室失败，使用默认配置:', error);
+      console.error('❌ 加载教室失败，使用默认配置', error);
       return this.getDefaultRooms();
     }
   }
@@ -945,7 +945,7 @@ export class SchedulingService {
         return [];
       }
       
-      // 2. 加载班级的固定教室（homeroom）
+        // 2. 加载班级的固定教室（homeroom）
       const fixedRooms: any[] = [];
       const classes = await Class.find({ 
         _id: { $in: Array.from(classIds).map(id => new mongoose.Types.ObjectId(id)) }
@@ -987,7 +987,7 @@ export class SchedulingService {
       
       // 1. 定义功能教室类型
       const functionalRoomTypes = [
-        '体育馆', '体育场', '操场', '实验室', '物理实验室', '化学实验室', 
+        '体育', '操场', '实验', '物理实验', '化学实验', 
         '计算机教室', '电脑教室', '音乐教室', '美术教室', '舞蹈教室'
       ];
       
@@ -998,7 +998,7 @@ export class SchedulingService {
         isActive: true
       });
       
-      // 3. 标记为功能教室
+      // 3. 标记为功能教�?
       const markedRooms = functionalRooms.map(room => ({
         ...room.toObject(),
         isFixedClassroom: false,
@@ -1008,13 +1008,13 @@ export class SchedulingService {
       
       console.log(`      📊 功能教室加载完成: ${markedRooms.length} 个`);
       markedRooms.forEach(room => {
-        console.log(`         🏟️ ${room.name} (${room.type}) - ${room._id}`);
+        console.log(`         🏟�?${room.name} (${room.type}) - ${room._id}`);
       });
       
       return markedRooms;
       
     } catch (error) {
-      console.error('      ❌ 加载功能教室失败:', error);
+      console.error('      �?加载功能教室失败:', error);
       return [];
     }
   }
@@ -1061,7 +1061,7 @@ export class SchedulingService {
    *   timeSlots: 原始时间偏好数据
    * 
    * Returns:
-   *   TimeSlot[]: 转换后的时间段数组
+   *   TimeSlot[]: 转换后的时间段数�?
    */
   private convertTimeSlots(timeSlots?: { dayOfWeek: number; periods: number[]; }[]): TimeSlot[] {
     if (!timeSlots) return [];
@@ -1081,7 +1081,7 @@ export class SchedulingService {
   /**
    * 生成排课变量
    * 
-   * 🔧 调试信息规则：循环数据只输出前3条，避免日志冗长
+   * 🔧 调试信息规则：循环数据只输出1条，避免日志冗长
    * 
    * Args:
    *   teachingPlans: 教学计划列表
@@ -1187,7 +1187,7 @@ export class SchedulingService {
     
     // 只输出前3个教师的分布信息
     let teacherCount = 0;
-    console.log(`📊 教师ID分布检查 (显示前3个):`);
+    console.log(`📊 教师ID分布检查(显示前3个):`);
     for (const [teacherId, count] of teacherIdCounts) {
       if (teacherCount < 3) {
         console.log(`   - 教师 ${teacherId}: ${count} 门课程`);
@@ -1200,7 +1200,7 @@ export class SchedulingService {
     // 检查是否有异常的教师ID分布
     const teacherIds = Array.from(teacherIdCounts.keys());
     if (teacherIds.length === 1) {
-      console.log(`⚠️ 警告：所有课程都分配给同一个教师: ${teacherIds[0]}`);
+      console.log(`⚠️ 警告：所有课程都分配给同一个教师 ${teacherIds[0]}`);
     } else if (teacherIds.length < 5) {
       console.log(`⚠️ 警告：教师数量过少，只有 ${teacherIds.length} 个教师`);
     } else {
@@ -1284,7 +1284,7 @@ export class SchedulingService {
    *   subject: 科目名称
    * 
    * Returns:
-   *   number: 课程优先级 (1-10, 10最高)
+   *   number: 课程优先级(1-10, 10最高)
    */
   private getCoursePriority(subject: string): number {
     if (!subject) {
@@ -1299,10 +1299,9 @@ export class SchedulingService {
       // 英文名称
       'chinese', 'math', 'mathematics', 'english', 'physics', 'chemistry', 'biology',
       // 可能的变体
-      '语文课', '数学课', '英语课', '物理课', '化学课', '生物课',
+      '语文', '数学', '英语', '物理', '化学', '生物',
       '语文基础', '数学基础', '英语基础', '物理基础', '化学基础', '生物基础',
-      // 可能的缩写
-      '语', '数', '英', '物', '化', '生'
+
     ];
 
     // 检查是否为核心科目（支持部分匹配）
@@ -1314,7 +1313,7 @@ export class SchedulingService {
 
     const priority = isCoreSubject ? 9 : 5;
     
-    //console.log(`   📚 课程优先级设置: ${subject} -> ${priority} (${isCoreSubject ? '核心课程' : '一般课程'})`);
+    //console.log(`   📚 课程优先级设�? ${subject} -> ${priority} (${isCoreSubject ? '核心课程' : '一般课�?})`);
     
     return priority;
   }
@@ -1351,14 +1350,14 @@ export class SchedulingService {
         console.log('已清理现有排课数据');
       }
 
-      // �� 修复：保存所有排课结果，移除冲突检测（由K12引擎处理）
+      // 修复：保存所有排课结果，移除冲突检测（由K12引擎处理）
       const scheduleDocuments = [];
       
       console.log(`🔍 开始处理排课结果保存...`);
-      console.log(`📊 总分配数量: ${result.scheduleState.assignments.size}`);
+      console.log(`📊 总分配数: ${result.scheduleState.assignments.size}`);
       
       for (const assignment of result.scheduleState.assignments.values()) {
-        // �� 移除冲突检测：K12排课引擎已经处理了所有约束
+        // 移除冲突检测：K12排课引擎已经处理了所有约束
         // 直接保存所有排课结果，因为引擎确保没有冲突
         
         const scheduleDoc = {
@@ -1375,38 +1374,38 @@ export class SchedulingService {
         };
         
         scheduleDocuments.push(scheduleDoc);
-        //console.log(`✅ 准备保存课程: ${assignment.courseId} -> 班级: ${assignment.classId} -> 教师: ${assignment.teacherId} -> 时间: 周${assignment.timeSlot.dayOfWeek}第${assignment.timeSlot.period}节`);
+        //console.log(`�?准备保存课程: ${assignment.courseId} -> 班级: ${assignment.classId} -> 教师: ${assignment.teacherId} -> 时间: �?{assignment.timeSlot.dayOfWeek}�?{assignment.timeSlot.period}节`);
       }
 
       if (scheduleDocuments.length > 0) {
-        console.log(`💾 准备保存 ${scheduleDocuments.length} 条排课记录到数据库...`);
+        console.log(`💾 准备保存 ${scheduleDocuments.length} 条排课记录到数据�?..`);
         
         // 🔧 简化：显示保存统计信息
         const totalAssignments = result.scheduleState.assignments.size;
         const savedCount1 = scheduleDocuments.length;
         
         if (totalAssignments === savedCount1) {
-          console.log(`✅ 保存统计: 所有 ${savedCount1} 条排课记录都将被保存`);
+          console.log(`�?保存统计: 所�?${savedCount1} 条排课记录都将被保存`);
         } else {
-          console.log(`⚠️ 保存统计: 总分配 ${totalAssignments} 个，准备保存 ${savedCount1} 个`);
+          console.log(`⚠️ 保存统计: 总分�?${totalAssignments} 个，准备保存 ${savedCount1} 个`);
         }
         
-        // 🔧 修复：使用insertMany保存所有记录
+        // 🔧 修复：使用insertMany保存所有记�?
         const insertResult = await Schedule.insertMany(scheduleDocuments);
         console.log(`✅ 成功保存 ${insertResult.length} 条排课记录到数据库`);
         
-        // 🔧 新增：验证保存结果
+        // 🔧 新增：验证保存结�?
         console.log(`🔍 验证保存结果...`);
         const savedCount = await Schedule.countDocuments({
           academicYear: request.academicYear,
           semester: `${request.academicYear}-${request.semester}`
         });
-        console.log(`�� 数据库中实际记录数: ${savedCount}`);
+        console.log(`✅ 数据库中实际记录: ${savedCount}`);
         
         if (savedCount !== scheduleDocuments.length) {
-          console.warn(`⚠️ 警告：期望保存 ${scheduleDocuments.length} 条，实际保存 ${savedCount} 条`);
+          console.warn(`⚠️ 警告：期望保�?${scheduleDocuments.length} 条，实际保存 ${savedCount} 条`);
         } else {
-          console.log(`✅ 数据保存验证成功，所有记录都已保存`);
+          console.log(`�?数据保存验证成功，所有记录都已保存`);
         }
         
       } else {
@@ -1446,7 +1445,7 @@ export class SchedulingService {
         
         // 🔧 修复：确保timeSlot格式正确
         if (!assignment.timeSlot.dayOfWeek || !assignment.timeSlot.period) {
-          console.warn(`⚠️ 跳过时间槽不完整的分配:`, assignment.timeSlot);
+          console.warn(`⚠️ 跳过时间槽不完整的分�?`, assignment.timeSlot);
           skippedCount++;
           continue;
         }
@@ -1471,11 +1470,11 @@ export class SchedulingService {
         assignments.set(variableId, scheduleAssignment);
         processedCount++;
         
-        // 🔧 只显示前5个和后5个的转换信息，避免日志过多
+        // 🔧 只显示前5个和�?个的转换信息，避免日志过多
         if (processedCount <= 5 || processedCount > k12Result.assignments.length - 5) {
-          console.log(`✅ 转换完成: ${variableId}`);
+          console.log(`�?转换完成: ${variableId}`);
         } else if (processedCount === 6) {
-          console.log(`   ... 省略中间 ${k12Result.assignments.length - 10} 个转换日志 ...`);
+          console.log(`   ... 省略中间 ${k12Result.assignments.length - 10} 个转换日志...`);
         }
       }
       
@@ -1483,7 +1482,7 @@ export class SchedulingService {
       if (skippedCount > 0) {
         console.log(`⚠️ 转换统计: 成功 ${processedCount} 个，跳过 ${skippedCount} 个`);
       } else {
-        console.log(`✅ 转换统计: 成功 ${processedCount} 个，无跳过`);
+        console.log(`�?转换统计: 成功 ${processedCount} 个，无跳过`);
       }
     } else {
       console.log(`⚠️ K12结果中没有找到assignments字段或格式不正确:`, {

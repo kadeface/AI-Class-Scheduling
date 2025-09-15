@@ -30,7 +30,7 @@ export const createSchedulingRules = async (req: Request, res: Response): Promis
   try {
     // 🆕 添加调试日志
     console.log('=== 后端调试：接收到的请求数据 ===');
-    console.log('完整的 req.body:', JSON.stringify(req.body, null, 2));
+    console.log('完整�?req.body:', JSON.stringify(req.body, null, 2));
     console.log('fixedTimeCourses 类型:', typeof req.body.courseArrangementRules?.fixedTimeCourses);
     console.log('fixedTimeCourses 内容:', req.body.courseArrangementRules?.fixedTimeCourses);
     if (req.body.courseArrangementRules?.fixedTimeCourses?.courses) {
@@ -84,8 +84,8 @@ export const createSchedulingRules = async (req: Request, res: Response): Promis
         maxDailyOccurrences: 2,
         minDaysPerWeek: 4,
         avoidConsecutiveDays: true,
-        preferredTimeSlots: [2, 3, 4], // 第2、3、4节
-        avoidTimeSlots: [1, 7], // 避免第1节和最后一节
+        preferredTimeSlots: [2, 3, 4], // 首选时间段
+        avoidTimeSlots: [1, 7], // 避免第一节和最后一节
         maxConcentration: 2,
         balanceWeight: 70,
         enforceEvenDistribution: true
@@ -204,7 +204,7 @@ export const getSchedulingRules = async (req: Request, res: Response): Promise<v
       query.isActive = isActive === 'true' || isActive === true;
     }
 
-    // 关键词搜索（规则集名称或描述）
+    // 关键词搜索（规则集名称或描述�?
     if (keyword) {
       query.$or = [
         { name: { $regex: keyword, $options: 'i' } },
@@ -216,7 +216,7 @@ export const getSchedulingRules = async (req: Request, res: Response): Promise<v
     const sortCondition: any = {};
     sortCondition[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
-    // 计算跳过的文档数量
+    // 计算跳过的文档数
     const skip = (Number(page) - 1) * Number(limit);
 
     // 执行查询
@@ -242,10 +242,10 @@ export const getSchedulingRules = async (req: Request, res: Response): Promise<v
         const transformedRule = transformSchedulingRulesToResponse(rule);
         validRules.push(transformedRule);
       } catch (error) {
-        console.error(`转换排课规则 ${rule._id} 时出错:`, error);
+        console.error(`转换排课规则 ${rule._id} 时出错`, error);
         invalidRules.push(rule);
         // 记录无效规则以便后续清理
-        console.warn(`发现无效的排课规则记录: ${rule._id}, 名称: ${rule.name}`);
+        console.warn(`发现无效的排课规则记录 ${rule._id}, 名称: ${rule.name}`);
       }
     }
 
@@ -275,7 +275,7 @@ export const getSchedulingRules = async (req: Request, res: Response): Promise<v
     const response: ApiResponse = {
       success: false,
       message: '获取排课规则列表失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -316,7 +316,7 @@ export const getSchedulingRulesById = async (req: Request, res: Response): Promi
       const response: ApiResponse = {
         success: false,
         message: '获取排课规则失败',
-        error: '排课规则不存在'
+        error: '排课规则不存在',
       };
       res.status(404).json(response);
       return;
@@ -335,7 +335,7 @@ export const getSchedulingRulesById = async (req: Request, res: Response): Promi
     const response: ApiResponse = {
       success: false,
       message: '获取排课规则失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -358,7 +358,7 @@ export const updateSchedulingRules = async (req: Request, res: Response): Promis
     
     // 🆕 添加调试日志
     console.log('=== 后端调试：更新时接收到的请求数据 ===');
-    console.log('完整的 req.body:', JSON.stringify(req.body, null, 2));
+    console.log('完整�?req.body:', JSON.stringify(req.body, null, 2));
     console.log('fixedTimeCourses 类型:', typeof req.body.courseArrangementRules?.fixedTimeCourses);
     console.log('fixedTimeCourses 内容:', req.body.courseArrangementRules?.fixedTimeCourses);
     if (req.body.courseArrangementRules?.fixedTimeCourses?.courses) {
@@ -389,7 +389,7 @@ export const updateSchedulingRules = async (req: Request, res: Response): Promis
       const response: ApiResponse = {
         success: false,
         message: '更新排课规则失败',
-        error: '排课规则不存在'
+        error: '排课规则不存在',
       };
       res.status(404).json(response);
       return;
@@ -457,7 +457,7 @@ export const updateSchedulingRules = async (req: Request, res: Response): Promis
     const response: ApiResponse = {
       success: false,
       message: '更新排课规则失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -492,7 +492,7 @@ export const deleteSchedulingRules = async (req: Request, res: Response): Promis
       const response: ApiResponse = {
         success: false,
         message: '删除排课规则失败',
-        error: '排课规则不存在'
+        error: '排课规则不存在',
       };
       res.status(404).json(response);
       return;
@@ -503,7 +503,7 @@ export const deleteSchedulingRules = async (req: Request, res: Response): Promis
       const response: ApiResponse = {
         success: false,
         message: '删除排课规则失败',
-        error: '默认排课规则不能删除，请先取消默认设置'
+        error: '默认排课规则不能删除，请先取消默认设置',
       };
       res.status(400).json(response);
       return;
@@ -525,7 +525,7 @@ export const deleteSchedulingRules = async (req: Request, res: Response): Promis
     const response: ApiResponse = {
       success: false,
       message: '删除排课规则失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -562,7 +562,7 @@ export const permanentDeleteSchedulingRules = async (req: Request, res: Response
       const response: ApiResponse = {
         success: false,
         message: '永久删除排课规则失败',
-        error: '排课规则不存在'
+        error: '排课规则不存在',
       };
       res.status(404).json(response);
       return;
@@ -594,7 +594,7 @@ export const permanentDeleteSchedulingRules = async (req: Request, res: Response
     const response: ApiResponse = {
       success: false,
       message: '永久删除排课规则失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -631,7 +631,7 @@ export const setDefaultRules = async (req: Request, res: Response): Promise<void
       const response: ApiResponse = {
         success: false,
         message: '设置默认规则失败',
-        error: '排课规则不存在'
+            error: '排课规则不存在',
       };
       res.status(404).json(response);
       return;
@@ -670,7 +670,7 @@ export const setDefaultRules = async (req: Request, res: Response): Promise<void
     const response: ApiResponse = {
       success: false,
       message: '设置默认规则失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -695,7 +695,7 @@ export const getDefaultRules = async (req: Request, res: Response): Promise<void
       const response: ApiResponse = {
         success: false,
         message: '获取默认排课规则失败',
-        error: '学年和学期参数不能为空'
+        error: '学年和学期参数不能为空',
       };
       res.status(400).json(response);
       return;
@@ -734,7 +734,7 @@ export const getDefaultRules = async (req: Request, res: Response): Promise<void
     const response: ApiResponse = {
       success: false,
       message: '获取默认排课规则失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -773,7 +773,7 @@ export const copySchedulingRules = async (req: Request, res: Response): Promise<
       const response: ApiResponse = {
         success: false,
         message: '复制排课规则失败',
-        error: '目标学年、学期和新名称不能为空'
+        error: '目标学年、学期和新名称不能为空',
       };
       res.status(400).json(response);
       return;
@@ -803,7 +803,7 @@ export const copySchedulingRules = async (req: Request, res: Response): Promise<
       const response: ApiResponse = {
         success: false,
         message: '复制排课规则失败',
-        error: '目标学年学期已存在同名规则'
+        error: '目标学年学期已存在同名规则',
       };
       res.status(400).json(response);
       return;
@@ -812,7 +812,7 @@ export const copySchedulingRules = async (req: Request, res: Response): Promise<
     // 创建新规则（复制源规则的所有配置）
     const newRules = new SchedulingRules({
       name: newName,
-      description: sourceRules.description ? `复制自: ${sourceRules.name}` : undefined,
+      description: sourceRules.description ? `复制 ${sourceRules.name}` : undefined,
       schoolType: sourceRules.schoolType,
       academicYear: targetAcademicYear,
       semester: targetSemester,
@@ -846,7 +846,7 @@ export const copySchedulingRules = async (req: Request, res: Response): Promise<
     const response: ApiResponse = {
       success: false,
       message: '复制排课规则失败',
-      error: error instanceof Error ? error.message : '服务器内部错误'
+      error: error instanceof Error ? error.message : '服务器内部错误',
     };
 
     res.status(500).json(response);
@@ -871,7 +871,7 @@ export const getCoreSubjectStrategy = async (req: Request, res: Response): Promi
     if (!rules) {
       res.status(404).json({
         success: false,
-        error: '排课规则不存在'
+        error: '排课规则不存在',
       });
       return;
     }
@@ -935,7 +935,7 @@ export const updateCoreSubjectStrategy = async (req: Request, res: Response): Pr
     if (!updatedRules) {
       res.status(404).json({
         success: false,
-        error: '排课规则不存在'
+        error: '排课规则不存在',
       });
       return;
     }
@@ -1013,7 +1013,7 @@ export const analyzeCoreSubjectDistribution = async (req: Request, res: Response
     if (!rules) {
       res.status(404).json({
         success: false,
-        error: '排课规则不存在'
+        error: '排课规则不存在',
       });
       return;
     }
@@ -1022,7 +1022,7 @@ export const analyzeCoreSubjectDistribution = async (req: Request, res: Response
     if (!strategy?.enableCoreSubjectStrategy) {
       res.status(400).json({
         success: false,
-        error: '核心课程策略未启用'
+        error: '核心课程策略未启用',
       });
       return;
     }
@@ -1080,7 +1080,7 @@ function generateStrategySuggestions(strategy: any): string[] {
 
   // 检查每周最少出现天数
   if (strategy.minDaysPerWeek < 4) {
-    suggestions.push('建议核心课程每周至少出现4天，确保学习连续性');
+    suggestions.push('建议核心课程每周至少出现4天，确保学习连续');
   }
 
   // 检查时间偏好
@@ -1159,7 +1159,7 @@ function generateDistributionRecommendations(strategy: any): string[] {
 
   // 基于集中度控制的建议
   if (strategy.maxConcentration > 3) {
-    recommendations.push('降低最大集中度限制，建议设置为2-3天');
+    recommendations.push('降低最大集中度限制，建议设置为2-3次');
   }
 
   // 基于平衡权重的建议
@@ -1203,7 +1203,7 @@ function getDistributionModeImpact(mode: string): string {
 }
 
 /**
- * 计算时间覆盖率
+ * 计算时间覆盖�?
  */
 function calculateTimeCoverage(strategy: any): string {
   const totalPeriods = 8; // 假设每天8节课
@@ -1218,7 +1218,7 @@ function calculateTimeCoverage(strategy: any): string {
 }
 
 /**
- * 评估集中度控制效果
+ * 评估集中度控制效�?
  */
 function evaluateConcentrationEffectiveness(strategy: any): string {
   if (!strategy.avoidConsecutiveDays) {
@@ -1238,10 +1238,10 @@ function evaluateConcentrationEffectiveness(strategy: any): string {
  * 将排课规则文档转换为API响应格式
  * 
  * Args:
- *   rules: 排课规则文档 (含关联数据)
+ *   rules: 排课规则文档 (含关联数�?
  * 
  * Returns:
- *   SchedulingRulesResponse: API响应格式的排课规则数据
+ *   SchedulingRulesResponse: API响应格式的排课规则数�?
  */
 function transformSchedulingRulesToResponse(rules: any): SchedulingRulesResponse {
   // 处理缺少创建人信息的情况
@@ -1252,14 +1252,14 @@ function transformSchedulingRulesToResponse(rules: any): SchedulingRulesResponse
   };
 
   if (rules.createdBy && rules.createdBy._id) {
-    // 正常情况：有创建人信息
+    // 正常情况：有创建人信�?
     createdByInfo = {
       _id: rules.createdBy._id.toString(),
       username: rules.createdBy.username || '未知用户',
       profile: { name: rules.createdBy.profile?.name || '未知用户' }
     };
   } else {
-    // 异常情况：缺少创建人信息，使用默认值
+    // 异常情况：缺少创建人信息，使用默认�?
  //   console.warn(`排课规则 ${rules._id} 缺少创建人信息，使用默认值`);
     createdByInfo = {
       _id: '000000000000000000000000', // 默认ID
@@ -1306,7 +1306,7 @@ function validateCoreSubjectStrategyConfig(strategy: any): {isValid: boolean, er
   const errors: string[] = [];
 
   if (!strategy) {
-    return { isValid: true, errors: [] }; // 如果没有配置，视为有效
+    return { isValid: true, errors: [] }; // 如果没有配置，视为有�?
   }
 
   // 验证核心课程列表
@@ -1320,13 +1320,13 @@ function validateCoreSubjectStrategyConfig(strategy: any): {isValid: boolean, er
     errors.push(`分布模式必须是以下之一: ${validModes.join(', ')}`);
   }
 
-  // 验证每日最大出现次数
+  // 验证每日最大出现次�?
   if (strategy.maxDailyOccurrences && 
       (typeof strategy.maxDailyOccurrences !== 'number' || strategy.maxDailyOccurrences < 1)) {
     errors.push('每日最大出现次数必须是大于0的数字');
   }
 
-  // 验证每周最少出现天数
+  // 验证每周最少出现天�?
   if (strategy.minDaysPerWeek && 
       (typeof strategy.minDaysPerWeek !== 'number' || strategy.minDaysPerWeek < 1 || strategy.minDaysPerWeek > 7)) {
     errors.push('每周最少出现天数必须是1-7之间的数字');
@@ -1335,16 +1335,16 @@ function validateCoreSubjectStrategyConfig(strategy: any): {isValid: boolean, er
   // 验证最大集中度
   if (strategy.maxConcentration && 
       (typeof strategy.maxConcentration !== 'number' || strategy.maxConcentration < 1)) {
-    errors.push('最大集中度必须是大于0的数字');
+    errors.push('最大集中度必须是大0的数字');
   }
 
   // 验证平衡权重
   if (strategy.balanceWeight && 
       (typeof strategy.balanceWeight !== 'number' || strategy.balanceWeight < 0 || strategy.balanceWeight > 100)) {
-    errors.push('平衡权重必须是0-100之间的数字');
+    errors.push('平衡权重必须0-100之间的数字');
   }
 
-  // 验证时间段数组
+  // 验证时间段数�?
   if (strategy.preferredTimeSlots && !Array.isArray(strategy.preferredTimeSlots)) {
     errors.push('偏好时间段必须是数组格式');
   }

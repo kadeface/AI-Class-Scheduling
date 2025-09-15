@@ -1,6 +1,5 @@
 /**
- * 课程安排控制器
- * 
+ * 课程安排控制�? * 
  * 处理课程安排的基础CRUD操作
  */
 
@@ -117,8 +116,8 @@ export class ScheduleController {
   /**
    * 创建新的课程安排
    * 
-   * 包含完整的验证逻辑：
-   * 1. 验证关联数据存在性
+   * 包含完整的验证逻辑
+   * 1. 验证关联数据存在
    * 2. 验证Course和Room的匹配关系
    * 3. 检查时间冲突
    */
@@ -126,7 +125,7 @@ export class ScheduleController {
     try {
       const scheduleData = req.body;
       
-      // 1. 验证关联数据是否存在且有效
+      // 1. 验证关联数据是否存在且有
       const [classInfo, teacher, room, course] = await Promise.all([
         Class.findById(scheduleData.class),
         Teacher.findById(scheduleData.teacher),
@@ -248,7 +247,7 @@ export class ScheduleController {
       const schedule = new Schedule(scheduleData);
       await schedule.save();
       
-      // 5. 返回创建的课程安排（包含关联数据）
+      // 5. 返回创建的课程安排（包含关联数据
       const populatedSchedule = await Schedule.findById(schedule._id)
         .populate('class', 'name grade')
         .populate('teacher', 'name subjects')

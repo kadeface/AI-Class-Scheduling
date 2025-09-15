@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清空房间数据测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .button {
+            background-color: #dc3545;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: background-color 0.3s;
+        }
+        .button:hover {
+            background-color: #c82333;
+        }
+        .button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>清空房间数据测试</h1>
+        
+        <div>
+            <button class="button" onclick="clearRooms()" id="clearBtn">
+                清空所有房间数据
+            </button>
+            <button class="button" onclick="checkRooms()" id="checkBtn">
+                检查房间数据
+            </button>
+        </div>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001/api';
+        
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+        }
+        
+        function setLoading(buttonId, loading) {
+            const btn = document.getElementById(buttonId);
+            btn.disabled = loading;
+            btn.textContent = loading ? '处理中...' : buttonId === 'clearBtn' ? '清空所有房间数据' : '检查房间数据';
+        }
+        
+        async function clearRooms() {
+            setLoading('clearBtn', true);
+            showResult('正在清空房间数据...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/import/rooms/clear`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showResult(`✅ 清空成功！\n删除了 ${result.deletedCount} 条房间数据`, 'success');
+                } else {
+                    showResult(`❌ 清空失败：${result.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ 请求失败：${error.message}`, 'error');
+            } finally {
+                setLoading('clearBtn', false);
+            }
+        }
+        
+        async function checkRooms() {
+            setLoading('checkBtn', true);
+            showResult('正在检查房间数据...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/rooms`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const count = result.data ? result.data.length : 0;
+                    showResult(`📊 当前房间数据：${count} 条\n${count > 0 ? JSON.stringify(result.data, null, 2) : '无数据'}`, 'info');
+                } else {
+                    showResult(`❌ 检查失败：${result.message}`, 'error');
+                }
+            } catch (error) {
+                showResult(`❌ 请求失败：${error.message}`, 'error');
+            } finally {
+                setLoading('checkBtn', false);
+            }
+        }
+        
+        // 页面加载时自动检查数据
+        window.onload = function() {
+            checkRooms();
+        };
+    </script>
+</body>
+</html>

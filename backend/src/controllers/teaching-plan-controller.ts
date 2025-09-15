@@ -26,6 +26,8 @@ import mongoose from 'mongoose';
  * 
  * Returns:
  *   Promise<void>: 返回创建的教学计划数据或错误信息
+ * 
+ * 
  */
 export const createTeachingPlan = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -168,7 +170,7 @@ export const getTeachingPlans = async (req: Request, res: Response): Promise<voi
     const sortCondition: any = {};
     sortCondition[sortBy] = sortOrder === 'asc' ? 1 : -1;
 
-    // 计算跳过的文档数量
+    // 计算跳过的文档数
     const skip = (Number(page) - 1) * Number(limit);
 
     // 执行查询
@@ -483,7 +485,7 @@ export const permanentDeleteTeachingPlan = async (req: Request, res: Response): 
       return;
     }
 
-    // 硬删除
+    // 硬删�?
     await TeachingPlan.findByIdAndDelete(id);
 
     const response: ApiResponse = {
@@ -509,7 +511,7 @@ export const permanentDeleteTeachingPlan = async (req: Request, res: Response): 
  * 审批教学计划
  * 
  * Args:
- *   req: Express请求对象，包含教学计划ID和审批数据
+ *   req: Express请求对象，包含教学计划ID和审批数�?
  *   res: Express响应对象
  * 
  * Returns:
@@ -521,7 +523,7 @@ export const approveTeachingPlan = async (req: Request, res: Response): Promise<
     const { approve, comments }: ApproveTeachingPlanRequest = req.body;
     // TODO: 实现用户认证中间件后启用
     // const userId = req.user?.id;
-    const userId = new mongoose.Types.ObjectId('6862641baff97ed1dbda1987'); // 使用系统管理员ID，待实现认证后修改
+    const userId = new mongoose.Types.ObjectId('6862641baff97ed1dbda1987'); // 使用系统管理员ID，待实现认证后修�?
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       const response: ApiResponse = {
@@ -572,7 +574,7 @@ export const approveTeachingPlan = async (req: Request, res: Response): Promise<
     plan.updatedBy = new mongoose.Types.ObjectId(userId);
     await plan.save();
 
-    // 获取完整的教学计划数据
+    // 获取完整的教学计划数�?
     const fullPlan = await TeachingPlan.findById(plan._id)
       .populate([
         { path: 'class', select: 'name grade' },
@@ -604,14 +606,14 @@ export const approveTeachingPlan = async (req: Request, res: Response): Promise<
 };
 
 /**
- * 获取班级的当前教学计划
+ * 获取班级的当前教学计�?
  * 
  * Args:
- *   req: Express请求对象，包含班级ID、学年、学期
+ *   req: Express请求对象，包含班级ID、学年、学�?
  *   res: Express响应对象
  * 
  * Returns:
- *   Promise<void>: 返回班级的当前教学计划
+ *   Promise<void>: 返回班级的当前教学计�?
  */
 export const getCurrentPlan = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -675,11 +677,11 @@ export const getCurrentPlan = async (req: Request, res: Response): Promise<void>
  */
 export const getAvailableAcademicYears = async (req: Request, res: Response): Promise<void> => {
   try {
-    console.log('🔍 开始获取可用学年...');
+    console.log('🔍 开始获取可用学�?..');
     
     // 先检查数据库连接
     const dbState = mongoose.connection.readyState;
-    console.log('📊 数据库连接状态:', dbState === 1 ? '已连接' : '未连接');
+    console.log('📊 数据库连接状态?', dbState === 1 ? '已连接' : '未连接');
     
     // 检查教学计划总数
     const totalPlans = await TeachingPlan.countDocuments({});
@@ -687,7 +689,7 @@ export const getAvailableAcademicYears = async (req: Request, res: Response): Pr
     
     // 检查活跃的教学计划数量
     const activePlans = await TeachingPlan.countDocuments({ isActive: true });
-    console.log('✅ 活跃教学计划数量:', activePlans);
+    console.log('�?活跃教学计划数量:', activePlans);
     
     // 获取所有可用的教学计划学年（不限制状态）
     const academicYears = await TeachingPlan.distinct('academicYear', {
@@ -696,7 +698,7 @@ export const getAvailableAcademicYears = async (req: Request, res: Response): Pr
     
     console.log('🎯 查询到的学年:', academicYears);
 
-    // 按学年倒序排列（最新的在前）
+    // 按学年倒序排列（最新的在前�?
     const sortedYears = academicYears.sort((a, b) => {
       const yearA = parseInt(a.split('-')[0]);
       const yearB = parseInt(b.split('-')[0]);
@@ -731,10 +733,10 @@ export const getAvailableAcademicYears = async (req: Request, res: Response): Pr
  * 将教学计划文档转换为API响应格式
  * 
  * Args:
- *   plan: 教学计划文档 (含关联数据)
+ *   plan: 教学计划文档 (含关联数�?
  * 
  * Returns:
- *   TeachingPlanResponse: API响应格式的教学计划数据
+ *   TeachingPlanResponse: API响应格式的教学计划数�?
  */
 function transformTeachingPlanToResponse(plan: any): TeachingPlanResponse {
   return {

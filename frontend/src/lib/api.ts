@@ -76,7 +76,8 @@ interface RequestConfig {
  * 
  * Raises:
  *   Error: 网络错误或API错误
- */async function apiRequest<T>(
+ */
+async function apiRequest<T>(
   endpoint: string,
   config: RequestConfig = {}
 ): Promise<ApiResponse<T>> {
@@ -186,7 +187,9 @@ export const teacherApi = {
   // 永久删除教师
   permanentDelete: (id: string) =>
     apiRequest<void>(`/teachers/${id}/permanent`, { method: 'DELETE' }),
-};// ==================== 班级API ====================
+};
+
+// ==================== 班级API ====================
 
 /**
  * 班级数据类型
@@ -309,7 +312,9 @@ export const courseApi = {
 
   permanentDelete: (id: string) =>
     apiRequest<void>(`/courses/${id}/permanent`, { method: 'DELETE' }),
-};// ==================== 场室API ====================
+};
+
+// ==================== 场室API ====================
 
 /**
  * 场室数据类型
@@ -322,7 +327,7 @@ export interface Room {
   capacity: number;
   building?: string;
   floor?: number;
-  equipment: string[];
+  equipment: string;
   assignedClass?: {
     _id: string;
     name: string;
@@ -347,8 +352,9 @@ export interface CreateRoomRequest {
   capacity: number;
   building?: string;
   floor?: number;
-  equipment?: string[];
+  equipment?: string;
   assignedClass?: string;
+  isActive?: boolean;
   unavailableSlots?: UnavailableSlot[];
 }
 
@@ -388,14 +394,7 @@ export const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周�
  */
 export const SUBJECTS = subjects as string[];
 
-/**
- * 教室类型列表
- */
-export const ROOM_TYPES = [
-  '普通教室', '多媒体教室', '实验室', '计算机房',
-  '语音室', '美术室', '音乐室', '舞蹈室',
-  '体育馆', '操场', '图书馆', '会议室'
-];
+
 
 /**
  * 设备类型列表
@@ -426,7 +425,9 @@ export function formatAcademicYear(year: string): string {
  */
 export function formatSemester(semester: number): string {
   return semester === 1 ? '上学期' : '下学期';
-}// ==================== 教学计划API ====================
+}
+
+// ==================== 教学计划API ====================
 
 /**
  * 课程安排接口定义
@@ -584,7 +585,6 @@ export interface TimeRules {
   morningPeriods: number[];
   afternoonPeriods: number[];
   forbiddenSlots?: TimeSlot[];
-
 }
 
 /**
@@ -616,8 +616,8 @@ export interface ICoreSubjectStrategy {
   enableCoreSubjectStrategy: boolean;        // 是否启用核心课程策略
   coreSubjects: string[];                    // 核心课程列表（如：语文、数学、英语等）
   distributionMode: 'daily' | 'balanced' | 'concentrated'; // 分布模式
-  maxDailyOccurrences: number;               // 每日最大出现次数（建议：1-2次）
-  minDaysPerWeek: number;                    // 每周最少出现天数（建议：4-5天）
+  maxDailyOccurrences: number;               // 每日最大出现次数（建议1-2次）
+  minDaysPerWeek: number;                    // 每周最少出现天数（建议3-5天）
   avoidConsecutiveDays: boolean;             // 是否避免连续天安排
   preferredTimeSlots: number[];              // 偏好时间段（节次数组）
   avoidTimeSlots: number[];                  // 避免时间段（节次数组）
@@ -907,7 +907,7 @@ export const SCHOOL_TYPES = [
  */
 export const TEACHING_PLAN_STATUS = [
   { value: 'draft', label: '草稿', color: 'gray' },
-  { value: 'approved', label: '已审批', color: 'blue' },
+  { value: 'approved', label: '已审核', color: 'blue' },
   { value: 'active', label: '激活', color: 'green' },
   { value: 'archived', label: '已归档', color: 'yellow' }
 ];
@@ -1035,4 +1035,31 @@ export const scheduleConfigApi = {
   
   // 删除课程时间配置
   deletePeriodTime: (id: string) => apiRequest<void>(`/schedule-config/period-times/${id}`, { method: 'DELETE' })
+};
+
+/**
+ * 获取场室类型列表
+ * 
+ * Returns:
+ *   Promise<ApiResponse<string[]>>: 场室类型列表
+ */
+export const getRoomTypes = async (): Promise<ApiResponse<string[]>> => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/rooms/types`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('获取场室类型失败:', error);
+    throw error;
+  }
 };

@@ -73,8 +73,8 @@ function generateTestData(): {
   const rules = {
     timeSlots: {
       dailyPeriods: 8,
-      workingDays: [1, 2, 3, 4, 5], // 周一到周五
-      breakPeriods: [4], // 第4节课是午休
+      workingDays: [1, 2, 3, 4, 5], // 周一到周�?
+      breakPeriods: [4], // �?节课是午�?
       forbiddenTimeSlots: []
     },
     constraints: {
@@ -95,12 +95,12 @@ function generateTestData(): {
   // 算法配置
   const config: AlgorithmConfig = {
     maxIterations: 1000,
-    timeLimit: 30, // 30秒
+    timeLimit: 30, // 30�?
     backtrackLimit: 100,
     enableLocalOptimization: true,
     localOptimizationIterations: 10,
     verbose: true,
-    debugLevel: DebugLevel.DETAILED // 演示时使用详细调试级别
+    debugLevel: DebugLevel.DETAILED // 演示时使用详细调试级�?
   };
 
   return { variables, rules, config };
@@ -110,26 +110,26 @@ function generateTestData(): {
  * 执行测试
  */
 async function runTest() {
-  console.log('🧪 开始排课算法功能验证...\n');
+  console.log('🧪 开始排课算法功能验�?..\n');
 
   try {
     // 1. 生成测试数据
     console.log('📊 生成测试数据...');
     const { variables, rules, config } = generateTestData();
-    console.log(`   ✅ 生成 ${variables.length} 个排课变量`);
-    console.log(`   ✅ 配置规则和约束`);
-    console.log(`   ✅ 设置算法参数\n`);
+    console.log(`   �?生成 ${variables.length} 个排课变量`);
+    console.log(`   �?配置规则和约束`);
+    console.log(`   �?设置算法参数\n`);
 
-    // 2. 创建排课引擎（带进度回调）
-    console.log('🔧 初始化排课引擎...');
+    // 2. 创建排课引擎（带进度回调�?
+    console.log('🔧 初始化排课引�?..');
     const progressCallback = (progress: any) => {
       console.log(`   📈 进度: ${progress.stage} - ${progress.percentage.toFixed(1)}% (${progress.assignedCount}/${progress.totalCount})`);
     };
     const engine = new SchedulingEngine(rules, config, progressCallback);
-    console.log('   ✅ 排课引擎已创建\n');
+    console.log('   �?排课引擎已创建\n');
 
     // 3. 执行排课
-    console.log('🚀 开始执行排课算法...');
+    console.log('🚀 开始执行排课算�?..');
     const startTime = Date.now();
     
     const result = await engine.solve(variables, []);
@@ -139,13 +139,13 @@ async function runTest() {
 
     // 4. 分析结果
     console.log('📋 排课结果分析:');
-    console.log(`   🎯 成功状态: ${result.success ? '✅ 成功' : '❌ 失败'}`);
+    console.log(`   🎯 成功状�? ${result.success ? '�?成功' : '�?失败'}`);
     console.log(`   📊 总变量数: ${result.statistics.totalVariables}`);
-    console.log(`   ✅ 已分配: ${result.statistics.assignedVariables}`);
-    console.log(`   ❌ 未分配: ${result.statistics.unassignedVariables}`);
-    console.log(`   🔴 硬约束违反: ${result.statistics.hardViolations}`);
-    console.log(`   🟡 软约束违反: ${result.statistics.softViolations}`);
-    console.log(`   🏆 总评分: ${result.statistics.totalScore.toFixed(2)}`);
+    console.log(`   �?已分�? ${result.statistics.assignedVariables}`);
+    console.log(`   �?未分�? ${result.statistics.unassignedVariables}`);
+    console.log(`   🔴 硬约束违�? ${result.statistics.hardViolations}`);
+    console.log(`   🟡 软约束违�? ${result.statistics.softViolations}`);
+    console.log(`   🏆 总评�? ${result.statistics.totalScore.toFixed(2)}`);
     console.log(`   🔄 迭代次数: ${result.statistics.iterations}\n`);
 
     // 5. 显示具体安排
@@ -154,12 +154,12 @@ async function runTest() {
       for (const [variableId, assignment] of result.scheduleState.assignments) {
         const timeSlot = assignment.timeSlot;
         const dayName = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'][timeSlot.dayOfWeek];
-        console.log(`   📚 ${variableId} -> ${dayName} 第${timeSlot.period}节`);
+        console.log(`   📚 ${variableId} -> ${dayName} �?{timeSlot.period}节`);
       }
       console.log();
     }
 
-    // 6. 显示冲突和建议
+    // 6. 显示冲突和建�?
     if (result.conflicts.length > 0) {
       console.log('⚠️  发现冲突:');
       result.conflicts.forEach((conflict, index) => {
@@ -179,7 +179,7 @@ async function runTest() {
     // 7. 总结
     console.log('🎉 功能验证完成!');
     if (result.success) {
-      console.log('✅ 排课算法工作正常，能够成功生成排课方案');
+      console.log('排课算法工作正常，能够成功生成排课方法');
     } else {
       console.log('⚠️  排课算法运行正常，但在当前约束下未能找到完整解决方案');
       console.log('💡 这可能是因为测试数据的约束过于严格，实际使用时可以调整参数');
@@ -188,7 +188,7 @@ async function runTest() {
     return result.success;
 
   } catch (error) {
-    console.error('❌ 测试执行失败:', error);
+    console.error('�?测试执行失败:', error);
     return false;
   }
 }

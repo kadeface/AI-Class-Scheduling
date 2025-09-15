@@ -91,23 +91,23 @@
         <h1>排课规则创建测试 - 修复验证</h1>
         
         <div class="test-section">
-            <h3>测试1: 创建排课规则（不包含createdBy字段）</h3>
-            <p>测试后端是否能自动处理缺少创建人信息的情况</p>
-            <button onclick="testCreateWithoutCreatedBy()">测试创建（无createdBy）</button>
+            <h3>测试1: 创建排课规则（不包含createdBy字段�?/h3>
+            <p>测试后端是否能自动处理缺少创建人信息的情�?/p>
+            <button onclick="testCreateWithoutCreatedBy()">测试创建（无createdBy�?/button>
             <div id="result1" class="result" style="display: none;"></div>
         </div>
 
         <div class="test-section">
-            <h3>测试2: 创建排课规则（包含createdBy字段）</h3>
-            <p>测试后端是否能正确处理包含创建人信息的情况</p>
+            <h3>测试2: 创建排课规则（包含createdBy字段�?/h3>
+            <p>测试后端是否能正确处理包含创建人信息的情�?/p>
             <input type="text" id="createdBy" placeholder="输入用户ID（可选）" />
-            <button onclick="testCreateWithCreatedBy()">测试创建（有createdBy）</button>
+            <button onclick="testCreateWithCreatedBy()">测试创建（有createdBy�?/button>
             <div id="result2" class="result" style="display: none;"></div>
         </div>
 
         <div class="test-section">
             <h3>测试3: 验证错误处理</h3>
-            <p>测试后端是否能正确处理验证错误</p>
+            <p>测试后端是否能正确处理验证错�?/p>
             <button onclick="testValidationError()">测试验证错误</button>
             <div id="result3" class="result" style="display: none;"></div>
         </div>
@@ -126,7 +126,7 @@
         function createTestData() {
             return {
                 name: "测试排课规则",
-                description: "用于测试的排课规则",
+                description: "用于测试的排课规�?,
                 schoolType: "middle",
                 academicYear: "2024-2025",
                 semester: 1,
@@ -175,7 +175,7 @@
 
         async function testCreateWithoutCreatedBy() {
             try {
-                showResult('result1', '正在测试创建排课规则（无createdBy字段）...', 'info');
+                showResult('result1', '正在测试创建排课规则（无createdBy字段�?..', 'info');
                 
                 const response = await fetch(`${API_BASE}/scheduling-rules`, {
                     method: 'POST',
@@ -189,17 +189,17 @@
                 
                 if (result.success) {
                     showResult('result1', 
-                        `✅ 测试成功！\n\n` +
+                        `�?测试成功！\n\n` +
                         `状态码: ${response.status}\n` +
                         `消息: ${result.message}\n` +
                         `规则ID: ${result.data._id}\n` +
-                        `创建人: ${result.data.createdBy?.username || '系统管理员'}\n\n` +
+                        `创建�? ${result.data.createdBy?.username || '系统管理�?}\n\n` +
                         `说明: 后端成功自动处理了缺少创建人信息的情况，使用了系统默认管理员ID。`, 
                         'success'
                     );
                 } else {
                     showResult('result1', 
-                        `❌ 测试失败\n\n` +
+                        `�?测试失败\n\n` +
                         `状态码: ${response.status}\n` +
                         `错误: ${result.error}\n\n` +
                         `说明: 后端仍然无法处理缺少创建人信息的情况。`, 
@@ -208,7 +208,7 @@
                 }
             } catch (error) {
                 showResult('result1', 
-                    `❌ 请求错误\n\n` +
+                    `�?请求错误\n\n` +
                     `错误信息: ${error.message}\n\n` +
                     `说明: 可能是网络错误或服务器未启动。`, 
                     'error'
@@ -223,7 +223,7 @@
                 
                 if (createdBy) {
                     testData.createdBy = createdBy;
-                    showResult('result2', `正在测试创建排课规则（createdBy: ${createdBy}）...`, 'info');
+                    showResult('result2', `正在测试创建排课规则（createdBy: ${createdBy}�?..`, 'info');
                 } else {
                     showResult('result2', '正在测试创建排课规则（createdBy: 空值）...', 'info');
                 }
@@ -240,17 +240,17 @@
                 
                 if (result.success) {
                     showResult('result2', 
-                        `✅ 测试成功！\n\n` +
+                        `�?测试成功！\n\n` +
                         `状态码: ${response.status}\n` +
                         `消息: ${result.message}\n` +
                         `规则ID: ${result.data._id}\n` +
-                        `创建人: ${result.data.createdBy?.username || '系统管理员'}\n\n` +
+                        `创建�? ${result.data.createdBy?.username || '系统管理�?}\n\n` +
                         `说明: 后端成功处理了排课规则创建请求。`, 
                         'success'
                     );
                 } else {
                     showResult('result2', 
-                        `❌ 测试失败\n\n` +
+                        `�?测试失败\n\n` +
                         `状态码: ${response.status}\n` +
                         `错误: ${result.error}\n\n` +
                         `说明: 后端处理请求时出现错误。`, 
@@ -259,7 +259,7 @@
                 }
             } catch (error) {
                 showResult('result2', 
-                    `❌ 请求错误\n\n` +
+                    `�?请求错误\n\n` +
                     `错误信息: ${error.message}\n\n` +
                     `说明: 可能是网络错误或服务器未启动。`, 
                     'error'
@@ -271,11 +271,11 @@
             try {
                 showResult('result3', '正在测试验证错误处理...', 'info');
                 
-                // 创建一个缺少必要字段的数据来触发验证错误
+                // 创建一个缺少必要字段的数据来触发验证错�?
                 const invalidData = {
-                    name: "", // 空名称应该触发验证错误
-                    schoolType: "invalid", // 无效的学校类型
-                    academicYear: "", // 空学年
+                    name: "", // 空名称应该触发验证错�?
+                    schoolType: "invalid", // 无效的学校类�?
+                    academicYear: "", // 空学�?
                     semester: 0 // 无效学期
                 };
                 
@@ -291,7 +291,7 @@
                 
                 if (!result.success) {
                     showResult('result3', 
-                        `✅ 验证错误测试成功！\n\n` +
+                        `�?验证错误测试成功！\n\n` +
                         `状态码: ${response.status}\n` +
                         `错误消息: ${result.error}\n\n` +
                         `说明: 后端正确识别并处理了验证错误，返回了适当的错误信息。`, 
@@ -308,7 +308,7 @@
                 }
             } catch (error) {
                 showResult('result3', 
-                    `❌ 请求错误\n\n` +
+                    `�?请求错误\n\n` +
                     `错误信息: ${error.message}\n\n` +
                     `说明: 可能是网络错误或服务器未启动。`, 
                     'error'

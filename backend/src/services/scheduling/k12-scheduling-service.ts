@@ -5,7 +5,7 @@ import { K12ScheduleResult, K12SchedulingConfig, K12SchedulingProgress } from '.
 /**
  * K12排课服务
  * 
- * 提供K12排课的完整服务接口，整合所有排课组件
+ * 提供K12排课的完整服务接口，整合所有排课组�?
  */
 export class K12SchedulingService {
   private engine: K12SchedulingEngine;
@@ -25,7 +25,7 @@ export class K12SchedulingService {
    * 
    * @param teachingPlans 教学计划数据
    * @param schedulingRules 排课规则数据
-   * @param timeSlots 可用时间槽
+   * @param timeSlots 可用时间�?
    * @param rooms 可用教室
    * @param progressCallback 进度回调函数
    * @returns 排课结果
@@ -40,13 +40,13 @@ export class K12SchedulingService {
     console.log('🚀 [K12排课服务] 开始执行K12排课');
     console.log(`   📊 教学计划: ${teachingPlans.length} 个`);
     console.log(`   📊 排课规则: ${schedulingRules.length} 个`);
-    console.log(`   📊 时间槽: ${timeSlots.length} 个`);
+    console.log(`   📊 时间�? ${timeSlots.length} 个`);
     console.log(`   📊 教室: ${rooms.length} 个`);
 
     // 🔍 调试：验证传入的数据结构
     if (teachingPlans.length > 0) {
       const samplePlan = teachingPlans[0];
-      console.log('🔍 [K12排课服务] 验证传入的教学计划数据结构:');
+      console.log('🔍 [K12排课服务] 验证传入的教学计划数据结�?');
       console.log(`   教学计划ID: ${samplePlan._id}`);
       console.log(`   班级字段: ${samplePlan.class ? (typeof samplePlan.class === 'object' ? '已populate' : '未populate') : 'null'}`);
       console.log(`   班级类型: ${typeof samplePlan.class}`);
@@ -55,13 +55,13 @@ export class K12SchedulingService {
         if ('_id' in samplePlan.class) {
           console.log(`   ⚠️ 班级只是ObjectId: ${samplePlan.class._id}`);
         } else {
-          console.log(`   ✅ 班级已populate: ${(samplePlan.class as any).name}`);
+          console.log(`   �?班级已populate: ${(samplePlan.class as any).name}`);
         }
       }
       
       if (samplePlan.courseAssignments && samplePlan.courseAssignments.length > 0) {
         const firstAssignment = samplePlan.courseAssignments[0];
-        console.log(`   第一个课程分配:`);
+        console.log(`   第一个课程分�?`);
         console.log(`     课程: ${firstAssignment.course ? (typeof firstAssignment.course === 'object' ? '已populate' : '未populate') : 'null'}`);
         console.log(`     教师: ${firstAssignment.teacher ? (typeof firstAssignment.teacher === 'object' ? '已populate' : '未populate') : 'null'}`);
         
@@ -76,7 +76,7 @@ export class K12SchedulingService {
       // 验证输入数据
       this.validateInputData(teachingPlans, schedulingRules, timeSlots, rooms);
 
-      // 预处理数据
+      // 预处理数�?
       const processedData = this.preprocessData(teachingPlans, schedulingRules, timeSlots, rooms);
 
       // 执行排课
@@ -87,19 +87,19 @@ export class K12SchedulingService {
         processedData.rooms
       );
 
-      // 后处理结果
+      // 后处理结�?
       const finalResult = this.postprocessResult(result);
 
       console.log('🎉 [K12排课服务] 排课完成');
       console.log(`   📊 成功: ${finalResult.success}`);
-      console.log(`   📊 已分配: ${finalResult.assignedVariables}`);
-      console.log(`   📊 未分配: ${finalResult.unassignedVariables}`);
-      console.log(`   📊 总评分: ${finalResult.totalScore}`);
+      console.log(`   📊 已分�? ${finalResult.assignedVariables}`);
+      console.log(`   📊 未分�? ${finalResult.unassignedVariables}`);
+      console.log(`   📊 总评�? ${finalResult.totalScore}`);
 
       return finalResult;
 
     } catch (error) {
-      console.error('❌ [K12排课服务] 排课过程中发生错误:', error);
+      console.error('�?[K12排课服务] 排课过程中发生错�?', error);
       
       return {
         success: false,
@@ -143,7 +143,7 @@ export class K12SchedulingService {
       }
     }
 
-    // 验证时间槽数据结构
+    // 验证时间槽数据结�?
     for (const timeSlot of timeSlots) {
       if (typeof timeSlot.dayOfWeek !== 'number' || typeof timeSlot.period !== 'number') {
         throw new Error('时间槽数据结构无效');
@@ -157,11 +157,11 @@ export class K12SchedulingService {
       }
     }
 
-    console.log('✅ [数据验证] 输入数据验证通过');
+    console.log('�?[数据验证] 输入数据验证通过');
   }
 
   /**
-   * 预处理数据
+   * 预处理数�?
    */
   private preprocessData(
     teachingPlans: any[],
@@ -179,7 +179,7 @@ export class K12SchedulingService {
     // 🔍 调试：验证预处理前的数据
     if (teachingPlans.length > 0) {
       const samplePlan = teachingPlans[0];
-      console.log('🔍 [数据预处理] 预处理前的教学计划数据结构:');
+      console.log('🔍 [数据预处理] 预处理前的教学计划数据结�?');
       console.log(`   教学计划ID: ${samplePlan._id}`);
       console.log(`   班级字段: ${samplePlan.class ? (typeof samplePlan.class === 'object' ? '已populate' : '未populate') : 'null'}`);
       console.log(`   班级类型: ${typeof samplePlan.class}`);
@@ -188,17 +188,17 @@ export class K12SchedulingService {
         if ('_id' in samplePlan.class) {
           console.log(`   ⚠️ 班级只是ObjectId: ${samplePlan.class._id}`);
         } else {
-          console.log(`   ✅ 班级已populate: ${(samplePlan.class as any).name}`);
+          console.log(`   �?班级已populate: ${(samplePlan.class as any).name}`);
         }
       }
     }
 
-    // 🔥 修复：确保不破坏已经populate的数据结构
+    // 🔥 修复：确保不破坏已经populate的数据结�?
     const processedTeachingPlans = teachingPlans.map(plan => {
       // 验证班级数据是否已populate
       if (!plan.class || typeof plan.class !== 'object') {
         console.log(`   ⚠️ 教学计划 ${plan._id} 的班级数据未populate，跳过处理`);
-        return plan; // 返回原始数据，不进行预处理
+        return plan; // 返回原始数据，不进行预处�?
       }
 
       // 验证课程分配数据是否已populate
@@ -210,27 +210,27 @@ export class K12SchedulingService {
       // 检查第一个课程分配是否已populate
       const firstAssignment = plan.courseAssignments[0];
       if (!firstAssignment || !firstAssignment.course || !firstAssignment.teacher) {
-        console.log(`   ⚠️ 教学计划 ${plan._id} 的课程/教师数据未populate，跳过处理`);
+        console.log(`   ⚠️ 教学计划 ${plan._id} 的课�?教师数据未populate，跳过处理`);
         return plan;
       }
 
-      // 验证课程和教师是否为对象（已populate）
+      // 验证课程和教师是否为对象（已populate�?
       if (typeof firstAssignment.course !== 'object' || typeof firstAssignment.teacher !== 'object') {
-        console.log(`   ⚠️ 教学计划 ${plan._id} 的课程/教师数据格式错误，跳过处理`);
+        console.log(`   ⚠️ 教学计划 ${plan._id} 的课�?教师数据格式错误，跳过处理`);
         return plan;
       }
 
-      console.log(`   ✅ 教学计划 ${plan._id} 数据验证通过，班级: ${plan.class.name}, 课程: ${firstAssignment.course.name}`);
+      console.log(`   �?教学计划 ${plan._id} 数据验证通过，班�? ${plan.class.name}, 课程: ${firstAssignment.course.name}`);
 
       // 🔥 关键修复：使用更安全的数据复制方式，避免破坏Mongoose文档
       const processedPlan = {
         _id: plan._id,
         class: plan.class,  // 直接引用，不复制
         courseAssignments: plan.courseAssignments.map((assignment: any) => {
-          // 🔥 关键修复：正确访问Mongoose子文档中的数据
+          // 🔥 关键修复：正确访问Mongoose子文档中的数�?
           let course, teacher;
           
-          // 尝试多种方式访问课程和教师数据
+          // 尝试多种方式访问课程和教师数�?
           if (assignment._doc && assignment._doc.course) {
             course = assignment._doc.course;
           } else if (assignment.course) {
@@ -243,9 +243,9 @@ export class K12SchedulingService {
             teacher = assignment.teacher;
           }
           
-          // 验证数据完整性
+          // 验证数据完整�?
           if (!course || !teacher) {
-            console.log(`   ⚠️ 无法访问课程或教师数据:`, {
+            console.log(`   ⚠️ 无法访问课程或教师数�?`, {
               hasDoc: !!assignment._doc,
               hasCourse: !!course,
               hasTeacher: !!teacher,
@@ -253,7 +253,7 @@ export class K12SchedulingService {
             });
           }
           
-          // 只添加必要的默认值，不覆盖已populate的对象
+          // 只添加必要的默认值，不覆盖已populate的对�?
           const processedAssignment = {
             course: course,           // 直接赋值，不展开
             teacher: teacher,         // 直接赋值，不展开
@@ -264,9 +264,9 @@ export class K12SchedulingService {
             avoidTimeSlots: assignment.avoidTimeSlots || []
           };
           
-          // 验证复制后的数据完整性
+          // 验证复制后的数据完整�?
           if (!processedAssignment.course || !processedAssignment.teacher) {
-            console.log(`   ⚠️ 课程分配数据复制后丢失:`, {
+            console.log(`   ⚠️ 课程分配数据复制后丢�?`, {
               course: processedAssignment.course,
               teacher: processedAssignment.teacher,
               originalAssignment: assignment
@@ -295,7 +295,7 @@ export class K12SchedulingService {
     // 🔍 调试：验证预处理后的数据
     if (processedTeachingPlans.length > 0) {
       const sampleProcessedPlan = processedTeachingPlans[0];
-      console.log('🔍 [数据预处理] 预处理后的教学计划数据结构:');
+      console.log('🔍 [数据预处理] 预处理后的教学计划数据结�?');
       console.log(`   教学计划ID: ${sampleProcessedPlan._id}`);
       console.log(`   班级字段: ${sampleProcessedPlan.class ? (typeof sampleProcessedPlan.class === 'object' ? '已populate' : '未populate') : 'null'}`);
       console.log(`   班级类型: ${typeof sampleProcessedPlan.class}`);
@@ -304,7 +304,7 @@ export class K12SchedulingService {
         if ('_id' in sampleProcessedPlan.class) {
           console.log(`   ⚠️ 班级只是ObjectId: ${sampleProcessedPlan.class._id}`);
         } else {
-          console.log(`   ✅ 班级已populate: ${(sampleProcessedPlan.class as any).name}`);
+          console.log(`   �?班级已populate: ${(sampleProcessedPlan.class as any).name}`);
         }
       }
     }
@@ -318,13 +318,13 @@ export class K12SchedulingService {
       return a.period - b.period;
     });
 
-    // 预处理教室（按类型和容量排序）
+    // 预处理教室（按类型和容量排序�?
     const processedRooms = [...rooms].sort((a, b) => {
-      // 优先选择普通教室
+      // 优先选择普通教�?
       if (a.type === '普通教室' && b.type !== '普通教室') return -1;
       if (a.type !== '普通教室' && b.type === '普通教室') return 1;
       
-      // 其次按容量排序
+      // 其次按容量排�?
       return (a.capacity || 0) - (b.capacity || 0);
     });
 
@@ -342,12 +342,12 @@ export class K12SchedulingService {
   }
 
   /**
-   * 后处理结果
+   * 后处理结�?
    */
   private postprocessResult(result: any): K12ScheduleResult {
     console.log('🔧 [结果后处理] 开始后处理排课结果...');
 
-    // 🔧 修复：添加assignments字段的调试信息
+    // 🔧 修复：添加assignments字段的调试信�?
     console.log(`🔍 [后处理] 检查原始结果的assignments字段:`, {
       hasAssignments: !!result.assignments,
       type: typeof result.assignments,
@@ -366,7 +366,7 @@ export class K12SchedulingService {
       // 🔧 修复：传递assignments字段
       assignments: result.assignments,
       stageResults: new Map(),
-      message: result.success ? '排课成功完成' : '排课未完全成功',
+      message: result.success ? '排课成功完成' : '排课未完全完成',
       suggestions: this.generateSuggestions(result)
     };
 
@@ -401,7 +401,7 @@ export class K12SchedulingService {
     const suggestions: string[] = [];
 
     if (result.unassignedVariables > 0) {
-      suggestions.push(`有 ${result.unassignedVariables} 门课程未能安排，建议检查时间槽和约束配置`);
+      suggestions.push(`�?${result.unassignedVariables} 门课程未能安排，建议检查时间槽和约束配置`);
     }
 
     if (result.hardConstraintViolations > 0) {
@@ -476,10 +476,10 @@ export class K12SchedulingService {
   }
 
   /**
-   * 重置配置到默认值
+   * 重置配置到默认�?
    */
   resetConfig(): void {
     this.config = this.getDefaultConfig();
-    console.log('🔄 [配置重置] K12排课配置已重置为默认值');
+    console.log('🔄 [配置重置] K12排课配置已重置为默认');
   }
 }

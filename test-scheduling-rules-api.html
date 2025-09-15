@@ -21,7 +21,7 @@
         <h1>🧪 排课规则API测试工具</h1>
         
         <div class="test-section">
-            <h3>1. 健康检查</h3>
+            <h3>1. 健康检�?/h3>
             <button onclick="testHealth()">测试后端连接</button>
             <div id="health-result"></div>
         </div>
@@ -41,21 +41,21 @@
         <div class="test-section">
             <h3>4. 测试结果说明</h3>
             <ul>
-                <li>✅ 绿色表示API正常工作</li>
-                <li>❌ 红色表示API出现错误</li>
+                <li>�?绿色表示API正常工作</li>
+                <li>�?红色表示API出现错误</li>
                 <li>如果健康检查失败，请确保后端服务已启动</li>
-                <li>启动命令：<code>cd backend && npm run dev</code></li>
+                <li>启动命令�?code>cd backend && npm run dev</code></li>
             </ul>
         </div>
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000';
+        const API_BASE = 'http://localhost:3001';
 
         async function showResult(elementId, success, message, data = null) {
             const element = document.getElementById(elementId);
             const resultClass = success ? 'success' : 'error';
-            const icon = success ? '✅' : '❌';
+            const icon = success ? '�? : '�?;
             
             element.innerHTML = `
                 <div class="result ${resultClass}">
@@ -73,7 +73,7 @@
                 if (response.ok) {
                     showResult('health-result', true, '后端服务正常运行', data);
                 } else {
-                    showResult('health-result', false, `健康检查失败: ${data.message}`);
+                    showResult('health-result', false, `健康检查失�? ${data.message}`);
                 }
             } catch (error) {
                 showResult('health-result', false, `连接失败: ${error.message}`);
@@ -98,7 +98,7 @@
         async function testCreateRule() {
             const testRuleData = {
                 name: '测试排课规则_' + new Date().toISOString().substr(0,16),
-                description: '通过API测试工具创建的测试规则',
+                description: '通过API测试工具创建的测试规�?,
                 schoolType: 'high',
                                  academicYear: '2024-2025',
                 semester: 1,
@@ -166,7 +166,7 @@
             }
         }
 
-        // 页面加载后自动执行健康检查
+        // 页面加载后自动执行健康检�?
         window.onload = function() {
             testHealth();
         };

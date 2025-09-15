@@ -1,7 +1,7 @@
 /**
- * 检查现有排课记录脚本
+ * 检查现有排课记录脚�?
  * 
- * 用于分析数据库中现有排课记录的学期分布
+ * 用于分析数据库中现有排课记录的学期分�?
  * 帮助诊断智能排课结果问题
  */
 
@@ -21,7 +21,7 @@ async function checkExistingSchedules(): Promise<void> {
   console.log('🔍 检查现有排课记录的学期分布...');
   
   try {
-    // 查询所有排课记录
+    // 查询所有排课记�?
     const allSchedules = await Schedule.find({}).select('semester academicYear status createdAt');
     
     console.log(`📊 总共找到 ${allSchedules.length} 条排课记录\n`);
@@ -31,7 +31,7 @@ async function checkExistingSchedules(): Promise<void> {
       return;
     }
     
-    // 按学期分组统计
+    // 按学期分组统�?
     const semesterStats = new Map<string, {
       count: number;
       academicYears: Set<string>;
@@ -73,10 +73,10 @@ async function checkExistingSchedules(): Promise<void> {
       console.log(`\n📅 学期: ${semester}`);
       console.log(`   记录数量: ${stats.count}`);
       console.log(`   学年: ${Array.from(stats.academicYears).join(', ')}`);
-      console.log(`   状态: ${Array.from(stats.statuses).join(', ')}`);
+      console.log(`   状�? ${Array.from(stats.statuses).join(', ')}`);
       console.log(`   创建时间范围: ${stats.dateRange.min.toLocaleDateString()} - ${stats.dateRange.max.toLocaleDateString()}`);
       
-      // 检查是否是我们要找的学期
+      // 检查是否是我们要找的学�?
       if (semester === '2024-2025-1') {
         console.log(`   🎯 这是我们要找的目标学期！`);
       }
@@ -84,18 +84,18 @@ async function checkExistingSchedules(): Promise<void> {
     
     console.log('\n' + '='.repeat(80));
     
-    // 检查目标学期
+    // 检查目标学�?
     const targetSemester = '2025-2026-1';
     const targetSchedules = await Schedule.find({
       semester: targetSemester,
       status: 'active'
     }).populate('class course teacher room');
     
-    console.log(`\n🎯 检查目标学期: ${targetSemester}`);
+    console.log(`\n🎯 检查目标学�? ${targetSemester}`);
     console.log(`   找到 ${targetSchedules.length} 条记录`);
     
     if (targetSchedules.length > 0) {
-      console.log('\n📚 前5条记录详情:');
+      console.log('\n📚 �?条记录详�?');
       targetSchedules.slice(0, 5).forEach((schedule, index) => {
         const className = (schedule.class as any)?.name || '未知班级';
         const courseName = (schedule.course as any)?.name || '未知课程';
@@ -103,13 +103,13 @@ async function checkExistingSchedules(): Promise<void> {
         const roomName = (schedule.room as any)?.name || '未知教室';
         
         console.log(`   ${index + 1}. ${className} - ${courseName} - ${teacherName} - ${roomName}`);
-        console.log(`      时间: 周${schedule.dayOfWeek}第${schedule.period}节`);
-        console.log(`      状态: ${schedule.status}`);
+        console.log(`      时间: �?{schedule.dayOfWeek}�?{schedule.period}节`);
+        console.log(`      状�? ${schedule.status}`);
       });
     } else {
       console.log('   ⚠️  目标学期没有排课记录');
       
-      // 检查是否有其他格式的记录
+      // 检查是否有其他格式的记�?
       const alternativeSchedules = await Schedule.find({
         $or: [
           { semester: { $regex: /2024.*1/ } },
@@ -118,7 +118,7 @@ async function checkExistingSchedules(): Promise<void> {
       }).select('semester academicYear');
       
       if (alternativeSchedules.length > 0) {
-        console.log('\n💡 发现可能的替代记录:');
+        console.log('\n💡 发现可能的替代记�?');
         const uniqueFormats = new Set(alternativeSchedules.map(s => `${s.academicYear}-${s.semester}`));
         uniqueFormats.forEach(format => {
           console.log(`   - ${format}`);
@@ -127,7 +127,7 @@ async function checkExistingSchedules(): Promise<void> {
     }
     
   } catch (error) {
-    console.error('❌ 检查现有排课记录失败:', error);
+    console.error('�?检查现有排课记录失�?', error);
     throw error;
   }
 }
@@ -136,10 +136,10 @@ async function checkExistingSchedules(): Promise<void> {
  * 检查排课记录的创建时间分布
  */
 async function checkScheduleTimeline(): Promise<void> {
-  console.log('\n🕐 检查排课记录的时间线...');
+  console.log('\n🕐 检查排课记录的时间�?..');
   
   try {
-    // 按创建时间分组统计
+    // 按创建时间分组统�?
     const schedules = await Schedule.find({}).select('createdAt semester').sort({ createdAt: 1 });
     
     if (schedules.length === 0) return;
@@ -148,10 +148,10 @@ async function checkScheduleTimeline(): Promise<void> {
     const lastSchedule = schedules[schedules.length - 1];
     
     console.log(`📅 排课记录时间范围:`);
-    console.log(`   最早: ${firstSchedule.createdAt.toLocaleString()}`);
-    console.log(`   最晚: ${lastSchedule.createdAt.toLocaleString()}`);
+    console.log(`   最�? ${firstSchedule.createdAt.toLocaleString()}`);
+    console.log(`   最�? ${lastSchedule.createdAt.toLocaleString()}`);
     
-    // 按月份分组统计
+    // 按月份分组统�?
     const monthlyStats = new Map<string, number>();
     schedules.forEach(schedule => {
       const monthKey = schedule.createdAt.toISOString().substring(0, 7); // YYYY-MM
@@ -166,38 +166,38 @@ async function checkScheduleTimeline(): Promise<void> {
       });
     
   } catch (error) {
-    console.error('❌ 检查排课记录时间线失败:', error);
+    console.error('�?检查排课记录时间线失败:', error);
   }
 }
 
 /**
- * 主执行函数
+ * 主执行函�?
  */
 async function main(): Promise<void> {
   try {
-    console.log('🚀 开始检查现有排课记录...\n');
+    console.log('🚀 开始检查现有排课记�?..\n');
     
-    // 连接数据库
+    // 连接数据�?
     await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    console.log('�?数据库连接成功\n');
     
-    // 执行检查
+    // 执行检�?
     await checkExistingSchedules();
     await checkScheduleTimeline();
     
     console.log('\n🎉 检查完成！');
     
   } catch (error) {
-    console.error('❌ 检查过程出错:', error);
+    console.error('�?检查过程出�?', error);
   } finally {
-    // 关闭数据库连接
+    // 关闭数据库连�?
     await mongoose.connection.close();
     console.log('📡 数据库连接已关闭');
     process.exit(0);
   }
 }
 
-// 如果直接运行此脚本
+// 如果直接运行此脚�?
 if (require.main === module) {
   main();
 }

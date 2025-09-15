@@ -49,13 +49,13 @@ export const initializeDefaultData = async (): Promise<void> => {
       });
       
       await defaultAdmin.save();
-      console.log('✅ 默认管理员账户创建成功');
+      console.log('✓ 默认管理员账户创建成功');
       console.log('   用户名: admin');
       console.log('   密码: admin123');
-      console.log('   请登录后及时修改密码！');
+      console.log('   请登录后及时修改密码');
     }
     
   } catch (error) {
-    console.error('❌ 初始化默认数据失败:', error);
+    console.error('✗ 初始化默认数据失败', error);
   }
 };

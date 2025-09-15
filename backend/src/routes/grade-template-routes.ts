@@ -16,7 +16,7 @@ router.get('/', gradeTemplateController.getTemplates);
 // 根据年级获取默认模板
 router.get('/default/:grade', gradeTemplateController.getDefaultTemplateByGrade);
 
-// 创建新模板
+// 创建新模�?
 router.post('/', gradeTemplateController.createTemplate);
 
 // 更新模板

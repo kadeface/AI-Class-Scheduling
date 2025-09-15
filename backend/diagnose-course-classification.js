@@ -6,7 +6,7 @@ const mongoose = require('mongoose');
 async function diagnoseCourseClassification() {
   try {
     await mongoose.connect('mongodb://localhost:27017/ai-class-scheduling');
-    console.log('✅ 数据库连接成功\n');
+    console.log('�?数据库连接成功\n');
 
     // 注册模型
     require('./dist/models/index');
@@ -18,8 +18,8 @@ async function diagnoseCourseClassification() {
     console.log('🔍 诊断课程分类问题');
     console.log('=====================================');
     
-    // 1. 检查课程数据
-    console.log('\n📚 1. 检查课程数据:');
+    // 1. 检查课程数�?
+    console.log('\n📚 1. 检查课程数�?');
     const courses = await Course.find({});
     console.log(`课程总数: ${courses.length}`);
     
@@ -28,13 +28,13 @@ async function diagnoseCourseClassification() {
     const otherCourses = courses.filter(c => !coreSubjects.includes(c.subject));
     
     console.log(`核心课程: ${coreCourses.length} 个`);
-    coreCourses.forEach(c => console.log(`  ✅ ${c.subject}: ${c.name}`));
+    coreCourses.forEach(c => console.log(`  �?${c.subject}: ${c.name}`));
     
     console.log(`其他课程: ${otherCourses.length} 个`);
     otherCourses.slice(0, 10).forEach(c => console.log(`  📚 ${c.subject}: ${c.name}`));
 
-    // 2. 检查教学计划
-    console.log('\n📋 2. 检查教学计划:');
+    // 2. 检查教学计�?
+    console.log('\n📋 2. 检查教学计�?');
     const plans = await TeachingPlan.find({})
       .populate('class')
       .populate('courseAssignments.course')
@@ -64,49 +64,49 @@ async function diagnoseCourseClassification() {
       });
     });
 
-    console.log(`总课时: ${totalHours} 节/周`);
-    console.log(`核心课程课时: ${coreHours} 节/周`);
+    console.log(`总课�? ${totalHours} �?周`);
+    console.log(`核心课程课时: ${coreHours} �?周`);
 
-    console.log('\n📊 各科目课时分布:');
+    console.log('\n📊 各科目课时分�?');
     Object.entries(subjectHours)
       .sort((a, b) => b[1] - a[1])
       .forEach(([subject, hours]) => {
-        const status = coreSubjects.includes(subject) ? '✅ 核心' : '📚 其他';
-        console.log(`  ${status} ${subject}: ${hours} 节/周`);
+        const status = coreSubjects.includes(subject) ? '�?核心' : '📚 其他';
+        console.log(`  ${status} ${subject}: ${hours} �?周`);
       });
 
     // 3. 问题诊断
     console.log('\n🔍 3. 问题诊断:');
     
     if (coreHours === 0) {
-      console.log('❌ 严重问题: 教学计划中没有核心课程！');
+      console.log('�?严重问题: 教学计划中没有核心课程！');
       console.log('   可能原因:');
       console.log('   1. 课程数据中的 subject 字段为空');
-      console.log('   2. 核心课程名称与预期不符');
+      console.log('   2. 核心课程名称与预期不�?);
       console.log('   3. 教学计划数据损坏');
     } else if (coreHours < 100) {
       console.log('⚠️  警告: 核心课程课时较少');
-      console.log(`   当前: ${coreHours} 节/周`);
+      console.log(`   当前: ${coreHours} �?周`);
     } else {
-      console.log('✅ 核心课程课时正常');
+      console.log('�?核心课程课时正常');
     }
 
     if (totalHours !== 224) {
       console.log(`⚠️  警告: 总课时不符合预期`);
-      console.log(`   期望: 224 节/周`);
-      console.log(`   实际: ${totalHours} 节/周`);
+      console.log(`   期望: 224 �?周`);
+      console.log(`   实际: ${totalHours} �?周`);
     } else {
-      console.log('✅ 总课时符合预期');
+      console.log('�?总课时符合预�?);
     }
 
     // 4. 修复建议
     console.log('\n💡 4. 修复建议:');
-    console.log('1. 检查课程数据中的 subject 字段是否完整');
-    console.log('2. 确认核心课程名称是否为: 语文、数学、英语');
-    console.log('3. 验证教学计划数据的完整性');
+    console.log('1. 检查课程数据中�?subject 字段是否完整');
+    console.log('2. 确认核心课程名称是否�? 语文、数学、英�?);
+    console.log('3. 验证教学计划数据的完整�?);
 
   } catch (error) {
-    console.error('❌ 诊断失败:', error);
+    console.error('�?诊断失败:', error);
   } finally {
     await mongoose.disconnect();
     console.log('\n🔌 数据库连接已关闭');

@@ -12,9 +12,9 @@ import mongoose from 'mongoose';
  * 表示具体的时间段（星期几的第几节课）
  */
 export interface TimeSlot {
-  dayOfWeek: number;                   // 星期几 (1-7, 1=周一)
+  dayOfWeek: number;                   // 星期(1-7, 1=周一)
   period: number;                      // 第几节课 (1-N)
-  startTime?: string;                  // 开始时间 (HH:mm)
+  startTime?: string;                  // 开始时间(HH:mm)
   endTime?: string;                    // 结束时间 (HH:mm)
 }
 
@@ -42,7 +42,7 @@ export interface ScheduleVariable {
   classId: mongoose.Types.ObjectId;    // 班级ID
   courseId: mongoose.Types.ObjectId;   // 课程ID
   teacherId: mongoose.Types.ObjectId;  // 教师ID
-  requiredHours: number;               // 需要的课时数
+  requiredHours: number;               // 需要的课时
   // 新增：课程信息字段
   courseName?: string;                 // 课程名称
   subject?: string;                    // 科目
@@ -54,9 +54,9 @@ export interface ScheduleVariable {
   timePreferences?: TimeSlot[];        // 时间偏好
   timeAvoidance?: TimeSlot[];          // 时间避免
   continuous?: boolean;                // 是否需要连排
-  continuousHours?: number;            // 连排课时数
-  priority: number;                    // 优先级 (1-10, 10最高)
-  domain: TimeSlot[];                  // 可行时间域
+  continuousHours?: number;            // 连排课时
+  priority: number;                    // 优先级(1-10, 10最高)
+  domain: TimeSlot[];                  // 可行时间槽
 }
 
 /**
@@ -70,7 +70,7 @@ export interface CourseAssignment {
   courseId: mongoose.Types.ObjectId;   // 课程ID
   teacherId: mongoose.Types.ObjectId;  // 教师ID
   roomId: mongoose.Types.ObjectId;     // 教室ID
-  timeSlot: TimeSlot;                  // 时间段
+  timeSlot: TimeSlot;                  // 时间槽
   isFixed: boolean;                    // 是否为固定安排（不可修改）
   
   // 🆕 新增：固定时间课程相关字段
@@ -87,18 +87,18 @@ export enum ConstraintType {
   HARD_CLASS_CONFLICT = 'HARD_CLASS_CONFLICT',         // 班级时间冲突
   HARD_ROOM_CONFLICT = 'HARD_ROOM_CONFLICT',           // 教室时间冲突
   HARD_ROOM_REQUIREMENT = 'HARD_ROOM_REQUIREMENT',     // 教室需求不满足
-  HARD_TIME_FORBIDDEN = 'HARD_TIME_FORBIDDEN',         // 禁用时间段
+  HARD_TIME_FORBIDDEN = 'HARD_TIME_FORBIDDEN',         // 禁用时间
   SOFT_TIME_PREFERENCE = 'SOFT_TIME_PREFERENCE',       // 时间偏好不满足
   SOFT_WORKLOAD_BALANCE = 'SOFT_WORKLOAD_BALANCE',     // 工作量不均衡
   SOFT_CONTINUOUS_PREFERRED = 'SOFT_CONTINUOUS_PREFERRED', // 连排偏好
   SOFT_CORE_SUBJECT_PRIORITY = 'SOFT_CORE_SUBJECT_PRIORITY', // 核心科目优先级
   
-  // 新增：科目特定约束类型
+  // 新增：科目特定约束类
   SOFT_SUBJECT_CONSTRAINT = 'SOFT_SUBJECT_CONSTRAINT', // 科目特定约束
   HARD_SUBJECT_CONSTRAINT = 'HARD_SUBJECT_CONSTRAINT', // 科目特定硬约束
   SOFT_TEACHER_ROTATION = 'SOFT_TEACHER_ROTATION',    // 教师轮换约束
   
-  // 新增：核心课程分布约束类型
+  // 新增：核心课程分布约束类
   SOFT_CORE_SUBJECT_DISTRIBUTION = 'SOFT_CORE_SUBJECT_DISTRIBUTION', // 核心课程分布约束（软约束）
   SOFT_CORE_SUBJECT_TIME_PREFERENCE = 'SOFT_CORE_SUBJECT_TIME_PREFERENCE', // 核心课程时间偏好约束
   HARD_CORE_SUBJECT_DISTRIBUTION = 'HARD_CORE_SUBJECT_DISTRIBUTION', // 核心课程分布约束（硬约束）
@@ -120,7 +120,7 @@ export interface Constraint {
  * 约束违反信息
  */
 export interface ConstraintViolation {
-  constraintType: ConstraintType;      // 违反的约束类型
+  constraintType: ConstraintType;      // 违反的约束类
   isHard: boolean;                     // 是否为硬约束违反
   penalty: number;                     // 惩罚分数
   variables: string[];                 // 涉及的变量
@@ -134,7 +134,7 @@ export interface ConstraintViolation {
 export interface ConflictInfo {
   type: 'teacher' | 'class' | 'room' | 'special_course_room';  // 冲突类型
   resourceId: mongoose.Types.ObjectId; // 冲突资源ID
-  timeSlot: TimeSlot;                  // 冲突时间段
+  timeSlot: TimeSlot;                  // 冲突时间槽
   conflictingVariables: string[];      // 冲突的变量ID
   severity: 'critical' | 'warning' | 'info'; // 严重程度
   message: string;                     // 冲突描述
@@ -220,7 +220,7 @@ export interface RotationProgressData {
 }
 
 /**
- * 轮换状态摘要接口
+ * 轮换状态摘要接�?
  * 
  * 提供整体轮换状态的概览信息
  */
@@ -234,16 +234,16 @@ export interface RotationSummary {
 }
 
 /**
- * 扩展的进度回调类型
+ * 扩展的进度回调类�?
  * 
  * 支持轮换状态监控的进度报告
  */
 export type ProgressCallback = (progress: {
   stage: string;                                // 当前阶段
-  percentage: number;                           // 完成百分比 (0-100)
+  percentage: number;                           // 完成百分比(0-100)
   message: string;                              // 当前操作信息
-  assignedCount: number;                        // 已分配数量
-  totalCount: number;                           // 总数量
+  assignedCount: number;                        // 已分配数
+  totalCount: number;                           // 总数
   rotationData?: {                              // 轮换状态数据（可选）
     individualProgress: RotationProgressData[]; // 各教师轮换进度
     summary: RotationSummary;                   // 轮换状态摘要
@@ -365,7 +365,7 @@ export enum StageType {
 }
 
 /**
- * 分阶段配置
+ * 分阶段配置接口
  */
 export interface StagedSchedulingStageConfig {
   stageType: StageType;                    // 阶段类型
@@ -382,7 +382,7 @@ export interface StagedSchedulingStageConfig {
 }
 
 /**
- * 分阶段结果
+ * 分阶段结果接口
  */
 export interface StageResult {
   stageType: StageType;                    // 阶段类型
@@ -398,7 +398,7 @@ export interface StageResult {
 }
 
 /**
- * 分阶段进度信息
+ * 分阶段进度信息接口
  */
 export interface StageProgress {
   currentStage: StageType;                 // 当前阶段
@@ -463,10 +463,10 @@ export enum K12ConstraintType {
   HARD_ROOM_REQUIREMENT = 'hard_room_requirement',     // 课室必须满足课程的基本要求
   
   // 软约束（尽量满足）
-  SOFT_CORE_SUBJECT_DISTRIBUTION = 'soft_core_subject_distribution', // 主科分散度
+  SOFT_CORE_SUBJECT_DISTRIBUTION = 'soft_core_subject_distribution', // 主科分散
   SOFT_TEACHER_WORKLOAD_BALANCE = 'soft_teacher_workload_balance',   // 教师工作量平衡
   SOFT_STUDENT_FATIGUE_REDUCTION = 'soft_student_fatigue_reduction', // 学生疲劳度减少
-  SOFT_COURSE_DISPERSION = 'soft_course_dispersion',                 // 课程分布均匀性
+  SOFT_COURSE_DISPERSION = 'soft_course_dispersion',                 // 课程分布均匀
   SOFT_TIME_PREFERENCE = 'soft_time_preference',                     // 时间偏好满足
   SOFT_CONTINUOUS_COURSE = 'soft_continuous_course'                 // 连堂课安排
 }
@@ -477,7 +477,7 @@ export enum K12ConstraintType {
 export interface K12Constraint {
   type: K12ConstraintType;                  // 约束类型
   isHard: boolean;                          // 是否为硬约束
-  weight: number;                           // 权重 (软约束使用)
+  weight: number;                           // 权重 (软约束使)
   description: string;                      // 约束描述
   check(assignments: Map<string, CourseAssignment>): K12ConstraintViolation | null;
 }
@@ -486,7 +486,7 @@ export interface K12Constraint {
  * K12约束违反信息
  */
 export interface K12ConstraintViolation {
-  constraintType: K12ConstraintType;        // 违反的约束类型
+  constraintType: K12ConstraintType;        // 违反的约束类
   isHard: boolean;                          // 是否为硬约束违反
   penalty: number;                          // 惩罚分数
   message: string;                          // 错误信息
@@ -498,13 +498,13 @@ export interface K12ConstraintViolation {
  */
 export interface K12ScheduleVariable extends ScheduleVariable {
   subject: string;                           // 科目名称
-  weeklyHours: number;                       // 每周课时数
+  weeklyHours: number;                       // 每周课时
   requiresContinuous: boolean;               // 是否需要连排
-  continuousHours: number;                   // 连排课时数
+  continuousHours: number;                   // 连排课时
   courseType: K12CourseType;                 // 课程类型
-  priority: number;                          // 优先级 (1-10, 10最高)
+  priority: number;                          // 优先级(1-10, 10最高)
   timePreferences?: TimeSlot[];              // 时间偏好
-  avoidTimeSlots?: TimeSlot[];               // 避免时间段
+  avoidTimeSlots?: TimeSlot[];               // 避免时间
 }
 
 /**
@@ -532,8 +532,8 @@ export interface K12ScheduleResult {
   // 🔧 新增：返回实际的排课分配结果
   assignments?: K12CourseAssignment[];       // 排课分配结果
   stageResults: Map<K12SchedulingStage, {   // 各阶段结果
-    assignedCount: number;                   // 已分配数量
-    unassignedCount: number;                // 未分配数量
+    assignedCount: number;                   // 已分配数
+    unassignedCount: number;                // 未分配数
     executionTime: number;                  // 执行时间
     message: string;                         // 阶段消息
   }>;
@@ -575,9 +575,9 @@ export interface K12SchedulingConfig {
   timePreferences: {
     coreSubjectsMorning: boolean;            // 主科是否优先安排在上午
     avoidConsecutiveCoreSubjects: boolean;   // 是否避免连续安排主科
-    maxDailyCoreSubjects: number;            // 每天最大主科数量
-    preferredTimeSlots: TimeSlot[];          // 偏好时间段
-    avoidTimeSlots: TimeSlot[];              // 避免时间段
+    maxDailyCoreSubjects: number;            // 每天最大主科数
+    preferredTimeSlots: TimeSlot[];          // 偏好时间
+    avoidTimeSlots: TimeSlot[];              // 避免时间
   };
 }
 
@@ -605,11 +605,11 @@ export interface K12RoomAllocation {
  * K12评分维度
  */
 export interface K12ScoreDimensions {
-  coreSubjectDistribution: number;           // 主科分散度评分 (0-25)
-  teacherWorkloadBalance: number;            // 教师工作量平衡评分 (0-25)
-  studentFatigueReduction: number;           // 学生疲劳度评分 (0-25)
-  courseDispersion: number;                  // 课程分布均匀性评分 (0-25)
-  totalScore: number;                        // 总评分 (0-100)
+  coreSubjectDistribution: number;           // 主科分散度评分(0-25)
+  teacherWorkloadBalance: number;            // 教师工作量平衡评分(0-25)
+  studentFatigueReduction: number;           // 学生疲劳度评分(0-25)
+  courseDispersion: number;                  // 课程分布均匀性评分(0-25)
+  totalScore: number;                        // 总评分(0-100)
 }
 
 /**
@@ -622,8 +622,8 @@ export interface K12SchedulingProgress {
   overallProgress: number;                   // 总体进度 (0-100)
   stageMessage: string;                      // 阶段消息
   currentOperation: string;                  // 当前操作
-  assignedCount: number;                     // 已分配数量
-  totalCount: number;                        // 总数量
+  assignedCount: number;                     // 已分配数
+  totalCount: number;                        // 总数
   timestamp: number;                         // 时间戳
 }
 
@@ -638,8 +638,8 @@ export interface K12SchedulingStatistics {
   softConstraintViolations: number;          // 软约束违反数
   totalScore: number;                        // 总评分
   stageResults: Map<K12SchedulingStage, {    // 各阶段统计
-    assignedCount: number;                   // 已分配数量
-    unassignedCount: number;                // 未分配数量
+    assignedCount: number;                   // 已分配数
+    unassignedCount: number;                // 未分配数
     executionTime: number;                  // 执行时间
     constraintViolations: number;            // 约束违反数
   }>;

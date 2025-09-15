@@ -57,9 +57,9 @@
     </div>
     
     <div class="test-section">
-        <h2>测试数据序列化</h2>
-        <p>测试数据在JSON序列化过程中的格式</p>
-        <button class="test-button" onclick="testDataSerialization()">测试序列化</button>
+        <h2>测试数据序列�?/h2>
+        <p>测试数据在JSON序列化过程中的格�?/p>
+        <button class="test-button" onclick="testDataSerialization()">测试序列�?/button>
         <div id="serializationResult" class="result"></div>
     </div>
     
@@ -155,7 +155,7 @@
                                 weekType: 'all',
                                 startWeek: 1,
                                 endWeek: 20,
-                                notes: '班主任主持班会'
+                                notes: '班主任主持班�?
                             }
                         ],
                         priority: true,
@@ -175,7 +175,7 @@
             };
             
             document.getElementById('testDataResult').innerHTML = 
-                '<div class="success">✅ 测试数据准备完成</div>' +
+                '<div class="success">�?测试数据准备完成</div>' +
                 '<strong>fixedTimeCourses 类型:</strong> ' + typeof testData.courseArrangementRules.fixedTimeCourses + '<br>' +
                 '<strong>courses 类型:</strong> ' + typeof testData.courseArrangementRules.fixedTimeCourses.courses + '<br>' +
                 '<strong>courses 长度:</strong> ' + testData.courseArrangementRules.fixedTimeCourses.courses.length;
@@ -184,12 +184,12 @@
         function testDataSerialization() {
             if (!testData) {
                 document.getElementById('serializationResult').innerHTML = 
-                    '<div class="error">❌ 请先准备测试数据</div>';
+                    '<div class="error">�?请先准备测试数据</div>';
                 return;
             }
             
             try {
-                // 测试JSON序列化
+                // 测试JSON序列�?
                 const jsonString = JSON.stringify(testData, null, 2);
                 const parsedData = JSON.parse(jsonString);
                 
@@ -198,24 +198,24 @@
                 const courses = fixedTimeCourses.courses;
                 
                 document.getElementById('serializationResult').innerHTML = 
-                    '<div class="success">✅ JSON序列化测试完成</div>' +
+                    '<div class="success">�?JSON序列化测试完�?/div>' +
                     '<strong>序列化后 fixedTimeCourses 类型:</strong> ' + typeof fixedTimeCourses + '<br>' +
                     '<strong>序列化后 courses 类型:</strong> ' + typeof courses + '<br>' +
                     '<strong>序列化后 courses 长度:</strong> ' + courses.length + '<br>' +
-                    '<strong>序列化后 courses 是否为数组:</strong> ' + Array.isArray(courses) + '<br>' +
+                    '<strong>序列化后 courses 是否为数�?</strong> ' + Array.isArray(courses) + '<br>' +
                     '<strong>序列化后数据示例:</strong><br>' +
                     '<pre>' + JSON.stringify(fixedTimeCourses, null, 2) + '</pre>';
                     
             } catch (error) {
                 document.getElementById('serializationResult').innerHTML = 
-                    '<div class="error">❌ 序列化测试失败: ' + error.message + '</div>';
+                    '<div class="error">�?序列化测试失�? ' + error.message + '</div>';
             }
         }
         
         async function testApiCall() {
             if (!testData) {
                 document.getElementById('apiResult').innerHTML = 
-                    '<div class="error">❌ 请先准备测试数据</div>';
+                    '<div class="error">�?请先准备测试数据</div>';
                 return;
             }
             
@@ -234,27 +234,27 @@
                 
                 if (response.ok) {
                     document.getElementById('apiResult').innerHTML = 
-                        '<div class="success">✅ API调用成功</div>' +
-                        '<strong>响应状态:</strong> ' + response.status + '<br>' +
+                        '<div class="success">�?API调用成功</div>' +
+                        '<strong>响应状�?</strong> ' + response.status + '<br>' +
                         '<strong>响应数据:</strong><br>' +
                         '<pre>' + JSON.stringify(result, null, 2) + '</pre>';
                 } else {
                     document.getElementById('apiResult').innerHTML = 
-                        '<div class="error">❌ API调用失败</div>' +
+                        '<div class="error">�?API调用失败</div>' +
                         '<strong>状态码:</strong> ' + response.status + '<br>' +
                         '<strong>错误信息:</strong> ' + JSON.stringify(result, null, 2);
                 }
                 
             } catch (error) {
                 document.getElementById('apiResult').innerHTML = 
-                    '<div class="error">❌ API调用异常: ' + error.message + '</div>';
+                    '<div class="error">�?API调用异常: ' + error.message + '</div>';
             }
         }
         
         function testDataTransformation() {
             if (!testData) {
                 document.getElementById('transformationResult').innerHTML = 
-                    '<div class="error">❌ 请先准备测试数据</div>';
+                    '<div class="error">�?请先准备测试数据</div>';
                 return;
             }
             
@@ -262,10 +262,10 @@
                 // 测试各种数据转换方法
                 const transformations = [];
                 
-                // 1. 直接赋值
+                // 1. 直接赋�?
                 let data1 = { ...testData };
                 transformations.push({
-                    method: '直接赋值 (spread operator)',
+                    method: '直接赋�?(spread operator)',
                     fixedTimeCoursesType: typeof data1.courseArrangementRules.fixedTimeCourses,
                     coursesType: typeof data1.courseArrangementRules.fixedTimeCourses.courses,
                     coursesIsArray: Array.isArray(data1.courseArrangementRules.fixedTimeCourses.courses)
@@ -280,7 +280,7 @@
                     coursesIsArray: Array.isArray(data2.courseArrangementRules.fixedTimeCourses.courses)
                 });
                 
-                // 3. 结构化克隆（如果支持）
+                // 3. 结构化克隆（如果支持�?
                 let data3 = null;
                 if (typeof structuredClone === 'function') {
                     data3 = structuredClone(testData);
@@ -292,19 +292,19 @@
                     });
                 }
                 
-                // 4. 手动深拷贝
+                // 4. 手动深拷�?
                 let data4 = JSON.parse(JSON.stringify(testData));
                 transformations.push({
-                    method: '手动深拷贝 (JSON.parse + JSON.stringify)',
+                    method: '手动深拷�?(JSON.parse + JSON.stringify)',
                     fixedTimeCoursesType: typeof data4.courseArrangementRules.fixedTimeCourses,
                     coursesType: typeof data4.courseArrangementRules.fixedTimeCourses.courses,
                     coursesIsArray: Array.isArray(data4.courseArrangementRules.fixedTimeCourses.courses)
                 });
                 
                 // 显示结果
-                let resultHtml = '<div class="success">✅ 数据转换测试完成</div>';
+                let resultHtml = '<div class="success">�?数据转换测试完成</div>';
                 resultHtml += '<table border="1" style="border-collapse: collapse; width: 100%;">';
-                resultHtml += '<tr><th>转换方法</th><th>fixedTimeCourses类型</th><th>courses类型</th><th>courses是否为数组</th></tr>';
+                resultHtml += '<tr><th>转换方法</th><th>fixedTimeCourses类型</th><th>courses类型</th><th>courses是否为数�?/th></tr>';
                 
                 transformations.forEach(t => {
                     resultHtml += `<tr>
@@ -321,7 +321,7 @@
                 
             } catch (error) {
                 document.getElementById('transformationResult').innerHTML = 
-                    '<div class="error">❌ 数据转换测试失败: ' + error.message + '</div>';
+                    '<div class="error">�?数据转换测试失败: ' + error.message + '</div>';
             }
         }
     </script>

@@ -14,12 +14,13 @@ import { ImportDialog } from '@/components/ui/import-dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Plus, Search, Filter, BookOpen, Clock, MapPin, Settings, Upload } from 'lucide-react';
+import { useRoomTypes } from '@/lib/hooks/useRoomTypes';
 import { 
   Course, 
   CreateCourseRequest, 
   courseApi, 
   SUBJECTS,
-  ROOM_TYPES,
+ 
   EQUIPMENT_TYPES,
   PaginatedResponse 
 } from '@/lib/api';
@@ -34,6 +35,7 @@ import { formatDateTime, safeTrim } from '@/lib/utils';
 export default function CoursesPage() {
   // 状态管理
   const [courses, setCourses] = useState<Course[]>([]);
+  const { roomTypes, loading: typesLoading } = useRoomTypes();
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({
     current: 1,
@@ -678,7 +680,7 @@ export default function CoursesPage() {
                     教室类型要求
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    {ROOM_TYPES.map((type) => (
+                    {roomTypes.map((type) => (
                       <label
                         key={type}
                         className="flex items-center p-2 border rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700"

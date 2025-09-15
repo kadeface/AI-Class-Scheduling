@@ -16,10 +16,10 @@ const router = Router();
 // 启动排课任务
 router.post('/start', SchedulingController.startScheduling);
 
-// 查询指定任务状态
+// 查询指定任务状�?
 router.get('/tasks/:taskId', SchedulingController.getTaskStatus);
 
-// 获取所有任务列表
+// 获取所有任务列�?
 router.get('/tasks', SchedulingController.getAllTasks);
 
 // 停止指定任务
@@ -29,7 +29,7 @@ router.post('/tasks/:taskId/stop', SchedulingController.stopTask);
 router.delete('/tasks/:taskId', SchedulingController.deleteTask);
 
 /**
- * 排课验证和统计路由
+ * 排课验证和统计路�?
  */
 
 // 验证现有排课
@@ -39,7 +39,7 @@ router.post('/validate', SchedulingController.validateSchedule);
 router.get('/statistics', SchedulingController.getStatistics);
 
 /**
- * 排课配置和工具路由
+ * 排课配置和工具路�?
  */
 
 // 获取排课配置预设

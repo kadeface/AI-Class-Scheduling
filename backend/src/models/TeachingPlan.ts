@@ -13,25 +13,25 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
  * 描述单个课程在班级中的教学安排
  */
 export interface ICourseAssignment {
-  course: mongoose.Types.ObjectId;      // 课程ID (关联Course表)
-  teacher: mongoose.Types.ObjectId;     // 授课教师ID (关联Teacher表)
+  course: mongoose.Types.ObjectId;      // 课程ID (关联Course)
+  teacher: mongoose.Types.ObjectId;     // 授课教师ID (关联Teacher)
   weeklyHours: number;                  // 每周课时数
   requiresContinuous?: boolean;         // 是否需要连排
   continuousHours?: number;             // 连排课时数（如果需要连排）
   preferredTimeSlots?: {                // 偏好时间段
-    dayOfWeek: number;                  // 星期几 (0-6)
+    dayOfWeek: number;                  // 星期几(0-6)
     periods: number[];                  // 偏好节次
   }[];
   avoidTimeSlots?: {                    // 避免时间段
-    dayOfWeek: number;                  // 星期几 (0-6)
+    dayOfWeek: number;                  // 星期几(0-6)
     periods: number[];                  // 避免节次
   }[];
   notes?: string;                       // 备注信息
-  // 🆕 新增：固定时间课程支持
+  //  新增：固定时间课程支持
   isFixedTime?: boolean;                // 是否为固定时间课程
   fixedTimeSlot?: {                     // 固定时间槽配置
-    dayOfWeek: number;                  // 星期几 (1-7)
-    period: number;                      // 第几节 (1-12)
+    dayOfWeek: number;                  // 星期几(1-7)
+    period: number;                      // 第几节(1-12)
     weekType: 'all' | 'odd' | 'even';  // 周次类型
     startWeek: number;                  // 开始周次
     endWeek: number;                    // 结束周次
@@ -44,17 +44,17 @@ export interface ICourseAssignment {
  * 定义某个班级在特定学期的完整教学计划
  */
 export interface ITeachingPlan extends Document {
-  class: mongoose.Types.ObjectId;      // 班级ID (关联Class表)
-  academicYear: string;                // 学年 (如: 2024-2025)
+  class: mongoose.Types.ObjectId;      // 班级ID (关联Class)
+  academicYear: string;                // 学年 (如 2024-2025)
   semester: number;                    // 学期 (1或2)
   courseAssignments: ICourseAssignment[]; // 课程安排列表
   totalWeeklyHours: number;            // 总周课时数
   status: 'draft' | 'approved' | 'active' | 'archived'; // 计划状态
-  approvedBy?: mongoose.Types.ObjectId; // 审批人 (关联User表)
+  approvedBy?: mongoose.Types.ObjectId; // 审批人(关联User)
   approvedAt?: Date;                   // 审批时间
   notes?: string;                      // 计划备注
-  createdBy: mongoose.Types.ObjectId;  // 创建人 (关联User表)
-  updatedBy?: mongoose.Types.ObjectId; // 最后修改人 (关联User表)
+  createdBy: mongoose.Types.ObjectId;  // 创建人(关联User)
+  updatedBy?: mongoose.Types.ObjectId; // 最后修改人 (关联User)
   isActive: boolean;                   // 是否有效
   createdAt: Date;                     // 创建时间
   updatedAt: Date;                     // 更新时间
@@ -121,7 +121,7 @@ const CourseAssignmentSchema = new Schema<ICourseAssignment>({
     },
     periods: [{
       type: Number,
-      min: [1, '节次必须从1开始'],
+      min: [1, '节次必须大于0'],
       max: [12, '节次不能超过12']
     }]
   }],
@@ -134,7 +134,7 @@ const CourseAssignmentSchema = new Schema<ICourseAssignment>({
     },
     periods: [{
       type: Number,
-      min: [1, '节次必须从1开始'],
+      min: [1, '节次必须大于0'],
       max: [12, '节次不能超过12']
     }]
   }],
@@ -144,7 +144,7 @@ const CourseAssignmentSchema = new Schema<ICourseAssignment>({
     maxlength: [500, '备注信息不能超过500个字符']
   },
   
-  // 🆕 新增：固定时间课程支持
+  //  新增：固定时间课程支持
   isFixedTime: {
     type: Boolean,
     default: false
@@ -158,7 +158,7 @@ const CourseAssignmentSchema = new Schema<ICourseAssignment>({
     },
     period: {
       type: Number,
-      min: [1, '节次必须从1开始'],
+      min: [1, '节次必须大于0'],
       max: [12, '节次不能超过12']
     },
     weekType: {
@@ -173,14 +173,14 @@ const CourseAssignmentSchema = new Schema<ICourseAssignment>({
     },
     endWeek: {
       type: Number,
-      min: [1, '结束周次必须从1开始'],
+      min: [1, '结束周次必须大于0'],
       max: [30, '结束周次不能超过30']
     }
   }
 }, { _id: false });
 
 // 添加文档级验证
-CourseAssignmentSchema.path('requiresContinuous').validate(function(this: ICourseAssignment) {
+CourseAssignmentSchema.path('requiresContinuous').validate(function(this: any) {
   // 如果需要连排，必须设置连排课时数
   if (this.requiresContinuous && (!this.continuousHours || this.continuousHours < 2)) {
     return false;
@@ -299,7 +299,7 @@ TeachingPlanSchema.index({ createdBy: 1 });
 TeachingPlanSchema.pre('save', function(next) {
   if (this.courseAssignments && this.courseAssignments.length > 0) {
     this.totalWeeklyHours = this.courseAssignments.reduce(
-      (total, assignment) => total + assignment.weeklyHours, 
+      (total: number, assignment: ICourseAssignment) => total + assignment.weeklyHours, 
       0
     );
   }
@@ -310,8 +310,7 @@ TeachingPlanSchema.pre('save', function(next) {
  * 中间件：验证连排设置
  */
 TeachingPlanSchema.pre('save', function(next) {
- 
-  
+  // 验证逻辑可以在这里添加
   next();
 });
 

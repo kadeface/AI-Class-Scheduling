@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 require('dotenv').config();
 
-// 连接数据库
+// 连接数据�?
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-class-scheduling');
 
 // 定义教学计划模型
@@ -49,11 +49,11 @@ async function testDataFlow() {
         console.log(`      - 教师: ${teacher?.name || '未知'} (ID: ${assignment.teacher})`);
         console.log(`      - 每周课时: ${assignment.weeklyHours}`);
         
-        // 检查教师ID的类型和值
+        // 检查教师ID的类型和�?
         console.log(`      - 教师ID类型: ${typeof assignment.teacher}`);
-        console.log(`      - 教师ID值: ${assignment.teacher}`);
+        console.log(`      - 教师ID�? ${assignment.teacher}`);
         if (assignment.teacher instanceof mongoose.Types.ObjectId) {
-          console.log(`      - 教师ID字符串: ${assignment.teacher.toString()}`);
+          console.log(`      - 教师ID字符�? ${assignment.teacher.toString()}`);
         }
       }
     }
@@ -84,7 +84,7 @@ async function testDataFlow() {
       }
     }
     
-    console.log(`📊 生成了 ${variables.length} 个排课变量`);
+    console.log(`📊 生成�?${variables.length} 个排课变量`);
     
     // 4. 检查教师ID分布
     const teacherIdCounts = new Map();
@@ -93,7 +93,7 @@ async function testDataFlow() {
       teacherIdCounts.set(teacherIdStr, (teacherIdCounts.get(teacherIdStr) || 0) + 1);
     });
     
-    console.log('\n📊 教师ID分布检查:');
+    console.log('\n📊 教师ID分布检�?');
     for (const [teacherId, count] of teacherIdCounts) {
       console.log(`   - 教师 ${teacherId}: ${count} 门课程`);
     }
@@ -101,16 +101,16 @@ async function testDataFlow() {
     // 5. 检查是否有异常的教师ID分布
     const teacherIds = Array.from(teacherIdCounts.keys());
     if (teacherIds.length === 1) {
-      console.log(`\n⚠️ 警告：所有课程都分配给同一个教师: ${teacherIds[0]}`);
-      console.log('   这解释了为什么排课会失败！');
+      console.log(`\n⚠️ 警告：所有课程都分配给同一个教�? ${teacherIds[0]}`);
+      console.log('   这解释了为什么排课会失败�?);
     } else if (teacherIds.length < 5) {
       console.log(`\n⚠️ 警告：教师数量过少，只有 ${teacherIds.length} 个教师`);
     } else {
-      console.log(`\n✅ 教师分配正常，共 ${teacherIds.length} 个教师`);
+      console.log(`\n�?教师分配正常，共 ${teacherIds.length} 个教师`);
     }
     
-    // 6. 检查前几个变量的详细信息
-    console.log('\n📋 前5个变量的详细信息:');
+    // 6. 检查前几个变量的详细信�?
+    console.log('\n📋 �?个变量的详细信息:');
     for (let i = 0; i < Math.min(5, variables.length); i++) {
       const v = variables[i];
       console.log(`   变量${i+1}:`);
@@ -122,7 +122,7 @@ async function testDataFlow() {
     }
     
   } catch (error) {
-    console.error('❌ 测试失败:', error);
+    console.error('�?测试失败:', error);
   } finally {
     mongoose.disconnect();
   }

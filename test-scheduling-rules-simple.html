@@ -90,7 +90,7 @@
 </head>
 <body>
     <h1>🔧 排课规则调试工具</h1>
-    <p>用于诊断排课规则创建和显示问题</p>
+    <p>用于诊断排课规则创建和显示问�?/p>
 
     <!-- 连接测试 -->
     <div class="section">
@@ -103,7 +103,7 @@
     <div class="section">
         <h3>2. 📋 列表查询</h3>
         <button onclick="getRulesList()">获取排课规则列表</button>
-        <button onclick="getRulesListWithParams()">带参数查询</button>
+        <button onclick="getRulesListWithParams()">带参数查�?/button>
         <button onclick="clearResults()">清空结果</button>
         
         <div class="stats" id="rules-stats"></div>
@@ -112,9 +112,9 @@
 
     <!-- 创建测试 -->
     <div class="section">
-        <h3>3. ✨ 创建测试</h3>
+        <h3>3. �?创建测试</h3>
         <button onclick="createTestRule()">创建测试规则</button>
-        <button onclick="createAndRefresh()">创建并刷新列表</button>
+        <button onclick="createAndRefresh()">创建并刷新列�?/button>
         <div id="create-result"></div>
     </div>
 
@@ -126,12 +126,12 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000';
+        const API_BASE = 'http://localhost:3001';
         let rulesList = [];
 
         function showResult(elementId, type, message, data = null) {
             const element = document.getElementById(elementId);
-            const icons = { success: '✅', error: '❌', warning: '⚠️' };
+            const icons = { success: '�?, error: '�?, warning: '⚠️' };
             
             element.innerHTML = `
                 <div class="result ${type}">
@@ -151,7 +151,7 @@
                     <strong>${filtered}</strong><br>当前显示
                 </div>
                 <div class="stat-item">
-                    <strong>${new Date().toLocaleTimeString()}</strong><br>最后更新
+                    <strong>${new Date().toLocaleTimeString()}</strong><br>最后更�?
                 </div>
             `;
         }
@@ -191,7 +191,7 @@
                         
                         document.getElementById('rules-result').innerHTML = `
                             <div class="result success">
-                                获取成功，共 ${rulesList.length} 条规则
+                                获取成功，共 ${rulesList.length} 条规�?
                                 <div class="rules-list">${listHtml}</div>
                             </div>
                         `;
@@ -220,7 +220,7 @@
                 const response = await fetch(`${API_BASE}/api/scheduling-rules?${params}`);
                 const data = await response.json();
                 
-                showResult('rules-result', 'success', '带参数查询结果', data);
+                showResult('rules-result', 'success', '带参数查询结�?, data);
                 
                 if (data.success && data.data) {
                     updateStats(data.data.total, data.data.items?.length || 0);
@@ -233,7 +233,7 @@
         async function createTestRule() {
             const testData = {
                 name: `调试测试规则_${new Date().toISOString().slice(0, 16)}`,
-                description: '通过调试工具创建的测试规则',
+                description: '通过调试工具创建的测试规�?,
                 schoolType: 'high',
                 academicYear: '2024-2025',
                 semester: 1,
@@ -292,7 +292,7 @@
                 const data = await response.json();
                 
                 if (response.ok && data.success) {
-                    showResult('create-result', 'success', '创建成功！', data.data);
+                    showResult('create-result', 'success', '创建成功�?, data.data);
                 } else {
                     showResult('create-result', 'error', '创建失败', data);
                 }
@@ -306,7 +306,7 @@
             await getRulesList();
             const beforeCount = rulesList.length;
             
-            // 创建新规则
+            // 创建新规�?
             await createTestRule();
             
             // 等待1秒后刷新
@@ -315,8 +315,8 @@
                 const afterCount = rulesList.length;
                 
                 const changeInfo = afterCount > beforeCount 
-                    ? `✅ 成功！规则数量从 ${beforeCount} 增加到 ${afterCount}`
-                    : `❌ 问题！规则数量没有变化 (${beforeCount} → ${afterCount})`;
+                    ? `�?成功！规则数量从 ${beforeCount} 增加�?${afterCount}`
+                    : `�?问题！规则数量没有变�?(${beforeCount} �?${afterCount})`;
                 
                 showResult('create-result', afterCount > beforeCount ? 'success' : 'error', changeInfo);
             }, 1000);
@@ -328,9 +328,9 @@
             // 1. 测试连接
             try {
                 const healthResponse = await fetch(`${API_BASE}/api/health`);
-                results.push(`连接测试: ${healthResponse.ok ? '✅ 成功' : '❌ 失败'}`);
+                results.push(`连接测试: ${healthResponse.ok ? '�?成功' : '�?失败'}`);
             } catch (error) {
-                results.push(`连接测试: ❌ 失败 - ${error.message}`);
+                results.push(`连接测试: �?失败 - ${error.message}`);
                 showResult('full-test-result', 'error', '测试终止', results.join('\n'));
                 return;
             }
@@ -340,7 +340,7 @@
                 const listResponse = await fetch(`${API_BASE}/api/scheduling-rules`);
                 const listData = await listResponse.json();
                 const beforeCount = listData.success ? listData.data.total : 0;
-                results.push(`列表查询: ${listResponse.ok ? `✅ 成功 (${beforeCount}条)` : '❌ 失败'}`);
+                results.push(`列表查询: ${listResponse.ok ? `�?成功 (${beforeCount}�?` : '�?失败'}`);
                 
                 // 3. 测试创建
                 const testData = {
@@ -398,16 +398,16 @@
                     body: JSON.stringify(testData)
                 });
                 const createData = await createResponse.json();
-                results.push(`创建规则: ${createResponse.ok && createData.success ? '✅ 成功' : '❌ 失败'}`);
+                results.push(`创建规则: ${createResponse.ok && createData.success ? '�?成功' : '�?失败'}`);
                 
-                // 4. 等待并重新查询
+                // 4. 等待并重新查�?
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 const listResponse2 = await fetch(`${API_BASE}/api/scheduling-rules`);
                 const listData2 = await listResponse2.json();
                 const afterCount = listData2.success ? listData2.data.total : 0;
                 
                 const countChange = afterCount - beforeCount;
-                results.push(`数据验证: ${countChange > 0 ? `✅ 成功增加${countChange}条` : '❌ 数据未增加'}`);
+                results.push(`数据验证: ${countChange > 0 ? `�?成功增加${countChange}条` : '�?数据未增�?}`);
                 
                 showResult('full-test-result', countChange > 0 ? 'success' : 'error', '完整测试结果', results.join('\n'));
                 
@@ -424,7 +424,7 @@
             document.getElementById('rules-stats').innerHTML = '';
         }
 
-        // 页面加载后自动测试连接
+        // 页面加载后自动测试连�?
         window.onload = function() {
             testConnection();
         };

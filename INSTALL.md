@@ -7,18 +7,18 @@
 - **npm**: >= 8.0.0
 - **MongoDB**: 6.0+
 
-## 🛠️ 第一步：安装Node.js
+## 🛠�?第一步：安装Node.js
 
 ### macOS用户
 
 **方法1：使用官方安装包（推荐）**
 1. 访问 [Node.js官网](https://nodejs.org/)
 2. 下载LTS版本（推荐）
-3. 双击下载的.pkg文件安装
+3. 双击下载�?pkg文件安装
 
 **方法2：使用Homebrew**
 ```bash
-# 安装Homebrew（如果未安装）
+# 安装Homebrew（如果未安装�?
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
 # 安装Node.js
@@ -27,8 +27,8 @@ brew install node
 
 ### Windows用户
 1. 访问 [Node.js官网](https://nodejs.org/)
-2. 下载LTS版本的.msi安装包
-3. 双击安装包，按提示完成安装
+2. 下载LTS版本�?msi安装�?
+3. 双击安装包，按提示完成安�?
 
 ### Linux用户
 ```bash
@@ -43,11 +43,11 @@ sudo yum install -y nodejs
 
 ### 验证Node.js安装
 ```bash
-node --version  # 应显示 v18.x.x 或更高版本
-npm --version   # 应显示 8.x.x 或更高版本
+node --version  # 应显�?v18.x.x 或更高版�?
+npm --version   # 应显�?8.x.x 或更高版�?
 ```
 
-## 🗄️ 第二步：安装MongoDB
+## 🗄�?第二步：安装MongoDB
 
 ### macOS用户
 
@@ -56,7 +56,7 @@ npm --version   # 应显示 8.x.x 或更高版本
 # 添加MongoDB官方tap
 brew tap mongodb/brew
 
-# 安装MongoDB社区版
+# 安装MongoDB社区�?
 brew install mongodb-community
 
 # 启动MongoDB服务
@@ -67,7 +67,7 @@ brew services start mongodb/brew/mongodb-community
 1. 访问 [MongoDB官网](https://www.mongodb.com/try/download/community)
 2. 下载MongoDB Community Server
 3. 运行安装程序，选择"Complete"安装
-4. 安装完成后，MongoDB服务会自动启动
+4. 安装完成后，MongoDB服务会自动启�?
 
 ### Linux用户
 ```bash
@@ -82,39 +82,39 @@ sudo systemctl enable mongod
 
 ### 验证MongoDB安装
 ```bash
-# 检查MongoDB服务状态
+# 检查MongoDB服务状�?
 brew services list | grep mongo  # macOS
-# 或
+# �?
 systemctl status mongod          # Linux
 
-# 检查端口27017是否被占用
+# 检查端�?7017是否被占�?
 lsof -i :27017  # macOS/Linux
-# 或
+# �?
 netstat -an | findstr 27017      # Windows
 
 # 测试MongoDB连接
 mongosh
-# 如果连接成功，输入 exit 退出
+# 如果连接成功，输�?exit 退�?
 ```
 
 ## 📦 第三步：获取项目代码
 
 ```bash
-# 克隆项目（替换为实际仓库地址）
+# 克隆项目（替换为实际仓库地址�?
 git clone <your-repository-url>
 cd AI-Class-Scheduling
 
-# 或下载ZIP文件并解压
+# 或下载ZIP文件并解�?
 # 然后进入项目目录
 ```
 
 ## 🔧 第四步：安装项目依赖
 
 ```bash
-# 进入项目根目录
+# 进入项目根目�?
 cd AI-Class-Scheduling
 
-# 安装所有依赖（包括workspaces）
+# 安装所有依赖（包括workspaces�?
 npm install
 
 # 验证安装
@@ -123,7 +123,7 @@ npm list --depth=0
 
 ## 🚀 第五步：启动项目
 
-### 方法1：一键启动（推荐）
+### 方法1：一键启动（推荐�?
 ```bash
 # 使用智能启动脚本
 ./start-dev.sh
@@ -132,20 +132,20 @@ npm list --depth=0
 npm run dev
 ```
 
-### 方法2：分别启动
+### 方法2：分别启�?
 ```bash
 # 启动后端服务
 npm run dev:backend
 
-# 新终端窗口启动前端服务
+# 新终端窗口启动前端服�?
 npm run dev:frontend
 ```
 
-## ✅ 第六步：验证安装
+## �?第六步：验证安装
 
-### 检查服务状态
+### 检查服务状�?
 ```bash
-# 检查端口占用
+# 检查端口占�?
 lsof -i :3000  # 前端端口
 lsof -i :3001  # 后端端口
 lsof -i :27017 # MongoDB端口
@@ -154,7 +154,7 @@ lsof -i :27017 # MongoDB端口
 ### 访问应用
 1. **前端应用**: http://localhost:3000
 2. **后端API**: http://localhost:3001
-3. **健康检查**: http://localhost:3001/api/health
+3. **健康检�?*: http://localhost:3001/api/health
 
 ### 数据库初始化（首次使用）
 ```bash
@@ -172,20 +172,20 @@ npm run create-test-data --workspace=backend
 
 ### 端口冲突
 ```bash
-# 检查端口占用
+# 检查端口占�?
 lsof -i :3000
 lsof -i :3001
 
-# 杀死占用进程
+# 杀死占用进�?
 kill -9 <PID>
 ```
 
 ### 依赖安装失败
 ```bash
-# 清理并重新安装
+# 清理并重新安�?
 npm run clean:install
 
-# 或手动清理
+# 或手动清�?
 rm -rf node_modules package-lock.json
 npm install
 ```
@@ -194,15 +194,15 @@ npm install
 ```bash
 # 重启MongoDB服务
 brew services restart mongodb/brew/mongodb-community  # macOS
-# 或
+# �?
 sudo systemctl restart mongod                         # Linux
-# 或
+# �?
 net start MongoDB                                     # Windows
 ```
 
 ### Node.js版本问题
 ```bash
-# 检查版本
+# 检查版�?
 node --version
 
 # 如果版本过低，请升级Node.js
@@ -213,7 +213,7 @@ nvm use 18
 
 ## 📝 环境变量配置
 
-创建 `.env` 文件在backend目录：
+创建 `.env` 文件在backend目录�?
 ```env
 MONGODB_URI=mongodb://localhost:27017/ai-class-scheduling
 PORT=3001
@@ -221,11 +221,11 @@ JWT_SECRET=your-secret-key-here
 NODE_ENV=development
 ```
 
-## 🔄 更新和维护
+## 🔄 更新和维�?
 
 ### 更新依赖
 ```bash
-# 更新所有依赖
+# 更新所有依�?
 npm update --workspaces
 
 # 更新特定workspace
@@ -244,12 +244,12 @@ npm run dev
 
 ## 📞 获取帮助
 
-如果遇到问题：
-1. 检查本文档的故障排除部分
+如果遇到问题�?
+1. 检查本文档的故障排除部�?
 2. 查看项目README.md文件
 3. 检查控制台错误信息
-4. 联系技术支持
+4. 联系技术支�?
 
 ---
 
-**🎉 恭喜！您的智能排课系统已成功安装并运行。** 
+**🎉 恭喜！您的智能排课系统已成功安装并运行�?* 

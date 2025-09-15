@@ -17,7 +17,7 @@
     <h1>🧪 排课规则API测试工具</h1>
     
     <div class="test-section">
-        <h2>步骤1: 后端健康检查</h2>
+        <h2>步骤1: 后端健康检�?/h2>
         <button onclick="testBackendHealth()">测试后端连接</button>
         <div id="health-result"></div>
     </div>
@@ -35,12 +35,11 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000';
+        const API_BASE = 'http://localhost:3001';
         
-        // 测试后端健康检查
-        async function testBackendHealth() {
+        // 测试后端健康检�?        async function testBackendHealth() {
             const resultDiv = document.getElementById('health-result');
-            resultDiv.innerHTML = '<div class="loading">🔄 正在检查后端服务...</div>';
+            resultDiv.innerHTML = '<div class="loading">🔄 正在检查后端服�?..</div>';
             
             try {
                 const response = await fetch(`${API_BASE}/api/health`);
@@ -48,15 +47,15 @@
                 
                 if (response.ok) {
                     resultDiv.innerHTML = `
-                        <div class="success">✅ 后端服务正常</div>
+                        <div class="success">�?后端服务正常</div>
                         <pre>${JSON.stringify(data, null, 2)}</pre>
                     `;
                 } else {
-                    resultDiv.innerHTML = `<div class="error">❌ 后端响应错误: ${response.status}</div>`;
+                    resultDiv.innerHTML = `<div class="error">�?后端响应错误: ${response.status}</div>`;
                 }
             } catch (error) {
                 resultDiv.innerHTML = `
-                    <div class="error">❌ 无法连接后端服务</div>
+                    <div class="error">�?无法连接后端服务</div>
                     <div>错误: ${error.message}</div>
                     <div>💡 请确保后端服务已启动 (在backend目录运行: npm run dev)</div>
                 `;
@@ -74,18 +73,18 @@
                 
                 if (response.ok) {
                     resultDiv.innerHTML = `
-                        <div class="success">✅ 获取规则列表成功</div>
+                        <div class="success">�?获取规则列表成功</div>
                         <div>规则数量: ${data.data?.items?.length || 0}</div>
                         <pre>${JSON.stringify(data, null, 2)}</pre>
                     `;
                 } else {
                     resultDiv.innerHTML = `
-                        <div class="error">❌ 获取规则列表失败: ${response.status}</div>
+                        <div class="error">�?获取规则列表失败: ${response.status}</div>
                         <pre>${JSON.stringify(data, null, 2)}</pre>
                     `;
                 }
             } catch (error) {
-                resultDiv.innerHTML = `<div class="error">❌ 请求失败: ${error.message}</div>`;
+                resultDiv.innerHTML = `<div class="error">�?请求失败: ${error.message}</div>`;
             }
         }
         
@@ -96,7 +95,7 @@
             
             const testRule = {
                 name: '测试排课规则 - ' + new Date().getTime(),
-                description: '用于API测试的排课规则',
+                description: '用于API测试的排课规�?,
                 schoolType: 'high',
                 academicYear: '2024-2025',
                 semester: 1,
@@ -155,23 +154,22 @@
                 
                 if (response.ok) {
                     resultDiv.innerHTML = `
-                        <div class="success">✅ 创建排课规则成功</div>
+                        <div class="success">�?创建排课规则成功</div>
                         <div>规则ID: ${data.data?.id}</div>
                         <pre>${JSON.stringify(data, null, 2)}</pre>
                     `;
                 } else {
                     resultDiv.innerHTML = `
-                        <div class="error">❌ 创建排课规则失败: ${response.status}</div>
+                        <div class="error">�?创建排课规则失败: ${response.status}</div>
                         <pre>${JSON.stringify(data, null, 2)}</pre>
                     `;
                 }
             } catch (error) {
-                resultDiv.innerHTML = `<div class="error">❌ 创建请求失败: ${error.message}</div>`;
+                resultDiv.innerHTML = `<div class="error">�?创建请求失败: ${error.message}</div>`;
             }
         }
         
-        // 页面加载时自动测试后端连接
-        window.onload = function() {
+        // 页面加载时自动测试后端连�?        window.onload = function() {
             testBackendHealth();
         };
     </script>

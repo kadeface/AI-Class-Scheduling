@@ -1,8 +1,6 @@
 /**
- * 场室控制器
- * 
- * 处理场室相关的业务逻辑，包括场室的CRUD操作和场室管理
- */
+ * 场室控制�? * 
+ * 处理场室相关的业务逻辑，包括场室的CRUD操作和场室管�? */
 
 import { Request, Response } from 'express';
 import { Room, IRoom } from '../models/Room';
@@ -16,8 +14,7 @@ import {
 } from '../types/api';
 
 /**
- * 转换场室对象为响应格式
- * 
+ * 转换场室对象为响应格�? * 
  * Args:
  *   room: 场室模型实例或lean对象
  * 
@@ -33,7 +30,7 @@ const transformRoomToResponse = (room: IRoom | any): RoomResponse => {
     capacity: room.capacity,
     building: room.building,
     floor: room.floor,
-    equipment: room.equipment || [],
+    equipment: room.equipment || '',
     assignedClass: room.assignedClass ? {
       _id: room.assignedClass._id?.toString() || room.assignedClass,
       name: room.assignedClass.name || '',
@@ -48,7 +45,6 @@ const transformRoomToResponse = (room: IRoom | any): RoomResponse => {
 
 /**
  * 创建新场室
- * 
  * Args:
  *   req: Express请求对象，包含CreateRoomRequest数据
  *   res: Express响应对象
@@ -153,7 +149,7 @@ export const getRooms = async (req: Request, res: Response): Promise<void> => {
     const sort: any = {};
     sort[sortBy as string] = sortOrder === 'asc' ? 1 : -1;
 
-    // 计算跳过的文档数量
+    // 计算跳过的文档数
     const skip = (Number(page) - 1) * Number(limit);
 
     // 查询数据
@@ -407,6 +403,44 @@ export const permanentDeleteRoom = async (req: Request, res: Response): Promise<
     const response: ApiResponse = {
       success: false,
       message: '永久删除场室失败',
+      error: error.message || '服务器内部错误'
+    };
+    
+    res.status(500).json(response);
+  }
+};
+
+/**
+ * 获取所有场室类型列表
+ * 
+ * Args:
+ *   req: Express请求对象
+ *   res: Express响应对象
+ * 
+ * Returns:
+ *   Promise<void>: 返回场室类型列表
+ */
+export const getRoomTypes = async (req: Request, res: Response): Promise<void> => {
+  try {
+    // 复用项目中已有的distinct查询模式
+    const roomTypes = await Room.distinct('type', { isActive: true });
+    
+    // 按字母顺序排序（保持一致性）
+    const sortedTypes = roomTypes.sort();
+    
+    const response: ApiResponse<string[]> = {
+      success: true,
+      message: '场室类型列表获取成功',
+      data: sortedTypes
+    };
+    
+    res.status(200).json(response);
+  } catch (error: any) {
+    console.error('获取场室类型列表失败:', error);
+    
+    const response: ApiResponse = {
+      success: false,
+      message: '获取场室类型列表失败',
       error: error.message || '服务器内部错误'
     };
     

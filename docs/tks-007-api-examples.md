@@ -1,14 +1,13 @@
 # TKS-007 API测试示例
 
 ## 概述
-本文档提供TKS-007新增的教学计划和排课规则API的测试示例。
-
+本文档提供TKS-007新增的教学计划和排课规则API的测试示例�?
 ## 教学计划API测试
 
 ### 1. 创建教学计划
 
 ```bash
-curl -X POST http://localhost:5000/api/teaching-plans \
+curl -X POST http://localhost:3001/api/teaching-plans \
   -H "Content-Type: application/json" \
   -d '{
     "class": "教师ID",
@@ -27,10 +26,10 @@ curl -X POST http://localhost:5000/api/teaching-plans \
             "periods": [1, 2]
           }
         ],
-        "notes": "语文课连排2节"
+        "notes": "语文课连�?�?
       }
     ],
-    "notes": "高一(1)班2024学年上学期教学计划"
+    "notes": "高一(1)�?024学年上学期教学计�?
   }'
 ```
 
@@ -38,25 +37,23 @@ curl -X POST http://localhost:5000/api/teaching-plans \
 
 ```bash
 # 基础查询
-curl -X GET "http://localhost:5000/api/teaching-plans?page=1&limit=10"
+curl -X GET "http://localhost:3001/api/teaching-plans?page=1&limit=10"
 
-# 带筛选条件
-curl -X GET "http://localhost:5000/api/teaching-plans?academicYear=2024&semester=1&status=active"
+# 带筛选条�?curl -X GET "http://localhost:3001/api/teaching-plans?academicYear=2024&semester=1&status=active"
 
-# 按班级查询
-curl -X GET "http://localhost:5000/api/teaching-plans?class=班级ID&keyword=高一"
+# 按班级查�?curl -X GET "http://localhost:3001/api/teaching-plans?class=班级ID&keyword=高一"
 ```
 
 ### 3. 获取单个教学计划
 
 ```bash
-curl -X GET http://localhost:5000/api/teaching-plans/教学计划ID
+curl -X GET http://localhost:3001/api/teaching-plans/教学计划ID
 ```
 
 ### 4. 更新教学计划
 
 ```bash
-curl -X PUT http://localhost:5000/api/teaching-plans/教学计划ID \
+curl -X PUT http://localhost:3001/api/teaching-plans/教学计划ID \
   -H "Content-Type: application/json" \
   -d '{
     "courseAssignments": [
@@ -76,36 +73,34 @@ curl -X PUT http://localhost:5000/api/teaching-plans/教学计划ID \
 
 ```bash
 # 批准
-curl -X POST http://localhost:5000/api/teaching-plans/教学计划ID/approve \
+curl -X POST http://localhost:3001/api/teaching-plans/教学计划ID/approve \
   -H "Content-Type: application/json" \
   -d '{
     "approve": true,
-    "comments": "教学计划安排合理，予以批准"
+    "comments": "教学计划安排合理，予以批�?
   }'
 
 # 拒绝
-curl -X POST http://localhost:5000/api/teaching-plans/教学计划ID/approve \
+curl -X POST http://localhost:3001/api/teaching-plans/教学计划ID/approve \
   -H "Content-Type: application/json" \
   -d '{
     "approve": false,
-    "comments": "课时安排不合理，请重新调整"
+    "comments": "课时安排不合理，请重新调�?
   }'
 ```
 
 ### 6. 获取当前教学计划
 
 ```bash
-curl -X GET "http://localhost:5000/api/teaching-plans/current/班级ID/2024/1"
+curl -X GET "http://localhost:3001/api/teaching-plans/current/班级ID/2024/1"
 ```
 
 ### 7. 删除教学计划
 
 ```bash
-# 软删除
-curl -X DELETE http://localhost:5000/api/teaching-plans/教学计划ID
+# 软删�?curl -X DELETE http://localhost:3001/api/teaching-plans/教学计划ID
 
-# 硬删除
-curl -X DELETE http://localhost:5000/api/teaching-plans/教学计划ID/permanent
+# 硬删�?curl -X DELETE http://localhost:3001/api/teaching-plans/教学计划ID/permanent
 ```
 
 ## 排课规则API测试
@@ -113,10 +108,10 @@ curl -X DELETE http://localhost:5000/api/teaching-plans/教学计划ID/permanent
 ### 1. 创建排课规则
 
 ```bash
-curl -X POST http://localhost:5000/api/scheduling-rules \
+curl -X POST http://localhost:3001/api/scheduling-rules \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "高中部2024学年上学期排课规则",
+    "name": "高中�?024学年上学期排课规�?,
     "description": "适用于高中阶段的标准排课规则",
     "schoolType": "high",
     "academicYear": "2024",
@@ -169,25 +164,23 @@ curl -X POST http://localhost:5000/api/scheduling-rules \
 
 ```bash
 # 基础查询
-curl -X GET "http://localhost:5000/api/scheduling-rules?page=1&limit=10"
+curl -X GET "http://localhost:3001/api/scheduling-rules?page=1&limit=10"
 
-# 按学校类型筛选
-curl -X GET "http://localhost:5000/api/scheduling-rules?schoolType=high&isDefault=true"
+# 按学校类型筛�?curl -X GET "http://localhost:3001/api/scheduling-rules?schoolType=high&isDefault=true"
 
-# 按学年学期筛选
-curl -X GET "http://localhost:5000/api/scheduling-rules?academicYear=2024&semester=1"
+# 按学年学期筛�?curl -X GET "http://localhost:3001/api/scheduling-rules?academicYear=2024&semester=1"
 ```
 
 ### 3. 获取单个排课规则
 
 ```bash
-curl -X GET http://localhost:5000/api/scheduling-rules/排课规则ID
+curl -X GET http://localhost:3001/api/scheduling-rules/排课规则ID
 ```
 
 ### 4. 更新排课规则
 
 ```bash
-curl -X PUT http://localhost:5000/api/scheduling-rules/排课规则ID \
+curl -X PUT http://localhost:3001/api/scheduling-rules/排课规则ID \
   -H "Content-Type: application/json" \
   -d '{
     "teacherConstraints": {
@@ -204,35 +197,33 @@ curl -X PUT http://localhost:5000/api/scheduling-rules/排课规则ID \
 ### 5. 设置默认规则
 
 ```bash
-curl -X POST http://localhost:5000/api/scheduling-rules/排课规则ID/set-default
+curl -X POST http://localhost:3001/api/scheduling-rules/排课规则ID/set-default
 ```
 
 ### 6. 获取默认规则
 
 ```bash
-curl -X GET "http://localhost:5000/api/scheduling-rules/default/2024/1"
+curl -X GET "http://localhost:3001/api/scheduling-rules/default/2024/1"
 ```
 
 ### 7. 复制排课规则
 
 ```bash
-curl -X POST http://localhost:5000/api/scheduling-rules/排课规则ID/copy \
+curl -X POST http://localhost:3001/api/scheduling-rules/排课规则ID/copy \
   -H "Content-Type: application/json" \
   -d '{
     "targetAcademicYear": "2025",
     "targetSemester": 1,
-    "newName": "高中部2025学年上学期排课规则"
+    "newName": "高中�?025学年上学期排课规�?
   }'
 ```
 
 ### 8. 删除排课规则
 
 ```bash
-# 软删除
-curl -X DELETE http://localhost:5000/api/scheduling-rules/排课规则ID
+# 软删�?curl -X DELETE http://localhost:3001/api/scheduling-rules/排课规则ID
 
-# 硬删除
-curl -X DELETE http://localhost:5000/api/scheduling-rules/排课规则ID/permanent
+# 硬删�?curl -X DELETE http://localhost:3001/api/scheduling-rules/排课规则ID/permanent
 ```
 
 ## 响应示例
@@ -255,18 +246,16 @@ curl -X DELETE http://localhost:5000/api/scheduling-rules/排课规则ID/permane
 {
   "success": false,
   "error": "验证失败：必须提供班级ID",
-  "message": "请求参数不正确"
+  "message": "请求参数不正�?
 }
 ```
 
 ## 测试建议
 
-1. **按顺序测试**: 先创建基础数据（教师、班级、课程），再测试教学计划和排课规则
-2. **验证约束**: 测试各种约束条件是否正确验证
+1. **按顺序测�?*: 先创建基础数据（教师、班级、课程），再测试教学计划和排课规�?2. **验证约束**: 测试各种约束条件是否正确验证
 3. **权限测试**: 使用不同角色用户测试权限控制
-4. **边界测试**: 测试极限情况和异常输入
-5. **性能测试**: 测试大量数据下的查询性能
+4. **边界测试**: 测试极限情况和异常输�?5. **性能测试**: 测试大量数据下的查询性能
 
 ---
 
-> 📝 **注意**: 请确保后端服务正在运行，并且数据库连接正常。测试前请先创建必要的基础数据。
+> 📝 **注意**: 请确保后端服务正在运行，并且数据库连接正常。测试前请先创建必要的基础数据�

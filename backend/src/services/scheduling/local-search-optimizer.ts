@@ -1,8 +1,8 @@
 /**
  * 局部搜索优化器
  * 
- * 职责：
- * 1. 基于约束检测结果优化排课质量
+ * 职责�?
+ * 1. 基于约束检测结果优化排课质�?
  * 2. 实现课程交换算法
  * 3. 提升软约束满足度
  */
@@ -55,20 +55,20 @@ export class LocalSearchOptimizer {
   async optimize(
     assignments: Map<string, CourseAssignment>
   ): Promise<OptimizationResult> {
-    console.log('🔍 [局部搜索优化] 开始优化排课质量...');
+    console.log('🔍 [局部搜索优化] 开始优化排课质�?..');
     
     // 1. 评估初始质量
     const initialQuality = this.constraintDetector.evaluateScheduleQuality(assignments);
     console.log(`📊 初始排课质量: ${initialQuality.totalScore.toFixed(2)}`);
     
-    // 2. 执行局部搜索优化
+    // 2. 执行局部搜索优�?
     const optimizedAssignments = await this.performLocalSearch(assignments, initialQuality.totalScore);
     
-    // 3. 评估优化后质量
+    // 3. 评估优化后质�?
     const finalQuality = this.constraintDetector.evaluateScheduleQuality(optimizedAssignments);
     const improvement = finalQuality.totalScore - initialQuality.totalScore;
     
-    console.log(`📊 优化后排课质量: ${finalQuality.totalScore.toFixed(2)}`);
+    console.log(`📊 优化后排课质�? ${finalQuality.totalScore.toFixed(2)}`);
     console.log(`📈 质量提升: ${improvement.toFixed(2)}`);
     
     return {
@@ -83,7 +83,7 @@ export class LocalSearchOptimizer {
   }
 
   /**
-   * 执行局部搜索
+   * 执行局部搜�?
    */
   private async performLocalSearch(
     assignments: Map<string, CourseAssignment>,
@@ -97,7 +97,7 @@ export class LocalSearchOptimizer {
     while (iterations < this.maxIterations && noImprovementCount < 50) {
       iterations++;
       
-      // 寻找最佳交换操作
+      // 寻找最佳交换操�?
       const bestSwap = this.findBestSwap(currentAssignments, currentScore);
       
       if (bestSwap && bestSwap.scoreImprovement > this.improvementThreshold) {
@@ -107,19 +107,19 @@ export class LocalSearchOptimizer {
         noImprovementCount = 0;
         
         if (iterations % 100 === 0) {
-          console.log(`�� 迭代 ${iterations}: 质量提升到 ${currentScore.toFixed(2)}`);
+          console.log(`�� 迭代 ${iterations}: 质量提升�?${currentScore.toFixed(2)}`);
         }
       } else {
         noImprovementCount++;
       }
     }
     
-    console.log(`✅ 局部搜索完成，共迭代 ${iterations} 次`);
+    console.log(`�?局部搜索完成，共迭�?${iterations} 次`);
     return currentAssignments;
   }
 
   /**
-   * 寻找最佳交换操作
+   * 寻找最佳交换操�?
    */
   private findBestSwap(
     assignments: Map<string, CourseAssignment>,
@@ -129,7 +129,7 @@ export class LocalSearchOptimizer {
     let bestSwap: SwapOperation | null = null;
     let bestImprovement = 0;
     
-    // 随机选择交换候选
+    // 随机选择交换候�?
     const swapCandidates = this.generateSwapCandidates(assignmentsArray);
     
     for (const candidate of swapCandidates) {
@@ -157,13 +157,13 @@ export class LocalSearchOptimizer {
   }
 
   /**
-   * 生成交换候选
+   * 生成交换候�?
    */
   private generateSwapCandidates(assignments: CourseAssignment[]): Array<{variableId1: string, variableId2: string}> {
     const candidates: Array<{variableId1: string, variableId2: string}> = [];
     const maxCandidates = Math.min(this.maxSwapsPerIteration * 2, assignments.length);
     
-    // 随机选择交换候选
+    // 随机选择交换候�?
     for (let i = 0; i < maxCandidates; i++) {
       const idx1 = Math.floor(Math.random() * assignments.length);
       const idx2 = Math.floor(Math.random() * assignments.length);
@@ -192,7 +192,7 @@ export class LocalSearchOptimizer {
     const assignment2 = swapped.get(variableId2);
     
     if (assignment1 && assignment2) {
-      // 交换时间段
+      // 交换时间�?
       const tempTimeSlot = assignment1.timeSlot;
       assignment1.timeSlot = assignment2.timeSlot;
       assignment2.timeSlot = tempTimeSlot;
@@ -201,7 +201,7 @@ export class LocalSearchOptimizer {
       const newVariableId1 = `${assignment1.classId}_${assignment1.courseId}_${assignment1.teacherId}_${assignment1.timeSlot.period}`;
       const newVariableId2 = `${assignment2.classId}_${assignment2.courseId}_${assignment2.teacherId}_${assignment2.timeSlot.period}`;
       
-      // 更新Map中的键
+      // 更新Map中的�?
       swapped.delete(variableId1);
       swapped.delete(variableId2);
       swapped.set(newVariableId1, { ...assignment1, variableId: newVariableId1 });

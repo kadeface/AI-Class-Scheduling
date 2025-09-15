@@ -34,7 +34,7 @@ import { ISchedulingRules } from '../../models/SchedulingRules';
 
 
 /**
- * 排课算法引擎类
+ * 排课算法引擎
  * 
  * 实现核心的排课算法逻辑，支持分阶段排课
  */
@@ -174,10 +174,10 @@ export class SchedulingEngine {
         }
 
         this.teacherRotationStates.set(extractedTeacherId, rotationState);
-        console.log(`✅ 成功初始化教师 ${extractedTeacherId} 的轮换状态，班级数量: ${rotationOrder.length}`);
+        console.log(`✅ 成功初始化教师${extractedTeacherId} 的轮换状态，班级数量: ${rotationOrder.length}`);
         
       } catch (error) {
-        console.error(`❌ 初始化教师轮换状态失败 (教师ID: ${teacherKey}):`, error);
+        console.error(`✗ 初始化教师轮换状态失败(教师ID: ${teacherKey}):`, error);
         // 继续处理其他教师，不中断整个流程
         continue;
       }
@@ -190,6 +190,7 @@ export class SchedulingEngine {
   private sortClassesByGrade(classIds: string[]): string[] {
     // 这里需要根据实际的班级命名规则来实现
     // 暂时按字母顺序排序
+ 
     return classIds.sort();
   }
 
@@ -216,7 +217,7 @@ export class SchedulingEngine {
         _id: { $in: neededCourseIds }
       }).select('_id name subject type').lean();
       
-      console.log(`📚 从数据库获取到 ${courses.length} 个需要排课的课程`);
+      console.log(`📚 从数据库获取了${courses.length} 个需要排课的课程`);
       
       let validCourses = 0;
       let invalidCourses = 0;
@@ -233,7 +234,7 @@ export class SchedulingEngine {
         }
       }
       
-      console.log(`✅ 课程名称缓存初始化完成: ${validCourses} 个有效, ${invalidCourses} 个无效`);
+      console.log(`✅ 课程名称缓存初始化完成 ${validCourses} 个有效 ${invalidCourses} 个无效`);
       
       // 如果没有有效课程，提供警告
       if (validCourses === 0) {
@@ -241,7 +242,7 @@ export class SchedulingEngine {
       }
       
     } catch (error) {
-      console.error('❌ 课程名称缓存初始化失败:', error);
+      console.error('✗ 课程名称缓存初始化失败', error);
       console.error('   这可能导致核心课程识别失败，建议检查数据库连接和课程数据');
       // 缓存初始化失败不影响主要功能
     }
@@ -283,7 +284,7 @@ export class SchedulingEngine {
         console.warn('   无效ID示例:', invalidIds.slice(0, 2));
       }
       
-      console.log(`🔍 识别到 ${uniqueCourseIds.length} 个有效的课程ID`);
+      console.log(`🔍 识别了${uniqueCourseIds.length} 个有效的课程ID`);
       
       return uniqueCourseIds;
     } catch (error) {
@@ -319,7 +320,7 @@ export class SchedulingEngine {
       }
     }
     
-    console.log(`✅ 课程名称缓存已就绪，共 ${this.courseNameCache.size} 个课程`);
+    console.log(`✅ 课程名称缓存已就绪，共${this.courseNameCache.size} 个课程`);
   }
 
   /**
@@ -327,7 +328,7 @@ export class SchedulingEngine {
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间段
+   *   timeSlot: 时间槽
    *   state: 排课状态
    * 
    * Returns:
@@ -385,7 +386,7 @@ export class SchedulingEngine {
             isHard: false,
             penalty: 150,
             variables: [variable.id],
-            message: `同一班级间最小间隔不足，需要至少${minIntervalBetweenClasses}节间隔`,
+            message: `同一班级间最小间隔不足，需要至少{minIntervalBetweenClasses}节间隔`,
             suggestion: '建议增加时间间隔'
           };
         }
@@ -445,7 +446,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 判断时间段1是否晚于时间段2
+   * 判断时间槽是否晚于时间槽
    */
   private isTimeSlotLater(slot1: TimeSlot, slot2: TimeSlot): boolean {
     if (slot1.dayOfWeek !== slot2.dayOfWeek) {
@@ -459,11 +460,11 @@ export class SchedulingEngine {
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 起始时间段
+   *   timeSlot: 起始时间槽
    *   state: 当前状态
    * 
    * Returns:
-   *   number: 连续可用性比例 (0-1)
+   *   number: 连续可用性比率(0-1)
    */
   private checkConsecutiveAvailability(variable: ScheduleVariable, timeSlot: TimeSlot, state: ScheduleState): number {
     if (variable.requiredHours <= 1) return 1;
@@ -471,7 +472,7 @@ export class SchedulingEngine {
     let consecutiveCount = 0;
     for (let i = 0; i < variable.requiredHours; i++) {
       const checkPeriod = timeSlot.period + i;
-      if (checkPeriod > 8) break; // 超出每日课时数
+      if (checkPeriod > 8) break; // 超出每日课时
       
       const checkTimeSlot = { dayOfWeek: timeSlot.dayOfWeek, period: checkPeriod };
       const conflicts = this.countPotentialConflicts(variable, checkTimeSlot, state);
@@ -483,7 +484,7 @@ export class SchedulingEngine {
       }
     }
     
-    return consecutiveCount / variable.requiredHours; // 返回连续可用性比例
+    return consecutiveCount / variable.requiredHours; // 返回连续可用性比率
   }
 
   /**
@@ -491,7 +492,7 @@ export class SchedulingEngine {
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间段
+   *   timeSlot: 时间槽
    *   state: 当前状态
    * 
    * Returns:
@@ -509,7 +510,7 @@ export class SchedulingEngine {
       return {
         isHighRisk: true,
         riskLevel: 'critical',
-        reason: `会影响 ${affectedVariables.length} 个其他课程的安排`
+        reason: `会影响${affectedVariables.length} 个其他课程的安排`
       };
     }
     
@@ -517,7 +518,7 @@ export class SchedulingEngine {
       return {
         isHighRisk: true,
         riskLevel: 'high',
-        reason: `会影响 ${affectedVariables.length} 个其他课程的安排`
+        reason: `会影响${affectedVariables.length} 个其他课程的安排`
       };
     }
     
@@ -525,7 +526,7 @@ export class SchedulingEngine {
       return {
         isHighRisk: true,
         riskLevel: 'medium',
-        reason: `会影响 ${affectedVariables.length} 个其他课程的安排`
+        reason: `会影响${affectedVariables.length} 个其他课程的安排`
       };
     }
     
@@ -541,7 +542,7 @@ export class SchedulingEngine {
    * 
    * Args:
    *   variable: 当前变量
-   *   timeSlot: 时间段
+   *   timeSlot: 时间槽
    *   state: 当前状态
    * 
    * Returns:
@@ -592,7 +593,7 @@ export class SchedulingEngine {
     rotationState.rotationProgress.set(classKey, currentProgress + 1);
     rotationState.lastAssignedClass = classKey;
     
-    // 检查是否需要进入下一轮
+    // 检查是否需要进入下一步
     if (this.shouldAdvanceToNextRound(rotationState)) {
       rotationState.currentRound++;
       this.resetRoundCompletionStatus(rotationState);
@@ -600,7 +601,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 判断是否应该进入下一轮
+   * 判断是否应该进入下一步
    */
   private shouldAdvanceToNextRound(rotationState: TeacherRotationState): boolean {
     const currentRound = rotationState.currentRound;
@@ -663,7 +664,7 @@ export class SchedulingEngine {
           throw new Error('所有排课变量都无效，无法进行排课');
         }
         
-        console.log(`✅ 过滤后剩余 ${variables.length} 个有效变量`);
+        console.log(`✅ 过滤后剩下${variables.length} 个有效变量`);
       }
 
       // 保存所有变量的引用，用于局部优化
@@ -676,7 +677,7 @@ export class SchedulingEngine {
         await this.ensureCourseNameCacheInitialized();
         this.reportProgress('缓存初始化', 4, '课程名称缓存初始化完成', 0, this.allVariables.length, true);
       } catch (error) {
-        console.warn('⚠️ 课程名称缓存初始化失败，将使用默认识别策略:', error);
+        console.warn('⚠️ 课程名称缓存初始化失败，将使用默认识别策略', error);
         this.reportProgress('缓存初始化', 4, '课程名称缓存初始化失败，使用默认策略', 0, this.allVariables.length, true);
       }
       
@@ -694,7 +695,7 @@ export class SchedulingEngine {
         this.initializeTeacherRotation(variables);
         this.reportProgress('轮换初始化', 10, '教师轮换状态初始化完成', 0, this.allVariables.length, true);
       } catch (error) {
-        console.error('❌ 教师轮换状态初始化失败:', error);
+        console.error('✗ 教师轮换状态初始化失败:', error);
         this.reportProgress('轮换初始化', 10, '教师轮换状态初始化失败，继续执行...', 0, this.allVariables.length, true);
       }
 
@@ -709,7 +710,7 @@ export class SchedulingEngine {
       // 使用统一的排课引擎处理所有课程
       const unifiedResult = await this.scheduleAllCourses(variables, fixedAssignments);
       
-      this.reportProgress('统一排课', 70, `统一排课完成，成功 ${unifiedResult.statistics.assignedVariables}/${this.allVariables.length}`, 
+      this.reportProgress('统一排课', 70, `统一排课完成，成功分配${unifiedResult.statistics.assignedVariables}/${this.allVariables.length}`, 
         unifiedResult.statistics.assignedVariables, this.allVariables.length, true);
       
       // 最终优化
@@ -724,7 +725,7 @@ export class SchedulingEngine {
       this.reportProgress('完成', 100, '统一排课算法执行完成', unifiedResult.scheduleState.assignments.size, this.allVariables.length, true);
 
       console.log(`🎉 统一排课算法执行完成！`);
-      console.log(`   📊 最终状态: 总分配 ${unifiedResult.scheduleState.assignments.size} 个，未分配 ${unifiedResult.scheduleState.unassigned.length} 个`);
+      console.log(`   📊 最终状态: 总分${unifiedResult.scheduleState.assignments.size} 个，未分配${unifiedResult.scheduleState.unassigned.length} 个`);
       console.log(`   📊 核心课程: ${classification.classificationStats.coreCourseCount} 门（已分类）`);
       console.log(`   📊 一般课程: ${classification.classificationStats.generalCourseCount} 门（已分类）`);
       console.log(`   📊 执行时间: ${executionTime}ms`);
@@ -733,11 +734,11 @@ export class SchedulingEngine {
 
     } catch (error) {
       const executionTime = Date.now() - startTime;
-      console.error('分阶段排课算法执行失败:', error);
+      console.error('分阶段排课算法执行失败', error);
 
       // 提供更详细的错误信息
       let errorMessage = '未知错误';
-      let suggestions = ['请检查排课规则配置', '建议减少约束条件', '尝试增加可用时间段'];
+      let suggestions = ['请检查排课规则配置', '建议减少约束条件', '尝试增加可用时间'];
 
       if (error instanceof Error) {
         errorMessage = error.message;
@@ -746,7 +747,7 @@ export class SchedulingEngine {
         if (error.message.includes('ObjectId') || error.message.includes('BSON')) {
           suggestions = [
             '检查教学计划数据中的教师、班级、课程ID是否有效',
-            '验证数据库中的关联数据完整性',
+            '验证数据库中的关联数据完整',
             '重新导入或修复教学计划数据'
           ];
         } else if (error.message.includes('轮换')) {
@@ -758,7 +759,7 @@ export class SchedulingEngine {
         } else if (error.message.includes('核心课程')) {
           suggestions = [
             '检查核心课程识别规则',
-            '验证课程数据完整性',
+            '验证课程数据完整',
             '调整核心课程分类策略'
           ];
         }
@@ -779,7 +780,7 @@ export class SchedulingEngine {
         },
         conflicts: [],
         violations: [],
-        message: `分阶段排课算法执行失败: ${errorMessage}`,
+        message: `分阶段排课算法执行失败 ${errorMessage}`,
         suggestions
       };
     }
@@ -822,7 +823,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 约束传播：预先筛选变量的可行域
+   * 约束传播：预先筛选变量的可行时间段
    * 
    * Args:
    *   state: 当前状态
@@ -872,7 +873,7 @@ export class SchedulingEngine {
    *   variables: 变量列表
    * 
    * Returns:
-   *   Promise<boolean>: 是否找到解
+   *   Promise<boolean>: 是否找到
    */
   private async backtrackSearch(
     state: ScheduleState,
@@ -893,11 +894,11 @@ export class SchedulingEngine {
     const search = async (): Promise<boolean> => {
       iterations++;
 
-      // 检查终止条件
+        // 检查终止条件
       if (iterations > maxIterations) {
         // 只在第一次达到限制时输出警告，避免重复日志
         if (!iterationLimitWarned) {
-          console.log(`⚠️ 达到最大迭代次数限制: ${maxIterations}，算法将停止搜索`);
+          console.log(`⚠️ 达到最大迭代次数限制 ${maxIterations}，算法将停止搜索`);
           iterationLimitWarned = true;
         }
         return false;
@@ -906,7 +907,7 @@ export class SchedulingEngine {
       if (Date.now() - startTime > timeLimit) {
         // 只在第一次达到时间限制时输出警告
         if (!timeLimitWarned) {
-          console.log(`⏰ 达到时间限制: ${this.config.timeLimit}秒，算法将停止搜索`);
+          console.log(`⚠️ 达到时间限制: ${this.config.timeLimit}秒，算法将停止搜索`);
           timeLimitWarned = true;
         }
         return false;
@@ -934,7 +935,7 @@ export class SchedulingEngine {
 
       const variable = variables.find(v => v.id === variableId)!;
 
-      // 尝试每个可能的值
+      // 尝试每个可能的时间段
       for (const timeSlot of this.orderValues(variable, state)) {
         // 检查是否可以分配
         if (await this.canAssign(variable, timeSlot, state)) {
@@ -1016,19 +1017,19 @@ export class SchedulingEngine {
   private calculateVariableScore(variable: ScheduleVariable, state: ScheduleState): number {
     let score = 0;
     
-    // 1. 域大小权重 (40%) - 剩余可用时间槽数量
+    // 1. 域大小权重(40%) - 剩余可用时间槽数
     const domainSize = variable.domain.length;
     score += domainSize * 0.4;
     
-    // 2. 优先级权重 (25%) - 核心课程优先
+    // 2. 优先级权重(25%) - 核心课程优先
     const priorityScore = this.getPriorityScore(variable);
     score += priorityScore * 0.25;
     
-    // 3. 约束度权重 (20%) - 与其他变量的冲突程度
+            // 3. 约束度权重(20%) - 与其他变量的冲突程度
     const constraintDegree = this.getConstraintDegree(variable, state);
     score += constraintDegree * 0.20;
     
-    // 4. 时间紧迫性权重 (15%) - 特殊时间要求
+    // 4. 时间紧迫性权重(15%) - 特殊时间要求
     const timeUrgency = this.getTimeUrgency(variable);
     score += timeUrgency * 0.15;
     
@@ -1044,7 +1045,7 @@ export class SchedulingEngine {
       return 0; // 最低分数，最高优先级
     }
     
-    // 根据优先级等级计算
+    // 根据优先级等级计算分数
     if (variable.priority >= 8) return 0;      // 核心课程
     if (variable.priority >= 6) return 20;     // 重要课程
     if (variable.priority >= 4) return 40;     // 一般课程
@@ -1082,7 +1083,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 获取教师约束度
+   * 获取教师约束评分
    */
   private getTeacherConstraintDegree(teacherId: mongoose.Types.ObjectId, state: ScheduleState): number {
     // 检查教师在其他班级的课程安排
@@ -1098,7 +1099,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 获取教室约束度
+   * 获取教室约束评分
    */
   private getRoomConstraintDegree(requirements: any): number {
     // 根据教室要求的严格程度计算约束度
@@ -1112,7 +1113,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 获取时间约束度
+    * 获取时间约束评分
    */
   private getTimeConstraintDegree(variable: ScheduleVariable): number {
     let degree = 0;
@@ -1240,10 +1241,10 @@ export class SchedulingEngine {
       }
       
       if (preferenceA !== preferenceB) {
-        return preferenceB - preferenceA; // 偏好值高的优先
+            return preferenceB - preferenceA; // 偏好值高的优先
       }
 
-      // 6. 科目类型时间适配性
+      // 6. 科目类型时间适配
       const subjectAdaptationA = this.getSubjectTimeAdaptation(variable, a);
       const subjectAdaptationB = this.getSubjectTimeAdaptation(variable, b);
       
@@ -1260,7 +1261,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 判断是否为黄金时段
+   * 判断是否为黄金时间段
    */
   private isGoldenTimeSlot(timeSlot: TimeSlot): boolean {
     return (timeSlot.period >= 1 && timeSlot.period <= 4) || // 上午1-4节
@@ -1279,22 +1280,22 @@ export class SchedulingEngine {
       courseName = this.getCourseNameSync(variable.courseId);
     }
     
-    // 体育课时间适配性
+    // 体育课时间适配
     if (courseName === '体育') {
       return this.getPhysicalEducationTimeAdaptation(timeSlot);
     }
     
-    // 艺术课时间适配性
+    // 艺术课时间适配
     if (['音乐', '美术'].includes(courseName)) {
       return this.getArtSubjectTimeAdaptation(timeSlot);
     }
     
-    // 实验课时间适配性
+    // 实验课时间适配
     if (['物理', '化学', '生物'].includes(courseName)) {
       return this.getLabSubjectTimeAdaptation(timeSlot);
     }
     
-    // 核心课程时间适配性
+    // 核心课程时间适配
     if (this.isCoreSubject(variable)) {
       return this.getCoreSubjectTimeAdaptation(timeSlot);
     }
@@ -1303,7 +1304,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 体育课时间适配性
+   * 体育课时间适配
    */
   private getPhysicalEducationTimeAdaptation(timeSlot: TimeSlot): number {
     let score = 0;
@@ -1314,7 +1315,7 @@ export class SchedulingEngine {
       score += 100;
     }
     
-    // 次佳时段：上午2节，下午7节
+    // 次佳时段：上2节，下午7节
     if (timeSlot.period === 2 || timeSlot.period === 7) {
       score += 70;
     }
@@ -1328,7 +1329,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 艺术课时间适配性
+   * 艺术课时间适配
    */
   private getArtSubjectTimeAdaptation(timeSlot: TimeSlot): number {
     let score = 0;
@@ -1352,7 +1353,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 实验课时间适配性
+   * 实验课时间适配
    */
   private getLabSubjectTimeAdaptation(timeSlot: TimeSlot): number {
     let score = 0;
@@ -1376,7 +1377,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 核心课程时间适配性
+   * 核心课程时间适配
    */
   private getCoreSubjectTimeAdaptation(timeSlot: TimeSlot): number {
     let score = 0;
@@ -1391,7 +1392,7 @@ export class SchedulingEngine {
       }
     }
     
-    // 下午黄金时段 (5-6节)
+    // 下午黄金时段 (5-6节
     if (timeSlot.period >= 5 && timeSlot.period <= 6) {
       score += 80;
       
@@ -1581,7 +1582,7 @@ export class SchedulingEngine {
     this.reportProgress(
       '求解',
       percentage,
-      `已分配 ${assignedCount}/${totalCount} 个课程`,
+      `已分配${assignedCount}/${totalCount} 个课程`,
       assignedCount,
       totalCount
     );
@@ -1594,6 +1595,9 @@ export class SchedulingEngine {
    * 
    * Args:
    *   assignment: 要撤销的分配
+   *   state: 当前状态
+   *   variables: 排课变量列表（用于查找变量信息）
+   *
    *   state: 当前状态
    *   variables: 排课变量列表（用于查找变量信息）
    */
@@ -1663,7 +1667,7 @@ export class SchedulingEngine {
   /**
    * 选择教室
    * 
-   * 完全简化的教室选择逻辑：
+   * 完全简化的教室选择逻辑
    * 1. 所有课程都使用班级的固定教室（homeroom）
    * 2. 不进行任何教室冲突检测
    * 3. 因为每个班级都有固定教室，不存在冲突
@@ -1705,8 +1709,8 @@ export class SchedulingEngine {
    * 检查时间段是否重叠
    * 
    * Args:
-   *   slot1: 时间段1
-   *   slot2: 时间段2
+   *   slot1: 时间段
+   *   slot2: 时间段
    * 
    * Returns:
    *   boolean: 是否重叠
@@ -1716,7 +1720,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 计算潜在冲突数
+   * 计算潜在冲突
    * 
    * Args:
    *   variable: 变量
@@ -1724,7 +1728,7 @@ export class SchedulingEngine {
    *   state: 当前状态
    * 
    * Returns:
-   *   number: 潜在冲突数
+   *   number: 潜在冲突
    */
   private countPotentialConflicts(
     variable: ScheduleVariable,
@@ -1757,7 +1761,7 @@ export class SchedulingEngine {
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间段
+   *   timeSlot: 时间槽
    * 
    * Returns:
    *   number: 偏好评分（越高越好）
@@ -1949,11 +1953,11 @@ export class SchedulingEngine {
     
     let bonus = 0;
     
-    // 上午黄金时段 (1-4节)
+    // 上午黄金时段 (1-4)
     if (timeSlot.period >= 1 && timeSlot.period <= 4) {
       bonus += 100; // 上午核心课程基础奖励
       
-      // 第一节和第二节为最佳时段
+      // 第一节和第二节为最佳时间段
       if (timeSlot.period === 1 || timeSlot.period === 2) {
         bonus += 50;
       }
@@ -1964,11 +1968,11 @@ export class SchedulingEngine {
       }
     }
     
-    // 下午黄金时段 (5-6节)
+    // 下午黄金时段 (5-6)
     if (timeSlot.period >= 5 && timeSlot.period <= 6) {
       bonus += 80; // 下午核心课程基础奖励
       
-      // 第五节为下午最佳时段
+      // 第五节为下午最佳时间段
       if (timeSlot.period === 5) {
         bonus += 30;
       }
@@ -2011,11 +2015,10 @@ export class SchedulingEngine {
         '语文', '数学', '英语', '物理', '化学', '生物',
         // 英文名称
         'chinese', 'math', 'mathematics', 'english', 'physics', 'chemistry', 'biology',
-        // 可能的变体
-        '语文课', '数学课', '英语课', '物理课', '化学课', '生物课',
+        // 可能的变量
+        '语文', '数学', '英语', '物理', '化学', '生物',
         '语文基础', '数学基础', '英语基础', '物理基础', '化学基础', '生物基础',
-        // 可能的缩写
-        '语', '数', '英', '物', '化', '生',
+      
         // 一年级核心课程
         '一年级语文', '一年级数学', '一年级英语',
         '二年级语文', '二年级数学', '二年级英语',
@@ -2023,6 +2026,7 @@ export class SchedulingEngine {
         '四年级语文', '四年级数学', '四年级英语',
         '五年级语文', '五年级数学', '五年级英语',
         '六年级语文', '六年级数学', '六年级英语'
+ 
       ];
       
       const lowerCourseName = courseName.toLowerCase();
@@ -2402,7 +2406,7 @@ export class SchedulingEngine {
         const nextPeriod = period + i;
         
         // 检查时间段是否在合理范围内
-        if (nextPeriod > 8) { // 假设最大8节课
+        if (nextPeriod > 8) { // 假设最晚一节课
           score -= 100; // 超出范围扣分
           break;
         }
@@ -2425,7 +2429,7 @@ export class SchedulingEngine {
     // 实验课程连排优化
     if (lowerSubject.includes('实验') || lowerSubject.includes('lab') || 
         lowerSubject.includes('实践')) {
-      // 实验课程连排需要更多准备时间
+        // 实验课程连排需要更多准备时间
       if (period >= 2 && period <= 4) {
         score += 30; // 上午连排实验课加分
       }
@@ -2552,7 +2556,7 @@ export class SchedulingEngine {
               
               break;
             } else {
-              // 恢复原分配
+              // 恢复原分数
               assignment.timeSlot = originalTimeSlot;
             }
           }
@@ -2603,7 +2607,7 @@ export class SchedulingEngine {
       if (violation.isHard) {
         score -= 1000; // 硬约束违反严重惩罚
       } else {
-        score -= violation.penalty; // 软约束违反
+        score -= violation.penalty; // 软约束违反惩罚
       }
     }
 
@@ -2682,11 +2686,13 @@ export class SchedulingEngine {
       suggestions
     };
 
-    console.log(`✅ 排课结果构建完成:`);
+    console.log(`排课结果构建完成:`);
     console.log(`   📊 成功: ${result.success}`);
     console.log(`   📊 已分配: ${result.statistics.assignedVariables}`);
     console.log(`   📊 未分配: ${result.statistics.unassignedVariables}`);
     console.log(`   📊 硬约束违反: ${result.statistics.hardViolations}`);
+    console.log(`   📊 软约束违反: ${result.statistics.softViolations}`);
+    console.log(`   📊 总评分: ${result.statistics.totalScore}`);
     console.log(`   📊 软约束违反: ${result.statistics.softViolations}`);
     console.log(`   📊 总评分: ${result.statistics.totalScore}`);
 
@@ -2783,9 +2789,9 @@ export class SchedulingEngine {
     if (rotationState.currentRound > 1) {
       const roundEfficiency = rotationState.classRotationOrder.length / rotationState.currentRound;
       if (roundEfficiency > 2) {
-        score += 15; // 轮次效率高
+        score += 15; // 轮次效率加分
       } else if (roundEfficiency < 1) {
-        score -= 20; // 轮次效率低
+        score -= 20; // 轮次效率惩罚
       }
     }
 
@@ -2848,7 +2854,7 @@ export class SchedulingEngine {
    *   class2: 班级2标识
    * 
    * Returns:
-   *   number: 间隔值
+   *   number: 间隔
    */
   private calculateClassInterval(class1: string, class2: string): number {
     // 简单的班级间隔计算，基于班级标识的排序
@@ -2919,7 +2925,7 @@ export class SchedulingEngine {
   }
 
   /**
-   * 检查轮换顺序是否有效
+   * 检查轮换顺序是否有约束
    * 
    * Args:
    *   expectedOrder: 期望的轮换顺序
@@ -2933,7 +2939,7 @@ export class SchedulingEngine {
       return false;
     }
 
-    // 检查顺序是否匹配
+            // 检查顺序是否匹配
     for (let i = 0; i < expectedOrder.length; i++) {
       if (expectedOrder[i] !== actualOrder[i]) {
         return false;
@@ -2965,7 +2971,7 @@ export class SchedulingEngine {
       }
     }
 
-    // 检查班级分布
+    // 检查班级分布均衡性
     const distribution = this.analyzeClassDistribution(rotationState);
     if (distribution.isUnbalanced) {
       suggestions.push('班级分布不够均衡，建议调整轮换顺序');
@@ -2983,7 +2989,7 @@ export class SchedulingEngine {
     // 检查轮换模式
     if (this.rules.teacherConstraints.rotationStrategy.rotationMode === 'round_robin') {
       if (rotationState.currentRound > 2) {
-        suggestions.push('轮询模式运行良好，轮换覆盖全面');
+        suggestions.push('轮询模式运行良好，轮换覆盖全部班级');
       }
     } else if (this.rules.teacherConstraints.rotationStrategy.rotationMode === 'balanced') {
       suggestions.push('平衡模式有助于工作量均衡分配');
@@ -3017,7 +3023,7 @@ export class SchedulingEngine {
   private calculateCurrentRotationInterval(rotationState: TeacherRotationState): number {
     // 这里可以根据实际的排课结果计算轮换间隔
     // 目前返回一个默认值
-    return 2; // 默认间隔为2个时间段
+    return 2; // 默认间隔2个时间段
   }
 
   /**
@@ -3085,8 +3091,8 @@ export class SchedulingEngine {
    *   stage: 当前阶段
    *   percentage: 完成百分比
    *   message: 消息
-   *   assignedCount: 已分配数量
-   *   totalCount: 总数量
+   *   assignedCount: 已分配数
+   *   totalCount: 总数
    *   includeRotationData: 是否包含轮换数据
    */
   private reportProgress(
@@ -3127,7 +3133,7 @@ export class SchedulingEngine {
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间段
+   *   timeSlot: 时间Slot
    *   state: 当前排课状态
    * 
    * Returns:
@@ -3179,7 +3185,7 @@ export class SchedulingEngine {
     );
     violations.push(...teacherViolations);
 
-    // 4. 检测科目特定约束
+            // 4. 检测科目特定约束
     const subjectViolations = this.constraintDetector.checkSubjectSpecificConstraints(
       tempAssignment,
       state.assignments
@@ -3229,7 +3235,7 @@ export class SchedulingEngine {
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间段
+   *   timeSlot: 时间Slot
    *   state: 当前排课状态
    * 
    * Returns:
@@ -3283,7 +3289,7 @@ export class SchedulingEngine {
     const currentDay = timeSlot.dayOfWeek;
     let dailyCount = 1; // 当前要安排的课程
 
-    // 统计当天已有的核心课程数量
+    // 统计当天已有的核心课程数
     for (const [_, existing] of state.assignments) {
       if (existing.classId.equals(classId) && 
           this.constraintDetector.getSubjectNameSync(existing.courseId) === subjectName &&
@@ -3295,7 +3301,7 @@ export class SchedulingEngine {
     const maxDaily = strategy.maxDailyOccurrences;
     
     if (dailyCount <= maxDaily) {
-      // 在合理范围内，给予正分
+        // 在合理范围内，给予正分
       return 50 - (dailyCount - 1) * 10; // 越少越好
     } else {
       // 超出范围，给予负分
@@ -3346,12 +3352,12 @@ export class SchedulingEngine {
     const { preferredTimeSlots, avoidTimeSlots } = strategy;
     const currentPeriod = timeSlot.period;
     
-    // 检查是否在避免时间段
+    // 检查是否在避免时间Slot
     if (avoidTimeSlots.includes(currentPeriod)) {
       return -80;
     }
     
-    // 检查是否在偏好时间段
+    // 检查是否在偏好时间Slot
     if (preferredTimeSlots.length > 0 && preferredTimeSlots.includes(currentPeriod)) {
       return 40;
     }
@@ -3407,7 +3413,7 @@ export class SchedulingEngine {
   /**
    * 🔥 重构：统一排课方法
    * 
-   * 将所有课程（核心课程和一般课程）统一处理，避免分阶段的复杂性
+   * 将所有课程（核心课程和一般课程）统一处理，避免分阶段的复杂约束
    * 统一应用所有约束，实现全局优化
    * 
    * Args:
@@ -3418,16 +3424,16 @@ export class SchedulingEngine {
    *   SchedulingResult: 排课结果
    * 
    * Raises:
-   *   Error: 排课执行失败时抛出
+   *   Error: 排课执行失败时抛出错误
    */
     private async scheduleAllCourses(
     variables: ScheduleVariable[],
     fixedAssignments: CourseAssignment[]
   ): Promise<SchedulingResult> {
     try {
-      console.log(`🚀 [统一排课] 开始处理 ${variables.length} 门课程`);
+      console.log(`🚀 [统一排课] 开始处理${variables.length} 门课程`);
 
-      // 🔥 重构：直接在 scheduling-engine 中实现统一排课，不再依赖 core-course-engine
+      // 🔥 重构：直接在 scheduling-engine 中实现统一排课，不再依赖core-course-engine
       console.log(`   📊 [统一排课] 开始统一排课算法...`);
 
       // 获取资源信息
@@ -3439,7 +3445,7 @@ export class SchedulingEngine {
       console.log(`      - 课程变量: ${variables.length}`);
       console.log(`      - 教师: ${teachers.length}`);
       console.log(`      - 教室: ${rooms.length}`);
-      console.log(`      - 时间槽: ${timeSlots.length}`);
+      console.log(`      - 时间Slot: ${timeSlots.length}`);
 
       // 初始化排课状态
       const state = this.initializeState(variables, fixedAssignments);
@@ -3462,34 +3468,34 @@ export class SchedulingEngine {
         return bPriority - aPriority; // 高优先级在前
       });
 
-      console.log(`   📊 [统一排课] 课程优先级排序完成，开始分配...`);
+        console.log(`   📊 [统一排课] 课程优先级排序完成，开始分配...`);
 
       for (let i = 0; i < sortedVariables.length; i++) {
         const variable = sortedVariables[i];
         
         if (this.shouldStop(iterations, startTime)) {
-          console.log(`   ⏰ [统一排课] 达到时间或迭代限制，停止排课`);
+          console.log(`   📊 [统一排课] 达到时间或迭代限制，停止排课`);
           break;
         }
 
-        console.log(`   🔄 [统一排课] 处理第 ${i + 1}/${sortedVariables.length} 个变量: ${variable.subject || '未知科目'}`);
+        console.log(`   🔄 [统一排课] 处理${i + 1}/${sortedVariables.length} 个变量 ${variable.subject || '未知科目'}`);
         
         // 尝试为变量分配时间槽
         const assignment = await this.assignVariableToTimeSlot(variable, timeSlots, rooms, assignments);
         
         if (assignment) {
           assignments.set(variable.id, assignment);
-          console.log(`      ✅ 分配成功: 第${assignment.timeSlot.dayOfWeek}天第${assignment.timeSlot.period}节`);
+          console.log(`      分配成功: ${assignment.timeSlot.dayOfWeek}天第${assignment.timeSlot.period}节`);
         } else {
           unassigned.push(variable.id);
-          console.log(`      ❌ 分配失败`);
+          console.log(`      分配失败`);
         }
 
         iterations++;
         
         // 每处理10个变量显示一次进度
         if ((i + 1) % 10 === 0) {
-          console.log(`   📊 [进度] 已处理: ${i + 1}/${sortedVariables.length}, 成功: ${assignments.size}, 失败: ${unassigned.length}`);
+          console.log(`   📊 [进度] 已处理${i + 1}/${sortedVariables.length}, 成功: ${assignments.size}, 失败: ${unassigned.length}`);
         }
       }
 
@@ -3508,7 +3514,7 @@ export class SchedulingEngine {
       };
 
       console.log(`🎉 [统一排课] 排课完成！`);
-      console.log(`   📊 最终结果: 总分配 ${assignments.size} 个，未分配 ${unassigned.length} 个`);
+      console.log(`   📊 最终结果: 总分配${assignments.size} 个，未分配${unassigned.length} 个`);
       console.log(`   📊 执行时间: ${executionTime}ms`);
       console.log(`   📊 迭代次数: ${iterations}`);
 
@@ -3532,7 +3538,7 @@ export class SchedulingEngine {
       };
 
     } catch (error) {
-      console.error(`[统一排课] ❌ 执行异常:`, error);
+      console.error(`[统一排课] 执行异常:`, error);
       throw error;
     }
   }
@@ -3561,7 +3567,7 @@ export class SchedulingEngine {
 
       
       // 转换变量为课程格式（修复类型转换）
-      console.log(`   🔄 [scheduleCoreCourses] 开始转换 ${coreVariables.length} 个核心课程变量`);
+      console.log(`   🔄 [scheduleCoreCourses] 开始转换${coreVariables.length} 个核心课程变量`);
       
       const courses = coreVariables.map((variable, index) => {
         console.log(`   📋 处理变量 ${index + 1}:`);
@@ -3575,7 +3581,7 @@ export class SchedulingEngine {
         console.log(`      - 提取后teacherId: ${teacherId}`);
         
         if (!courseId || !classId || !teacherId) {
-          console.warn(`⚠️ 跳过无效的变量:`, variable);
+          console.warn(`⚠️ 跳过无效的变量`, variable);
           return null;
         }
         
@@ -3638,28 +3644,28 @@ export class SchedulingEngine {
         const variable = sortedVariables[i];
         
         if (this.shouldStop(iterations, startTime)) {
-          console.log(`[调度引擎] ⏰ 达到时间或迭代限制，停止排课`);
+          console.log(`[调度引擎] 达到时间或迭代限制，停止排课`);
           break;
         }
 
-        console.log(`[调度引擎] 🔄 处理第 ${i + 1}/${sortedVariables.length} 个核心课程: ${variable.subject || '未知科目'}`);
+        console.log(`[调度引擎] 🔄 处理${i + 1}/${sortedVariables.length} 个核心课程 ${variable.subject || '未知科目'}`);
         
         // 尝试为变量分配时间槽
         const assignment = await this.assignVariableToTimeSlot(variable, timeSlots, rooms, assignments);
         
         if (assignment) {
           assignments.set(variable.id, assignment);
-          console.log(`      ✅ 分配成功: 第${assignment.timeSlot.dayOfWeek}天第${assignment.timeSlot.period}节`);
+          console.log(`      分配成功: ${assignment.timeSlot.dayOfWeek}天第${assignment.timeSlot.period}节`);
         } else {
           unassigned.push(variable.id);
-          console.log(`      ❌ 分配失败`);
+          console.log(`      分配失败`);
         }
 
         iterations++;
         
         // 每处理10个变量显示一次进度
         if ((i + 1) % 10 === 0) {
-          console.log(`[调度引擎] 📊 [进度] 已处理: ${i + 1}/${sortedVariables.length}, 成功: ${assignments.size}, 失败: ${unassigned.length}`);
+          console.log(`[调度引擎] 📊 [进度] 已处理${i + 1}/${sortedVariables.length}, 成功: ${assignments.size}, 失败: ${unassigned.length}`);
         }
       }
 
@@ -3678,7 +3684,7 @@ export class SchedulingEngine {
       };
 
       console.log(`🎉 [调度引擎] 核心课程排课完成！`);
-      console.log(`   📊 最终结果: 总分配 ${assignments.size} 个，未分配 ${unassigned.length} 个`);
+      console.log(`   📊 最终结果: 总分配${assignments.size} 个，未分配${unassigned.length} 个`);
       console.log(`   📊 执行时间: ${executionTime}ms`);
       console.log(`   📊 迭代次数: ${iterations}`);
 
@@ -3804,7 +3810,7 @@ export class SchedulingEngine {
     // 如果没有固定安排，创建默认教室
     if (roomMap.size === 0) {
       for (let i = 1; i <= 10; i++) {
-        // 生成有效的 ObjectId 字符串作为默认教室ID
+        // 生成有效ObjectId 字符串作为默认教室ID
         const defaultRoomId = new mongoose.Types.ObjectId().toString();
         roomMap.set(defaultRoomId, {
           id: defaultRoomId,
@@ -3825,12 +3831,12 @@ export class SchedulingEngine {
   private generateTimeSlots(): any[] {
     const timeSlots = [];
     
-    // 生成一周5天，每天8节课的时间槽
+    // 生成一天，每天8节课的时间槽
     for (let day = 1; day <= 5; day++) {
       for (let hour = 1; hour <= 8; hour++) {
         timeSlots.push({
-          dayOfWeek: day,      // 修改：使用 dayOfWeek 而不是 day
-          period: hour,        // 修改：使用 period 而不是 hour
+          dayOfWeek: day,      // 修改：使用dayOfWeek 而不使用day
+          period: hour,        // 修改：使用period 而不使用hour
           priority: hour <= 4 ? 'high' : 'medium' // 上午优先
         });
       }
@@ -3865,7 +3871,7 @@ export class SchedulingEngine {
         });
         
         if (variable) {
-          console.log(`         ✅ 找到匹配变量: ${variable.id} (科目: ${variable.subject || variable.courseName})`);
+          console.log(`         找到匹配变量: ${variable.id} (科目: ${variable.subject || variable.courseName})`);
           
           const courseAssignment: CourseAssignment = {
             variableId: variable.id,
@@ -3881,9 +3887,9 @@ export class SchedulingEngine {
           };
           
           assignments.set(variable.id, courseAssignment);
-          console.log(`         ✅ 分配转换成功: 第${assignment.timeSlot.dayOfWeek}天第${assignment.timeSlot.period}节`);
+          console.log(`         分配转换成功: ${assignment.timeSlot.dayOfWeek}天第${assignment.timeSlot.period}节`);
         } else {
-          console.log(`         ❌ 未找到匹配变量，课程ID: ${courseId}`);
+          console.log(`         未找到匹配变量，课程ID: ${courseId}`);
         }
       }
     } else {
@@ -3947,7 +3953,7 @@ export class SchedulingEngine {
       enableContinuousOptimization: true // 启用连排优化
     });
 
-    console.log('✅ 分阶段配置初始化完成');
+    console.log('分阶段配置初始化完成');
   }
 
   /**
@@ -3970,23 +3976,23 @@ export class SchedulingEngine {
     const coreSubjectNames = [
       // 主要核心科目
       '语文', '数学', '英语', '物理', '化学', '生物',
-      // 可能的英文名称
+      // 可能的英文名字
       'chinese', 'math', 'mathematics', 'english', 'physics', 'chemistry', 'biology',
       // 可能的缩写
-      '语文课', '数学课', '英语课', '物理课', '化学课', '生物课',
-      // 可能的变体
+      '语文', '数学', '英语', '物理', '化学', '生物',
+      // 可能的变量
       '语文基础', '数学基础', '英语基础', '物理基础', '化学基础', '生物基础'
     ];
 
-    console.log(`🔍 开始课程分类，共 ${variables.length} 个变量`);
-    console.log(`📚 课程名称缓存状态: ${this.courseNameCache.size} 个课程`);
+    console.log(`🔍 开始课程分类，${variables.length} 个变量`);
+    console.log(`📚 课程名称缓存状态 ${this.courseNameCache.size} 个课程`);
     
     // 调试：检查前几个变量的信息
     if (variables.length > 0) {
-      console.log(`📋 前3个变量信息示例:`);
+      console.log(`📋 前几个变量信息示例`);
       for (let i = 0; i < Math.min(3, variables.length); i++) {
         const v = variables[i];
-        console.log(`   变量${i+1}: 科目=${v.subject || '无'}, 优先级=${v.priority}, 课程名=${v.courseName || '无'}`);
+        console.log(`   变量${i+1}: 科目=${v.subject || '未知'}, 优先级=${v.priority}, 课程名=${v.courseName || '未知课程'}`);
       }
     }
 
@@ -4010,7 +4016,7 @@ export class SchedulingEngine {
       if (!courseName) {
         courseName = this.getCourseNameSync(variable.courseId);
         if (courseName && courseName !== '未知课程') {
-          console.log(`   从缓存获取课程名称: ${variable.courseId} -> ${courseName}`);
+          console.log(`   从缓存获取课程名: ${variable.courseId} -> ${courseName}`);
           cacheHits++;
         } else {
           cacheMisses++;
@@ -4024,7 +4030,7 @@ export class SchedulingEngine {
       // 方法1: 通过优先级判断
       if (variable.priority >= 8) {
         isCoreSubject = true;
-        recognitionMethod = `优先级(${variable.priority})`;
+        recognitionMethod = `优先级(>=${variable.priority})`;
       }
       
       // 方法2: 通过科目名称判断
@@ -4041,7 +4047,7 @@ export class SchedulingEngine {
         }
       }
       
-      // 方法3: 通过课程ID模式判断（如果课程ID包含科目信息）
+      // 方法3: 通过课程ID模式判断（如果课程ID包含 核心 科目信息）
       if (!isCoreSubject && variable.courseId) {
         const courseIdStr = this.safeExtractObjectId(variable.courseId);
         if (courseIdStr && (courseIdStr.includes('core') || courseIdStr.includes('main') || courseIdStr.includes('primary'))) {
@@ -4050,7 +4056,7 @@ export class SchedulingEngine {
         }
       }
       
-      // 方法4: 备用策略已移除 - 避免错误识别包含数字的非核心课程
+      // 方法4: 备用策略已移除- 避免错误识别包含数字的非核心课程
       
       if (isCoreSubject) {
         coreCourses.push(variable);
@@ -4063,7 +4069,7 @@ export class SchedulingEngine {
     // 输出关键统计信息
     console.log(`📊 课程分类统计:`);
     console.log(`   有科目信息的变量: ${hasSubjectInfo}/${variables.length}`);
-    console.log(`   高优先级变量(≥8): ${hasPriorityInfo}/${variables.length}`);
+    console.log(`   高优先级变量(>=8): ${hasPriorityInfo}/${variables.length}`);
     console.log(`   缓存状态: ${cacheHits} 命中, ${cacheMisses} 未命中`);
 
     // 简化优先级分布统计
@@ -4073,7 +4079,7 @@ export class SchedulingEngine {
       priorityDistribution.set(priority, (priorityDistribution.get(priority) || 0) + 1);
     }
     
-    console.log(`📊 优先级分布: 9级=${priorityDistribution.get(9) || 0}, 5级=${priorityDistribution.get(5) || 0}`);
+    console.log(`📊 优先级分布: 9=${priorityDistribution.get(9) || 0}, 5=${priorityDistribution.get(5) || 0}`);
 
     const classificationStats = {
       totalVariables: variables.length,
@@ -4082,19 +4088,19 @@ export class SchedulingEngine {
       coreSubjects: Array.from(coreSubjects)
     };
 
-    console.log(`📚 课程分类完成: 核心课程 ${coreCourses.length} 个，一般课程 ${generalCourses.length} 个`);
+    console.log(`📚 课程分类完成: 核心课程 ${coreCourses.length} 个，一般课程${generalCourses.length} 个`);
     
     // 如果没有识别到核心课程，提供关键信息
     if (coreCourses.length === 0) {
       console.log(`⚠️ 未识别到核心课程！`);
       console.log(`   科目信息: ${hasSubjectInfo}/${variables.length}, 高优先级: ${hasPriorityInfo}/${variables.length}`);
       console.log(`   缓存状态: ${this.courseNameCache.size} 个课程`);
-      console.log(`   → 系统将回退到传统排课算法`);
+      console.log(`   系统将回退到传统排课算法`);
       
       // 回退策略：如果严格识别失败，尝试宽松识别
       console.log(`🔄 尝试宽松的核心课程识别策略...`);
       const fallbackCoreCourses = variables.filter(variable => {
-        // 方法1: 通过课程名称包含关键词
+        // 方法1: 通过课程名称包含关键字
         const courseName = variable.subject || variable.courseName || this.getCourseNameSync(variable.courseId);
         if (courseName) {
           const lowerName = courseName.toLowerCase();
@@ -4111,7 +4117,7 @@ export class SchedulingEngine {
       });
       
       if (fallbackCoreCourses.length > 0) {
-        console.log(`✅ 宽松识别成功: 找到 ${fallbackCoreCourses.length} 门核心课程`);
+        console.log(`宽松识别成功: 找到 ${fallbackCoreCourses.length} 门核心课程`);
         coreCourses.push(...fallbackCoreCourses);
         generalCourses.splice(0, fallbackCoreCourses.length); // 从一般课程中移除
       }
@@ -4188,7 +4194,7 @@ export class SchedulingEngine {
         conflicts: [],
         violations: [],
         message: `传统排课算法执行失败: ${error instanceof Error ? error.message : '未知错误'}`,
-        suggestions: ['请检查排课规则配置', '建议减少约束条件', '尝试增加可用时间段']
+        suggestions: ['请检查排课规则配置', '建议减少约束条件', '尝试增加可用时间']
       };
     }
   }
@@ -4222,7 +4228,7 @@ export class SchedulingEngine {
         throw new Error(`未找到阶段配置: ${stageType}`);
       }
 
-      console.log(`🚀 开始执行 ${stageType === StageType.CORE_COURSES ? '核心课程' : '一般课程'}排课阶段`);
+      console.log(`🚀 开始执行${stageType === StageType.CORE_COURSES ? '核心课程' : '一般课程'}排课阶段`);
       console.log(`   📊 变量数量: ${variables.length}`);
       console.log(`   📊 约束优先级: ${constraintPriority}`);
 
@@ -4241,7 +4247,7 @@ export class SchedulingEngine {
           if (coreResult.success && coreResult.scheduleState) {
             state = coreResult.scheduleState;
             solved = true;
-            console.log(`✅ 核心课程排课引擎执行成功`);
+            console.log(`核心课程排课引擎执行成功`);
             console.log(`   📊 已分配: ${state.assignments.size}/${variables.length}`);
             console.log(`   📊 未分配: ${state.unassigned.length}`);
           } else {
@@ -4254,7 +4260,7 @@ export class SchedulingEngine {
             solved = await this.backtrackSearch(state, variables);
           }
         } catch (error) {
-          console.error(`❌ 核心课程排课引擎异常:`, error);
+          console.error(`核心课程排课引擎异常:`, error);
           console.log(`🔄 回退到传统排课算法`);
           
           // 异常情况下回退到传统算法
@@ -4306,7 +4312,7 @@ export class SchedulingEngine {
           softViolations: state.violations.filter(v => !v.isHard).length
         });
         
-        // 局部优化需要访问所有变量信息
+            // 局部优化需要访问所有变量信息
         await this.localOptimization(state, this.allVariables);
       }
 
@@ -4331,10 +4337,10 @@ export class SchedulingEngine {
           suggestions: []
         }, variables);
       } else {
-        suggestions = solved ? [] : ['建议放宽约束条件', '考虑增加可用时间段'];
+        suggestions = solved ? [] : ['建议放宽约束条件', '考虑增加可用时间'];
       }
 
-      console.log(`✅ ${stageType === StageType.CORE_COURSES ? '核心课程' : '一般课程'}排课阶段完成`);
+      console.log(`${stageType === StageType.CORE_COURSES ? '核心课程' : '一般课程'}排课阶段完成`);
       console.log(`   📊 成功: ${solved}`);
       console.log(`   📊 已分配: ${state.assignments.size}/${variables.length}`);
       console.log(`   📊 未分配: ${state.unassigned.length}`);
@@ -4421,8 +4427,8 @@ export class SchedulingEngine {
     generalResult: StageResult
   ): ScheduleState {
     console.log(`🔄 开始合并分阶段结果...`);
-    console.log(`   📊 核心课程结果: 成功 ${coreResult.success}, 已分配 ${coreResult.assignedVariables}, 未分配 ${coreResult.unassignedVariables}`);
-    console.log(`   📊 一般课程结果: 成功 ${generalResult.success}, 已分配 ${generalResult.assignedVariables}, 未分配 ${generalResult.unassignedVariables}`);
+    console.log(`   📊 核心课程结果: 成功 ${coreResult.success}, 已分配:${coreResult.assignedVariables}, 未分配:${coreResult.unassignedVariables}`);
+    console.log(`   📊 一般课程结果: 成功 ${generalResult.success}, 已分配:${generalResult.assignedVariables}, 未分配:${generalResult.unassignedVariables}`);
     
     const mergedState: ScheduleState = {
       assignments: new Map(),
@@ -4438,14 +4444,14 @@ export class SchedulingEngine {
     console.log(`   🔄 合并核心课程结果...`);
     for (const [variableId, assignment] of coreResult.scheduleState.assignments) {
       mergedState.assignments.set(variableId, assignment);
-      console.log(`     ✅ 核心课程: ${variableId} -> ${assignment.timeSlot.dayOfWeek}-${assignment.timeSlot.period}`);
+      console.log(`     核心课程: ${variableId} -> ${assignment.timeSlot.dayOfWeek}-${assignment.timeSlot.period}`);
     }
 
     // 合并一般课程结果
     console.log(`   🔄 合并一般课程结果...`);
     for (const [variableId, assignment] of generalResult.scheduleState.assignments) {
       mergedState.assignments.set(variableId, assignment);
-      console.log(`     ✅ 一般课程: ${variableId} -> ${assignment.timeSlot.dayOfWeek}-${assignment.timeSlot.period}`);
+      console.log(`     一般课程: ${variableId} -> ${assignment.timeSlot.dayOfWeek}-${assignment.timeSlot.period}`);
     }
 
     // 合并未分配变量
@@ -4474,7 +4480,7 @@ export class SchedulingEngine {
     // 检查是否可行
     mergedState.isFeasible = mergedState.violations.filter(v => v.isHard).length === 0;
 
-    console.log(`🔄 分阶段结果合并完成:`);
+    console.log(`🔄 分阶段结果合并完成`);
     console.log(`   📊 总分配: ${mergedState.assignments.size} 个`);
     console.log(`   📊 未分配: ${mergedState.unassigned.length} 个`);
     console.log(`   📊 核心课程: ${coreResult.assignedVariables} 个`);
@@ -4538,7 +4544,7 @@ export class SchedulingEngine {
   /**
    * 报告一般课程排课进度（增强版）
    * 
-   * 提供更详细的进度信息和统计数据分析
+   * 提供更详细的进度信息和统计数据
    * 
    * Args:
    *   stageProgress: 阶段进度
@@ -4594,19 +4600,19 @@ export class SchedulingEngine {
   ): string[] {
     const suggestions: string[] = [];
     
-    // 1. 硬约束违反分析
+    // 1. 硬约束违反
     if (result.hardViolations > 0) {
       suggestions.push('检测到硬约束违反，建议检查时间冲突和资源分配');
       suggestions.push('硬约束违反可能导致排课失败，建议优先解决');
     }
     
-    // 2. 软约束违反分析
+    // 2. 软约束违反
     if (result.softViolations > 0) {
-      suggestions.push('存在软约束违反，可考虑调整时间段偏好设置');
+      suggestions.push('存在软约束违反，可考虑调整时间段偏好');
       suggestions.push('软约束违反影响排课质量，建议优化约束配置');
     }
     
-    // 3. 未分配变量分析
+    // 3. 未分配变量
     const unassignedCount = result.unassignedVariables;
     if (unassignedCount > 0) {
       suggestions.push(`仍有 ${unassignedCount} 门课程未安排，建议增加可用时间段或放宽约束条件`);
@@ -4639,7 +4645,7 @@ export class SchedulingEngine {
       });
       
       if (unbalancedSubjects.length > 0) {
-        suggestions.push(`科目分布不均衡，建议调整 ${unbalancedSubjects.join('、')} 等科目的时间安排`);
+        suggestions.push(`科目分布不均衡，建议调整 ${unbalancedSubjects.join(', ')} 等科目的时间安排`);
       }
     }
     
@@ -4658,7 +4664,7 @@ export class SchedulingEngine {
     
     // 6. 通用建议
     if (suggestions.length === 0) {
-      suggestions.push('排课质量良好，建议保持当前配置');
+      suggestions.push('排课质量良好，建议保持当前分配');
     } else {
       suggestions.push('建议逐步调整约束条件，找到最佳平衡点');
       suggestions.push('可考虑使用分阶段排课策略，先排核心课程再排一般课程');
@@ -4708,31 +4714,31 @@ export class SchedulingEngine {
   }
 
   /**
-   * 安全地提取 ObjectId 值
+   * 安全地提取 ObjectId
    * 
-   * 处理可能包含完整对象或 ObjectId 的字段，安全地提取 _id 值
+   * 处理可能包含完整对象 ObjectId 的字段，安全地提取 _id
    * 
    * Args:
-   *   value: 可能是 ObjectId、对象或字符串的值
+   *   value: 可能为 ObjectId、对象或字符串
    * 
    * Returns:
-   *   string | null: 提取的 ObjectId 字符串，如果无效则返回 null
+   *   string | null: 提取 ObjectId 字符串，如果无效则返回 null
    */
   private safeExtractObjectId(value: any): string | null {
     try {
       // 🔥 新增：详细调试日志
-      console.log(`   🔍 [safeExtractObjectId] 输入值: ${value}`);
+      console.log(`   🔍 [safeExtractObjectId] 输入: ${value}`);
       console.log(`      - 类型: ${typeof value}`);
       console.log(`      - 是否为ObjectId: ${value instanceof mongoose.Types.ObjectId}`);
       if (value && typeof value === 'object') {
-        console.log(`      - 对象键: ${Object.keys(value).join(', ')}`);
+        console.log(`      - 对象: ${Object.keys(value).join(', ')}`);
         if (value._id) {
-          console.log(`      - _id值: ${value._id}`);
+          console.log(`      - _id: ${value._id}`);
           console.log(`      - _id类型: ${typeof value._id}`);
         }
       }
       
-      // 如果已经是字符串，检查是否为有效的 ObjectId
+      // 如果已经是字符串，检查是否为有效 ObjectId
       if (typeof value === 'string') {
         console.log(`      - 字符串处理: ${value}`);
         // 如果字符串看起来像完整的对象表示，尝试提取 _id
@@ -4743,7 +4749,7 @@ export class SchedulingEngine {
             return match[1];
           }
         }
-        // 如果字符串看起来像有效的 ObjectId，直接返回
+            // 如果字符串看起来像有效的 ObjectId，直接返回
         if (mongoose.Types.ObjectId.isValid(value)) {
           console.log(`      - 有效ObjectId字符串: ${value}`);
           return value;
@@ -4751,7 +4757,7 @@ export class SchedulingEngine {
         console.log(`      - 无效的ObjectId字符串: ${value}`);
       }
       
-      // 如果是 ObjectId 实例
+      // 如果是一个 ObjectId 实例
       if (value instanceof mongoose.Types.ObjectId) {
         const result = value.toString();
         console.log(`      - ObjectId实例转换为字符串: ${result}`);
@@ -4776,7 +4782,7 @@ export class SchedulingEngine {
       console.log(`      - 无法提取ObjectId，返回null`);
       return null;
     } catch (error) {
-      console.warn('⚠️ 提取 ObjectId 时发生错误:', error);
+      console.warn('⚠️ 提取 ObjectId 时发生错误', error);
       return null;
     }
   }
@@ -4834,14 +4840,14 @@ export class SchedulingEngine {
       // 查找可用时间槽
       const availableTimeSlot = this.findAvailableTimeSlotForVariable(variable, timeSlots, currentAssignments);
       if (!availableTimeSlot) {
-        console.log(`         ❌ [变量分配] 没有找到可用时间槽`);
+        console.log(`         ❌[变量分配] 没有找到可用时间槽`);
         return null;
       }
 
       // 查找可用教室
       const availableRoom = this.findAvailableRoomForVariable(variable, availableTimeSlot, rooms, currentAssignments);
       if (!availableRoom) {
-        console.log(`         ❌ [变量分配] 没有找到可用教室`);
+        console.log(`         ❌[变量分配] 没有找到可用教室`);
         return null;
       }
 
@@ -4856,11 +4862,11 @@ export class SchedulingEngine {
         isFixed: false
       };
 
-      console.log(`         ✅ [变量分配] 分配成功: 第${availableTimeSlot.dayOfWeek}天第${availableTimeSlot.period}节，教室: ${availableRoom.id}`);
+        console.log(`         ✅[变量分配] 分配成功: ${availableTimeSlot.dayOfWeek}天第${availableTimeSlot.period}节，教室: ${availableRoom.id}`);
       return assignment;
 
     } catch (error) {
-      console.error(`         ❌ [变量分配] 分配异常:`, error);
+      console.error(`         ❌[变量分配] 分配异常:`, error);
       return null;
     }
   }
@@ -4881,7 +4887,7 @@ export class SchedulingEngine {
     timeSlots: any[],
     currentAssignments: Map<string, CourseAssignment>
   ): any | null {
-    console.log(`            🔍 [时间槽查找] 为变量 ${variable.id} 查找可用时间槽...`);
+    console.log(`            🔍 [时间槽查找] 为变量${variable.id} 查找可用时间槽...`);
     
     // 按优先级排序时间槽
     const sortedTimeSlots = timeSlots.sort((a, b) => {
@@ -4893,12 +4899,12 @@ export class SchedulingEngine {
     // 查找第一个可用的时间槽
     for (const timeSlot of sortedTimeSlots) {
       if (this.isTimeSlotAvailableForVariable(variable, timeSlot, currentAssignments)) {
-        console.log(`            ✅ [时间槽查找] 找到可用时间槽: 第${timeSlot.dayOfWeek}天第${timeSlot.period}节`);
+        console.log(`            ✅[时间槽查找] 找到可用时间槽 ${timeSlot.dayOfWeek}天第${timeSlot.period}节`);
         return timeSlot;
       }
     }
 
-    console.log(`            ❌ [时间槽查找] 没有找到可用时间槽`);
+    console.log(`            ❌[时间槽查找] 没有找到可用时间槽`);
     return null;
   }
 
@@ -4920,7 +4926,7 @@ export class SchedulingEngine {
     rooms: any[],
     currentAssignments: Map<string, CourseAssignment>
   ): any | null {
-    console.log(`            🔍 [教室查找] 为变量 ${variable.id} 查找可用教室...`);
+    console.log(`            🔍 [教室查找] 为变量${variable.id} 查找可用教室...`);
     console.log(`               📋 班级ID: ${variable.classId}`);
     console.log(`               📋 可用教室数量: ${rooms.length}`);
     
@@ -4929,7 +4935,7 @@ export class SchedulingEngine {
     
     const classId = variable.classId.toString();
     
-    // 🔥 方法1：通过班级的 homeroom 字段查找固定教室
+    // 🔥 方法1：通过班级 homeroom 字段查找固定教室
     // 这是最直接和正确的方法
     const fixedRoom = rooms.find(room => {
       // 检查教室ID是否与班级的 homeroom 字段匹配
@@ -4948,14 +4954,14 @@ export class SchedulingEngine {
     });
     
     if (fixedRoom) {
-      console.log(`            ✅ [教室查找] 找到班级固定教室: ${fixedRoom._id || fixedRoom.id} (${fixedRoom.name || '未命名'})`);
-      console.log(`               📋 分配策略: 固定教室策略，班级 ${classId} 专用`);
+      console.log(`            ✅[教室查找] 找到班级固定教室: ${fixedRoom._id || fixedRoom.id} (${fixedRoom.name || '未命名'})`);
+      console.log(`               📋 分配策略: 固定教室策略，班级${classId} 专用`);
       console.log(`               📋 教室名称: ${fixedRoom.name}, 教室编号: ${fixedRoom.roomNumber}`);
       return fixedRoom;
     }
     
     // 🔥 方法2：如果没有找到固定教室，尝试通过教室名称匹配
-    console.log(`            ⚠️ [教室查找] 未找到班级 ${classId} 的固定教室，尝试智能匹配`);
+    console.log(`            ⚠️ [教室查找] 未找到班级${classId} 的固定教室，尝试智能匹配`);
     
     // 查找在该时间槽未被占用的教室
     const availableRoom = rooms.find(room => {
@@ -4971,13 +4977,13 @@ export class SchedulingEngine {
     });
     
     if (availableRoom) {
-      console.log(`            ✅ [教室查找] 找到可用教室: ${availableRoom._id || availableRoom.id} (${availableRoom.name || '未命名'})`);
+      console.log(`            ✅[教室查找] 找到可用教室: ${availableRoom._id || availableRoom.id} (${availableRoom.name || '未命名'})`);
       console.log(`               📋 分配策略: 智能分配策略，避免时间冲突`);
-      console.log(`               ⚠️ 注意：这是备用方案，建议检查班级 ${classId} 的固定教室配置`);
+      console.log(`               ⚠️ 注意：这是备用方案，建议检查班级${classId} 的固定教室配置`);
     } else {
-      console.log(`            ❌ [教室查找] 没有找到可用教室`);
+      console.log(`            ❌[教室查找] 没有找到可用教室`);
       console.log(`               📋 失败原因: 所有教室在该时间槽都已被占用`);
-      console.log(`               💡 建议: 检查班级 ${classId} 的固定教室配置`);
+      console.log(`               💡 建议: 检查班级${classId} 的固定教室配置`);
     }
     
 
@@ -5024,13 +5030,13 @@ export class SchedulingEngine {
     // 这里我们检查当前已分配的课程中是否有教室冲突
     // 由于我们使用固定教室策略，每个班级有自己的专用教室，教室冲突应该很少发生
     
-    // 教室冲突检查逻辑：
+    // 教室冲突检查逻辑
     // 1. 如果该班级的固定教室在该时间槽已被占用，则冲突
-    // 2. 这个检查在教室分配阶段进行，这里只检查时间槽的基本可用性
+    // 2. 这个检查在教室分配阶段进行，这里只检查时间槽的基本可用
     
     console.log(`            ℹ️ [冲突检测] 教室冲突检查将在教室分配阶段进行`);
 
-    console.log(`            ✅ [冲突检测] 时间槽可用: 第${timeSlot.dayOfWeek}天第${timeSlot.period}节`);
+    console.log(`            ✅[冲突检测] 时间槽可用 ${timeSlot.dayOfWeek}天第${timeSlot.period}节`);
     return true; // 时间槽可用
   }
 
@@ -5076,7 +5082,7 @@ export class SchedulingEngine {
    * 🔥 新增：获取时间槽的占用数量
    * 
    * Args:
-   *   timeSlot: 时间槽
+    *   timeSlot: 时间槽
    *   currentAssignments: 当前分配结果
    * 
    * Returns:

@@ -23,12 +23,12 @@ import {
 } from 'lucide-react';
 
 /**
- * 主导航菜单配置
+ * 主导航菜单配�?
  */
 export const navigationItems: NavigationItem[] = [
   {
     id: 'dashboard',
-    label: '仪表盘',
+    label: '仪表板',
     href: '/',
     icon: LayoutDashboard
   },

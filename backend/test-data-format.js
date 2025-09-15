@@ -18,7 +18,7 @@ const testFixedTimeCourses = {
       weekType: 'all',
       startWeek: 1,
       endWeek: 20,
-      notes: '班主任主持班会'
+      notes: '班主任主持班�?
     }
   ],
   priority: true,
@@ -104,79 +104,79 @@ const testSchedulingRules = {
 };
 
 async function testDataFormat() {
-  console.log('🧪 开始测试数据格式问题...\n');
+  console.log('🧪 开始测试数据格式问�?..\n');
   
   try {
-    // 连接数据库
+    // 连接数据�?
     await mongoose.connect('mongodb://localhost:27017/ai-class-scheduling');
-    console.log('✅ 数据库连接成功\n');
+    console.log('�?数据库连接成功\n');
     
     // 1. 测试数据创建前的格式
     console.log('📋 测试数据创建前的格式:');
     console.log('fixedTimeCourses 类型:', typeof testSchedulingRules.courseArrangementRules.fixedTimeCourses);
-    console.log('fixedTimeCourses 值:', JSON.stringify(testSchedulingRules.courseArrangementRules.fixedTimeCourses, null, 2));
+    console.log('fixedTimeCourses �?', JSON.stringify(testSchedulingRules.courseArrangementRules.fixedTimeCourses, null, 2));
     console.log('courses 类型:', typeof testSchedulingRules.courseArrangementRules.fixedTimeCourses.courses);
-    console.log('courses 值:', JSON.stringify(testSchedulingRules.courseArrangementRules.fixedTimeCourses.courses, null, 2));
+    console.log('courses �?', JSON.stringify(testSchedulingRules.courseArrangementRules.fixedTimeCourses.courses, null, 2));
     console.log('');
     
     // 2. 创建排课规则
-    console.log('🚀 开始创建排课规则...');
+    console.log('🚀 开始创建排课规�?..');
     const schedulingRules = new SchedulingRules(testSchedulingRules);
     const savedRules = await schedulingRules.save();
-    console.log('✅ 排课规则创建成功，ID:', savedRules._id);
+    console.log('�?排课规则创建成功，ID:', savedRules._id);
     console.log('');
     
-    // 3. 检查保存后的数据格式
+    // 3. 检查保存后的数据格�?
     console.log('📊 保存后的数据格式:');
     console.log('fixedTimeCourses 类型:', typeof savedRules.courseArrangementRules.fixedTimeCourses);
-    console.log('fixedTimeCourses 值:', JSON.stringify(savedRules.courseArrangementRules.fixedTimeCourses, null, 2));
+    console.log('fixedTimeCourses �?', JSON.stringify(savedRules.courseArrangementRules.fixedTimeCourses, null, 2));
     console.log('courses 类型:', typeof savedRules.courseArrangementRules.fixedTimeCourses.courses);
-    console.log('courses 值:', JSON.stringify(savedRules.courseArrangementRules.fixedTimeCourses.courses, null, 2));
+    console.log('courses �?', JSON.stringify(savedRules.courseArrangementRules.fixedTimeCourses.courses, null, 2));
     console.log('');
     
     // 4. 从数据库重新查询
     console.log('🔍 从数据库重新查询...');
     const retrievedRules = await SchedulingRules.findById(savedRules._id);
-    console.log('✅ 查询成功');
+    console.log('�?查询成功');
     console.log('');
     
-    // 5. 检查查询后的数据格式
+    // 5. 检查查询后的数据格�?
     console.log('📊 查询后的数据格式:');
     console.log('fixedTimeCourses 类型:', typeof retrievedRules.courseArrangementRules.fixedTimeCourses);
-    console.log('fixedTimeCourses 值:', JSON.stringify(retrievedRules.courseArrangementRules.fixedTimeCourses, null, 2));
+    console.log('fixedTimeCourses �?', JSON.stringify(retrievedRules.courseArrangementRules.fixedTimeCourses, null, 2));
     console.log('courses 类型:', typeof retrievedRules.courseArrangementRules.fixedTimeCourses.courses);
-    console.log('courses 值:', JSON.stringify(retrievedRules.courseArrangementRules.fixedTimeCourses.courses, null, 2));
+    console.log('courses �?', JSON.stringify(retrievedRules.courseArrangementRules.fixedTimeCourses.courses, null, 2));
     console.log('');
     
     // 6. 测试数据访问
     console.log('🔍 测试数据访问:');
     if (retrievedRules.courseArrangementRules.fixedTimeCourses.enabled) {
-      console.log('✅ 固定时间课程已启用');
+      console.log('�?固定时间课程已启�?);
       const courses = retrievedRules.courseArrangementRules.fixedTimeCourses.courses;
       if (Array.isArray(courses)) {
-        console.log('✅ courses 是数组，长度:', courses.length);
+        console.log('�?courses 是数组，长度:', courses.length);
         courses.forEach((course, index) => {
-          console.log(`   课程 ${index + 1}:`, course.type, `周${course.dayOfWeek}第${course.period}节`);
+          console.log(`   课程 ${index + 1}:`, course.type, `�?{course.dayOfWeek}�?{course.period}节`);
         });
       } else {
-        console.log('❌ courses 不是数组，类型:', typeof courses);
+        console.log('�?courses 不是数组，类�?', typeof courses);
       }
     } else {
-      console.log('❌ 固定时间课程未启用');
+      console.log('�?固定时间课程未启�?);
     }
     console.log('');
     
     // 7. 清理测试数据
     console.log('🧹 清理测试数据...');
     await SchedulingRules.findByIdAndDelete(savedRules._id);
-    console.log('✅ 测试数据已清理');
+    console.log('�?测试数据已清�?);
     
-    console.log('\n✅ 测试完成！');
+    console.log('\n�?测试完成�?);
     
   } catch (error) {
-    console.error('❌ 测试失败:', error);
+    console.error('�?测试失败:', error);
   } finally {
-    // 关闭数据库连接
+    // 关闭数据库连�?
     await mongoose.disconnect();
     console.log('🔌 数据库连接已关闭');
   }

@@ -14,7 +14,7 @@ const mockVariable = {
   courseId: 'course1'
 };
 
-// 模拟时间槽
+// 模拟时间
 const mockTimeSlot = {
   dayOfWeek: 1, // 周一
   period: 1
@@ -40,7 +40,7 @@ mockCurrentAssignments.set('existing1', {
 });
 
 console.log('📋 测试场景：周一已有美术课，尝试在周一第1节再安排美术课');
-console.log('预期结果：应该违反副科一天一节约束');
+console.log('预期结果：应该违反副科一天一节课约束');
 
 console.log('\n🔍 调试信息:');
 console.log(`变量科目: ${mockVariable.subject}`);
@@ -56,14 +56,14 @@ const result = constraintChecker.checkConstraints(
   mockCurrentAssignments
 );
 
-console.log(`\n🎯 测试结果：${result ? '通过' : '失败'}`);
-console.log(`预期：失败（违反副科一天一节约束）`);
+console.log(`\n🎯 测试结果${result ? '通过' : '失败'}`);
+console.log(`预期：失败（违反副科一天一节课约束）`);
 console.log(`实际：${result ? '通过' : '失败'}`);
 
 if (!result) {
-  console.log('✅ 约束正常工作：成功阻止了副科一天安排多节课');
+  console.log('约束正常工作：成功阻止了副科一天安排多节课');
 } else {
-  console.log('❌ 约束未生效：允许了副科一天安排多节课');
+  console.log('约束未生效：允许了副科一天安排多节课');
 }
 
 console.log('\n🧪 测试完成');

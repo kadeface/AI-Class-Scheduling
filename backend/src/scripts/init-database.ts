@@ -25,8 +25,8 @@ async function createSampleTeachers(): Promise<void> {
       maxWeeklyHours: 18,
       unavailableSlots: [{
         dayOfWeek: 2, // 周二
-        periods: [7, 8] // 第7,8节
-      }],
+        periods: [7, 8] // 7,8节课     
+         }],
       preferences: {
         preferMorning: true,
         maxContinuousHours: 3
@@ -56,5 +56,5 @@ async function createSampleTeachers(): Promise<void> {
   ];
   
   await Teacher.insertMany(teachers);
-  console.log(`✅ 创建了 ${teachers.length} 个教师`);
+  console.log(`创建了 ${teachers.length} 个教师`);
 }

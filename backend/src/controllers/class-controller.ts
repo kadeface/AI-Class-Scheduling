@@ -1,8 +1,6 @@
 /**
- * 班级控制器
- * 
- * 处理班级相关的业务逻辑，包括班级的CRUD操作和班级管理
- */
+ * 班级控制�? * 
+ * 处理班级相关的业务逻辑，包括班级的CRUD操作和班级管�? */
 
 import { Request, Response } from 'express';
 import { Class, IClass } from '../models/Class';
@@ -16,8 +14,7 @@ import {
 } from '../types/api';
 
 /**
- * 转换班级对象为响应格式
- * 
+ * 转换班级对象为响应格�? * 
  * Args:
  *   classObj: 班级模型实例或lean对象
  * 
@@ -49,8 +46,7 @@ const transformClassToResponse = (classObj: IClass | any): ClassResponse => {
 };
 
 /**
- * 创建新班级
- * 
+ * 创建新班�? * 
  * Args:
  *   req: Express请求对象，包含CreateClassRequest数据
  *   res: Express响应对象
@@ -159,7 +155,7 @@ export const getClasses = async (req: Request, res: Response): Promise<void> => 
     const sort: any = {};
     sort[sortBy as string] = sortOrder === 'asc' ? 1 : -1;
 
-    // 计算跳过的文档数量
+    // 计算跳过的文档数
     const skip = (Number(page) - 1) * Number(limit);
 
     // 查询数据

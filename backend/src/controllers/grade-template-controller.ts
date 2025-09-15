@@ -2,9 +2,9 @@ import { Request, Response } from 'express';
 import { GradeTemplate, IGradeTemplate } from '../models/GradeTemplate';
 
 /**
- * 年级课程模板控制器
+ * 年级课程模板控制�?
  * 
- * 提供年级课程模板的CRUD操作和智能推荐功能
+ * 提供年级课程模板的CRUD操作和智能推荐功�?
  */
 export class GradeTemplateController {
   /**
@@ -49,7 +49,7 @@ export class GradeTemplateController {
    * 根据年级获取默认模板
    * 
    * Args:
-   *   req: Express请求对象，包含年级参数
+   *   req: Express请求对象，包含年级参�?
    *   res: Express响应对象
    * 
    * Returns:
@@ -76,7 +76,7 @@ export class GradeTemplateController {
       if (!template) {
         res.status(404).json({
           success: false,
-          error: `未找到${grade}年级的默认模板`
+          error: `未找�?{grade}年级的默认模板`
         });
         return;
       }
@@ -100,7 +100,7 @@ export class GradeTemplateController {
    * 创建年级课程模板
    * 
    * Args:
-   *   req: Express请求对象，包含模板数据
+   *   req: Express请求对象，包含模板数�?
    *   res: Express响应对象
    * 
    * Returns:
@@ -128,7 +128,7 @@ export class GradeTemplateController {
         return;
       }
       
-      // 设置创建者
+      // 设置创建�?
       templateData.createdBy = 'system';
       
       const template = new GradeTemplate(templateData);
@@ -153,7 +153,7 @@ export class GradeTemplateController {
    * 更新年级课程模板
    * 
    * Args:
-   *   req: Express请求对象，包含模板ID和更新数据
+   *   req: Express请求对象，包含模板ID和更新数�?
    *   res: Express响应对象
    * 
    * Returns:
@@ -263,7 +263,7 @@ export class GradeTemplateController {
         return;
       }
       
-      // 设置为默认模板
+      // 设置为默认模�?
       template.isDefault = true;
       await template.save();
       
@@ -306,7 +306,7 @@ export class GradeTemplateController {
         return;
       }
       
-      // 创建新模板
+      // 创建新模�?
       const newTemplate = new GradeTemplate({
         ...sourceTemplate.toObject(),
         _id: undefined,

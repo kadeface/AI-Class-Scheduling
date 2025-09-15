@@ -26,7 +26,7 @@ export async function getPeriodTimes(req: Request, res: Response): Promise<void>
       return;
     }
 
-    console.log(`获取 ${academicYear} 学年 ${semester} 学期的课程时间配置...`);
+    console.log(`获取 ${academicYear} 学年 ${semester} 学期的课程时间配置..`);
 
     const periodTimes = await PeriodTimeConfig.findByAcademicPeriod(
       academicYear as string, 
@@ -64,12 +64,12 @@ export async function upsertPeriodTime(req: Request, res: Response): Promise<voi
     if (!academicYear || !semester || !period || !startTime || !endTime) {
       res.status(400).json({
         success: false,
-        message: '学年、学期、节次、开始时间、结束时间为必填项'
+        message: '学年、学期、节次、开始时间、结束时间为必填参数'
       });
       return;
     }
 
-    console.log(`创建/更新 ${academicYear} 学年 ${semester} 学期第 ${period} 节时间配置...`);
+    console.log(`创建/更新 ${academicYear} 学年 ${semester} 学期${period} 节时间配置..`);
 
     // 查找是否已存在相同配置
     const existingConfig = await PeriodTimeConfig.findOne({
@@ -89,7 +89,7 @@ export async function upsertPeriodTime(req: Request, res: Response): Promise<voi
       existingConfig.isActive = true;
       
       periodTimeConfig = await existingConfig.save();
-      console.log('✅ 时间配置更新成功');
+      console.log('时间配置更新成功');
     } else {
       // 创建新配置
       periodTimeConfig = new PeriodTimeConfig({
@@ -104,7 +104,7 @@ export async function upsertPeriodTime(req: Request, res: Response): Promise<voi
       });
       
       await periodTimeConfig.save();
-      console.log('✅ 时间配置创建成功');
+      console.log('时间配置创建成功');
     }
 
     res.json({
@@ -145,7 +145,7 @@ export async function deletePeriodTime(req: Request, res: Response): Promise<voi
       return;
     }
 
-    console.log('✅ 时间配置删除成功');
+    console.log('时间配置删除成功');
 
     res.json({
       success: true,
@@ -163,7 +163,7 @@ export async function deletePeriodTime(req: Request, res: Response): Promise<voi
 }
 
 /**
- * 获取指定学年学期的学期日历
+    * 获取指定学年学期的学期日历
  * 
  * @param req Express请求对象
  * @param res Express响应对象
@@ -180,7 +180,7 @@ export async function getSemesterCalendar(req: Request, res: Response): Promise<
       return;
     }
 
-    console.log(`获取 ${academicYear} 学年 ${semester} 学期的学期日历...`);
+    console.log(`获取 ${academicYear} 学年 ${semester} 学期的学期日历..`);
 
     const calendar = await SemesterCalendar.findByAcademicPeriod(
       academicYear as string, 
@@ -196,7 +196,7 @@ export async function getSemesterCalendar(req: Request, res: Response): Promise<
       return;
     }
 
-    console.log('✅ 学期日历获取成功');
+    console.log('学期日历获取成功');
 
     res.json({
       success: true,
@@ -236,7 +236,7 @@ export async function upsertSemesterCalendar(req: Request, res: Response): Promi
     if (!academicYear || !semester || !startDate || !endDate) {
       res.status(400).json({
         success: false,
-        message: '学年、学期、开始日期、结束日期为必填项'
+        message: '学年、学期、开始日期、结束日期为必填参数'
       });
       return;
     }
@@ -262,7 +262,7 @@ export async function upsertSemesterCalendar(req: Request, res: Response): Promi
       existingCalendar.isActive = true;
       
       semesterCalendar = await existingCalendar.save();
-      console.log('✅ 学期日历更新成功');
+      console.log('学期日历更新成功');
     } else {
       // 创建新配置
       semesterCalendar = new SemesterCalendar({
@@ -278,7 +278,7 @@ export async function upsertSemesterCalendar(req: Request, res: Response): Promi
       });
       
       await semesterCalendar.save();
-      console.log('✅ 学期日历创建成功');
+      console.log('学期日历创建成功');
     }
 
     res.json({
@@ -344,7 +344,7 @@ export async function getAllPeriods(req: Request, res: Response): Promise<void> 
     // 提取唯一的节次号
     const uniquePeriods = [...new Set(allPeriods.map(config => config.period))].sort((a, b) => a - b);
 
-    console.log(`找到 ${uniquePeriods.length} 个可用节次:`, uniquePeriods);
+    console.log(`找到 ${uniquePeriods.length} 个可用节次`, uniquePeriods);
 
     res.json({
       success: true,

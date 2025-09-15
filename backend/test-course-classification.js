@@ -1,7 +1,7 @@
 /**
  * 课程分类和分阶段排课测试脚本
  * 
- * 用于验证课程分类逻辑和分阶段排课的完整流程
+ * 用于验证课程分类逻辑和分阶段排课的完整流�?
  */
 
 const mongoose = require('mongoose');
@@ -18,14 +18,14 @@ require('./dist/models/Room');
 const MONGODB_URI = 'mongodb://localhost:27017/ai-class-scheduling';
 
 /**
- * 连接数据库
+ * 连接数据�?
  */
 async function connectDatabase() {
   try {
     await mongoose.connect(MONGODB_URI);
-    console.log('✅ 数据库连接成功');
+    console.log('�?数据库连接成�?);
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('�?数据库连接失�?', error);
     process.exit(1);
   }
 }
@@ -47,13 +47,13 @@ async function getTestData() {
     const Teacher = mongoose.model('Teacher');
     const teachers = await Teacher.find({ isActive: true }).limit(10);
     
-    console.log(`📚 获取到 ${courses.length} 个课程`);
-    console.log(`👥 获取到 ${classes.length} 个班级`);
-    console.log(`👨‍🏫 获取到 ${teachers.length} 个教师`);
+    console.log(`📚 获取�?${courses.length} 个课程`);
+    console.log(`👥 获取�?${classes.length} 个班级`);
+    console.log(`👨‍�?获取�?${teachers.length} 个教师`);
     
     return { courses, classes, teachers };
   } catch (error) {
-    console.error('❌ 获取测试数据失败:', error);
+    console.error('�?获取测试数据失败:', error);
     return { courses: [], classes: [], teachers: [] };
   }
 }
@@ -67,7 +67,7 @@ function createScheduleVariables(courses, classes, teachers) {
   
   for (const course of courses) {
     for (const classInfo of classes) {
-      // 为每个课程-班级组合创建一个变量
+      // 为每个课�?班级组合创建一个变�?
       const variable = {
         id: `var${variableId++}`,
         classId: classInfo._id,
@@ -87,7 +87,7 @@ function createScheduleVariables(courses, classes, teachers) {
     }
   }
   
-  console.log(`🔧 创建了 ${variables.length} 个排课变量`);
+  console.log(`🔧 创建�?${variables.length} 个排课变量`);
   return variables;
 }
 
@@ -97,7 +97,7 @@ function createScheduleVariables(courses, classes, teachers) {
 function createMockRules() {
   return {
     timeRules: {
-      workingDays: [1, 2, 3, 4, 5], // 周一到周五
+      workingDays: [1, 2, 3, 4, 5], // 周一到周�?
       dailyPeriods: 7, // 每天7节课
       forbiddenSlots: []
     },
@@ -164,7 +164,7 @@ async function testCourseClassification() {
     // 获取测试数据
     const { courses, classes, teachers } = await getTestData();
     if (courses.length === 0 || classes.length === 0 || teachers.length === 0) {
-      console.log('❌ 测试数据不足，跳过测试');
+      console.log('�?测试数据不足，跳过测�?);
       return false;
     }
     
@@ -182,40 +182,40 @@ async function testCourseClassification() {
     console.log('\n📊 课程分类结果:');
     console.log(`   总变量数: ${classification.classificationStats.totalVariables}`);
     console.log(`   核心课程: ${classification.classificationStats.coreCourseCount} 个`);
-    console.log(`   一般课程: ${classification.classificationStats.coreCourseCount} 个`);
-    console.log(`   识别的核心科目: ${classification.classificationStats.coreSubjects.join(', ')}`);
+    console.log(`   一般课�? ${classification.classificationStats.coreCourseCount} 个`);
+    console.log(`   识别的核心科�? ${classification.classificationStats.coreSubjects.join(', ')}`);
     
     // 显示分类详情
     console.log('\n📚 核心课程详情:');
     for (const course of classification.coreCourses.slice(0, 5)) {
       const courseInfo = courses.find(c => c._id.equals(course.courseId));
-      console.log(`   ${courseInfo?.name || '未知'} (${courseInfo?.subject || '未知'}) - 优先级: ${course.priority}`);
+      console.log(`   ${courseInfo?.name || '未知'} (${courseInfo?.subject || '未知'}) - 优先�? ${course.priority}`);
     }
     
-    console.log('\n🎨 一般课程详情:');
+    console.log('\n🎨 一般课程详�?');
     for (const course of classification.generalCourses.slice(0, 5)) {
       const courseInfo = courses.find(c => c._id.equals(course.courseId));
-      console.log(`   ${courseInfo?.name || '未知'} (${courseInfo?.subject || '未知'}) - 优先级: ${course.priority}`);
+      console.log(`   ${courseInfo?.name || '未知'} (${courseInfo?.subject || '未知'}) - 优先�? ${course.priority}`);
     }
     
     return true;
   } catch (error) {
-    console.error('❌ 课程分类测试失败:', error);
+    console.error('�?课程分类测试失败:', error);
     return false;
   }
 }
 
 /**
- * 测试分阶段排课
+ * 测试分阶段排�?
  */
 async function testStagedScheduling() {
   try {
-    console.log('\n🚀 测试分阶段排课...');
+    console.log('\n🚀 测试分阶段排�?..');
     
     // 获取测试数据
     const { courses, classes, teachers } = await getTestData();
     if (courses.length === 0 || classes.length === 0 || teachers.length === 0) {
-      console.log('❌ 测试数据不足，跳过测试');
+      console.log('�?测试数据不足，跳过测�?);
       return false;
     }
     
@@ -227,17 +227,17 @@ async function testStagedScheduling() {
     const config = createMockConfig();
     const engine = new SchedulingEngine(rules, config);
     
-    // 执行分阶段排课
+    // 执行分阶段排�?
     console.log('   🔄 开始执行分阶段排课...');
     const result = await engine.solve(variables);
     
-    console.log('\n📊 分阶段排课结果:');
+    console.log('\n📊 分阶段排课结�?');
     console.log(`   成功: ${result.success}`);
-    console.log(`   总变量: ${result.statistics.totalVariables}`);
-    console.log(`   已分配: ${result.statistics.assignedVariables}`);
-    console.log(`   未分配: ${result.statistics.unassignedVariables}`);
-    console.log(`   硬约束违反: ${result.statistics.hardViolations}`);
-    console.log(`   软约束违反: ${result.statistics.softViolations}`);
+    console.log(`   总变�? ${result.statistics.totalVariables}`);
+    console.log(`   已分�? ${result.statistics.assignedVariables}`);
+    console.log(`   未分�? ${result.statistics.unassignedVariables}`);
+    console.log(`   硬约束违�? ${result.statistics.hardViolations}`);
+    console.log(`   软约束违�? ${result.statistics.softViolations}`);
     console.log(`   执行时间: ${result.statistics.executionTime}ms`);
     
     // 分析分配结果
@@ -254,7 +254,7 @@ async function testStagedScheduling() {
         }
       }
       
-      console.log('\n📋 已分配课程统计:');
+      console.log('\n📋 已分配课程统�?');
       for (const [subject, count] of courseStats) {
         console.log(`   ${subject}: ${count} 个`);
       }
@@ -262,37 +262,37 @@ async function testStagedScheduling() {
     
     return result.success;
   } catch (error) {
-    console.error('❌ 分阶段排课测试失败:', error);
+    console.error('�?分阶段排课测试失�?', error);
     return false;
   }
 }
 
 /**
- * 主测试函数
+ * 主测试函�?
  */
 async function main() {
   try {
-    console.log('🚀 开始课程分类和分阶段排课测试...');
+    console.log('🚀 开始课程分类和分阶段排课测�?..');
     
-    // 1. 连接数据库
+    // 1. 连接数据�?
     await connectDatabase();
     
     // 2. 测试课程分类
     const classificationTest = await testCourseClassification();
     
-    // 3. 测试分阶段排课
+    // 3. 测试分阶段排�?
     const schedulingTest = await testStagedScheduling();
     
     // 4. 输出总体测试结果
     console.log('\n📊 总体测试结果:');
-    console.log(`   课程分类测试: ${classificationTest ? '✅ 通过' : '❌ 失败'}`);
-    console.log(`   分阶段排课测试: ${schedulingTest ? '✅ 通过' : '❌ 失败'}`);
+    console.log(`   课程分类测试: ${classificationTest ? '�?通过' : '�?失败'}`);
+    console.log(`   分阶段排课测�? ${schedulingTest ? '�?通过' : '�?失败'}`);
     
     const allPassed = classificationTest && schedulingTest;
-    console.log(`\n🎯 总体结果: ${allPassed ? '✅ 所有测试通过' : '❌ 部分测试失败'}`);
+    console.log(`\n🎯 总体结果: ${allPassed ? '�?所有测试通过' : '�?部分测试失败'}`);
     
   } catch (error) {
-    console.error('❌ 测试执行失败:', error.message);
+    console.error('�?测试执行失败:', error.message);
   } finally {
     await mongoose.disconnect();
     console.log('🔌 数据库连接已断开');

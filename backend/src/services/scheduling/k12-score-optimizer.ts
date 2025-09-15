@@ -1,19 +1,19 @@
 /**
- * K12评分优化器
+ * K12评分优化�?
  * 
- * 核心功能：
+ * 核心功能�?
  * 1. 课程分布评分算法
- * 2. 学生疲劳度评估
- * 3. 教师工作量平衡评分
+ * 2. 学生疲劳度评�?
+ * 3. 教师工作量平衡评�?
  * 4. 总体排课质量评估
  */
 export class K12ScoreOptimizer {
 
   /**
-   * 计算课程分散度评分
+   * 计算课程分散度评�?
    * 
    * @param plan 教学计划
-   * @returns 分散度评分（0-100）
+   * @returns 分散度评分（0-100�?
    */
   calculateCourseDispersionScore(plan: any): number {
     try {
@@ -22,12 +22,12 @@ export class K12ScoreOptimizer {
 
       const subject = course.subject;
       
-      // 核心课程分散度评分
+      // 核心课程分散度评�?
       if (this.isCoreSubject(subject)) {
         return this.calculateCoreSubjectDispersionScore(plan);
       }
       
-      // 副科课程分散度评分
+      // 副科课程分散度评�?
       return this.calculateElectiveSubjectDispersionScore(plan);
 
     } catch (error) {
@@ -37,7 +37,7 @@ export class K12ScoreOptimizer {
   }
 
   /**
-   * 计算核心课程分散度评分
+   * 计算核心课程分散度评�?
    */
   private calculateCoreSubjectDispersionScore(plan: any): number {
     const subject = plan.courseAssignments[0]?.course?.subject;
@@ -48,11 +48,11 @@ export class K12ScoreOptimizer {
     if (weeklyHours <= 5) return 80;  // 课时中等
     if (weeklyHours <= 7) return 60;  // 课时较多
     if (weeklyHours <= 9) return 40;  // 课时很多
-    return 20; // 课时过多，难以分散
+    return 20; // 课时过多，难以分�?
   }
 
   /**
-   * 计算副科课程分散度评分
+   * 计算副科课程分散度评�?
    */
   private calculateElectiveSubjectDispersionScore(plan: any): number {
     const subject = plan.courseAssignments[0]?.course?.subject;
@@ -67,7 +67,7 @@ export class K12ScoreOptimizer {
   }
 
   /**
-   * 计算学生疲劳度评分
+   * 计算学生疲劳度评�?
    * 
    * @param plan 教学计划
    * @returns 疲劳度评分（0-100，越高越好）
@@ -99,9 +99,9 @@ export class K12ScoreOptimizer {
 
       // 某些科目天然容易疲劳
       if (subject === '体育') {
-        baseScore += 10; // 体育课相对轻松
+        baseScore += 10; // 体育课相对轻�?
       } else if (subject === '数学') {
-        baseScore -= 10; // 数学课相对疲劳
+        baseScore -= 10; // 数学课相对疲�?
       }
 
       return Math.max(0, Math.min(100, baseScore));
@@ -113,22 +113,22 @@ export class K12ScoreOptimizer {
   }
 
   /**
-   * 计算教师工作量平衡评分
+   * 计算教师工作量平衡评�?
    * 
    * @param plan 教学计划
-   * @returns 工作量平衡评分（0-100）
+   * @returns 工作量平衡评分（0-100�?
    */
   calculateTeacherWorkloadScore(plan: any): number {
     try {
       const weeklyHours = plan.courseAssignments[0]?.weeklyHours || 0;
       
-      // 教师工作量应该相对平衡
+      // 教师工作量应该相对平�?
       if (weeklyHours <= 4) return 100;  // 工作量适中
-      if (weeklyHours <= 6) return 90;   // 工作量稍多
-      if (weeklyHours <= 8) return 80;   // 工作量较多
-      if (weeklyHours <= 10) return 70;  // 工作量很多
-      if (weeklyHours <= 12) return 60;  // 工作量过多
-      return 50; // 工作量过重
+      if (weeklyHours <= 6) return 90;   // 工作量稍�?
+      if (weeklyHours <= 8) return 80;   // 工作量较�?
+      if (weeklyHours <= 10) return 70;  // 工作量很�?
+      if (weeklyHours <= 12) return 60;  // 工作量过�?
+      return 50; // 工作量过�?
 
     } catch (error) {
       console.error('计算教师工作量平衡评分时发生错误:', error);
@@ -140,8 +140,8 @@ export class K12ScoreOptimizer {
    * 计算课程时间偏好评分
    * 
    * @param plan 教学计划
-   * @param timeSlot 时间槽
-   * @returns 时间偏好评分（0-100）
+   * @param timeSlot 时间�?
+   * @returns 时间偏好评分�?-100�?
    */
   calculateTimePreferenceScore(plan: any, timeSlot: any): number {
     try {
@@ -156,18 +156,18 @@ export class K12ScoreOptimizer {
 
       // 主科优先安排在上午
       if (this.isCoreSubject(subject)) {
-        if (period <= 2) score += 30;      // 第1-2节
-        else if (period <= 4) score += 20; // 第3-4节
-        else if (period <= 6) score += 10; // 第5-6节
-        else score -= 10;                  // 第7-8节
+        if (period <= 2) score += 30;      // 1-2节
+        else if (period <= 4) score += 20; // 3-4节
+        else if (period <= 6) score += 10; // 5-6节
+        else score -= 10;                  // 7-8节
       }
 
-      // 体育课避免安排在上午第1-2节
+      // 体育课避免安排在上午�?-2�?
       if (subject === '体育' && period <= 2) {
         score -= 20;
       }
 
-      // 音乐、美术等艺术课程可以安排在下午
+      // 音乐、美术等艺术课程可以安排在下�?
       if (['音乐', '美术', '信息技术'].includes(subject) && period > 4) {
         score += 10;
       }
@@ -175,7 +175,7 @@ export class K12ScoreOptimizer {
       return Math.max(0, Math.min(100, score));
 
     } catch (error) {
-      console.error('计算课程时间偏好评分时发生错误:', error);
+      console.error('计算课程时间偏好评分时发生错�?', error);
       return 50;
     }
   }
@@ -183,8 +183,8 @@ export class K12ScoreOptimizer {
   /**
    * 计算总体排课质量评分
    * 
-   * @param currentAssignments 当前所有分配
-   * @returns 总体评分（0-100）
+   * @param currentAssignments 当前所有分�?
+   * @returns 总体评分�?-100�?
    */
   calculateTotalScore(currentAssignments: Map<string, any>): number {
     try {
@@ -217,25 +217,25 @@ export class K12ScoreOptimizer {
       
       console.log(`📊 [总体评分] 排课质量评估:`);
       console.log(`   - 课程分布: ${distributionScore}/25`);
-      console.log(`   - 教师工作量: ${workloadScore}/25`);
-      console.log(`   - 学生疲劳度: ${fatigueScore}/25`);
+      console.log(`   - 教师工作�? ${workloadScore}/25`);
+      console.log(`   - 学生疲劳�? ${fatigueScore}/25`);
       console.log(`   - 时间偏好: ${preferenceScore}/25`);
       console.log(`   - 总分: ${finalScore}/100`);
 
       return finalScore;
 
     } catch (error) {
-      console.error('计算总体排课质量评分时发生错误:', error);
+      console.error('计算总体排课质量评分时发生错�?', error);
       return 0;
     }
   }
 
   /**
-   * 计算整体课程分布均匀性评分
+   * 计算整体课程分布均匀性评�?
    */
   private calculateOverallDistributionScore(currentAssignments: Map<string, any>): number {
     try {
-      // 统计每个班级每天的课程数量
+      // 统计每个班级每天的课程数�?
       const classDailyDistribution = new Map<string, number[]>();
       
       for (const assignment of Array.from(currentAssignments.values())) {
@@ -268,7 +268,7 @@ export class K12ScoreOptimizer {
 
       const averageStdDev = totalStdDev / classCount;
       
-      // 标准差越小，分布越均匀，分数越高
+      // 标准差越小，分布越均匀，分数越�?
       if (averageStdDev === 0) return 25;
       if (averageStdDev <= 1) return 20;
       if (averageStdDev <= 2) return 15;
@@ -282,11 +282,11 @@ export class K12ScoreOptimizer {
   }
 
   /**
-   * 计算整体教师工作量平衡评分
+   * 计算整体教师工作量平衡评�?
    */
   private calculateOverallWorkloadScore(currentAssignments: Map<string, any>): number {
     try {
-      // 统计每个教师每天的课程数量
+      // 统计每个教师每天的课程数�?
       const teacherDailyWorkload = new Map<string, number[]>();
       
       for (const assignment of Array.from(currentAssignments.values())) {
@@ -303,7 +303,7 @@ export class K12ScoreOptimizer {
         }
       }
 
-      // 计算每个教师工作量的标准差
+      // 计算每个教师工作量的标准�?
       let totalStdDev = 0;
       let teacherCount = 0;
 
@@ -319,7 +319,7 @@ export class K12ScoreOptimizer {
 
       const averageStdDev = totalStdDev / teacherCount;
       
-      // 标准差越小，工作量越平衡，分数越高
+      // 标准差越小，工作量越平衡，分数越�?
       if (averageStdDev === 0) return 25;
       if (averageStdDev <= 1) return 20;
       if (averageStdDev <= 2) return 15;
@@ -333,11 +333,11 @@ export class K12ScoreOptimizer {
   }
 
   /**
-   * 计算整体学生疲劳度评分
+   * 计算整体学生疲劳度评�?
    */
   private calculateOverallFatigueScore(currentAssignments: Map<string, any>): number {
     try {
-      // 统计每个班级连续课程的情况
+      // 统计每个班级连续课程的情�?
       const classConsecutiveCount = new Map<string, number>();
       
       for (const assignment of Array.from(currentAssignments.values())) {
@@ -360,7 +360,7 @@ export class K12ScoreOptimizer {
         }
       }
 
-      // 计算连续课程的平均数量
+      // 计算连续课程的平均数�?
       let totalConsecutive = 0;
       let classCount = 0;
 
@@ -373,7 +373,7 @@ export class K12ScoreOptimizer {
 
       const averageConsecutive = totalConsecutive / classCount;
       
-      // 连续课程越少，疲劳度越低，分数越高
+      // 连续课程越少，疲劳度越低，分数越�?
       if (averageConsecutive === 0) return 25;
       if (averageConsecutive <= 2) return 20;
       if (averageConsecutive <= 4) return 15;
@@ -387,7 +387,7 @@ export class K12ScoreOptimizer {
   }
 
   /**
-   * 计算整体时间偏好满足度评分
+   * 计算整体时间偏好满足度评�?
    */
   private calculateOverallPreferenceScore(currentAssignments: Map<string, any>): number {
     try {
@@ -395,7 +395,7 @@ export class K12ScoreOptimizer {
       let assignmentCount = 0;
 
       for (const assignment of Array.from(currentAssignments.values())) {
-        // 这里需要根据具体的教学计划来计算时间偏好
+        // 这里需要根据具体的教学计划来计算时间偏�?
         // 暂时给一个基础分数
         totalScore += 20; // 基础分数
         assignmentCount++;
@@ -413,7 +413,7 @@ export class K12ScoreOptimizer {
   }
 
   /**
-   * 判断是否为核心课程
+   * 判断是否为核心课�?
    */
   private isCoreSubject(subject: string): boolean {
     const coreSubjects = ['语文', '数学', '英语'];

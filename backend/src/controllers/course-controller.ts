@@ -1,8 +1,6 @@
 /**
- * 课程控制器
- * 
- * 处理课程相关的业务逻辑，包括课程的CRUD操作和课程管理
- */
+ * 课程控制�? * 
+ * 处理课程相关的业务逻辑，包括课程的CRUD操作和课程管�? */
 
 import { Request, Response } from 'express';
 import { Course, ICourse } from '../models/Course';
@@ -140,7 +138,7 @@ export const getCourses = async (req: Request, res: Response): Promise<void> => 
     const sort: any = {};
     sort[sortBy as string] = sortOrder === 'asc' ? 1 : -1;
 
-    // 计算跳过的文档数量
+    // 计算跳过的文档数
     const skip = (Number(page) - 1) * Number(limit);
 
     // 查询数据

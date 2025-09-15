@@ -7,6 +7,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ApiResponse } from '../types/api';
 import { SUBJECTS } from '../constants/subjects';
+import { VALIDATION_LIMITS, ValidationUtils } from '../constants/validation';
 
 /**
  * 验证用户创建请求数据
@@ -23,7 +24,7 @@ export const validateCreateUser = (req: Request, res: Response, next: NextFuncti
   const { username, password, role, profile } = req.body;
   const errors: string[] = [];
 
-  // 验证用户名
+  // 验证用户�?
   if (!username || typeof username !== 'string') {
     errors.push('用户名不能为空');
   } else if (username.trim().length < 3 || username.trim().length > 50) {
@@ -39,7 +40,7 @@ export const validateCreateUser = (req: Request, res: Response, next: NextFuncti
 
   // 验证角色
   if (!role || !['admin', 'staff', 'teacher'].includes(role)) {
-    errors.push('用户角色必须是 admin、staff 或 teacher');
+    errors.push('用户角色必须为admin、staff或teacher');
   }  // 验证个人信息
   if (!profile || typeof profile !== 'object') {
     errors.push('个人信息不能为空');
@@ -110,7 +111,7 @@ export const validateUpdateUser = (req: Request, res: Response, next: NextFuncti
 
   // 验证角色（如果提供）
   if (role !== undefined && !['admin', 'staff', 'teacher'].includes(role)) {
-    errors.push('用户角色必须是 admin、staff 或 teacher');
+    errors.push('用户角色必须为admin、staff或teacher');
   }
 
   // 验证状态（如果提供）
@@ -202,7 +203,7 @@ export const validateObjectId = (req: Request, res: Response, next: NextFunction
  * Args:
  *   req: Express请求对象
  *   res: Express响应对象
- *   next: Express中间件下一步函数
+*   next: Express中间件下一步函数
  * 
  * Returns:
  *   void: 验证通过时调用next()，验证失败时返回错误响应
@@ -243,8 +244,8 @@ export const validateCreateTeacher = (req: Request, res: Response, next: NextFun
   // 验证周最大课时
   if (maxWeeklyHours === undefined || typeof maxWeeklyHours !== 'number') {
     errors.push('周最大课时不能为空');
-  } else if (maxWeeklyHours < 1 || maxWeeklyHours > 40) {
-    errors.push('周最大课时必须在1-40之间');
+  } else if (maxWeeklyHours < VALIDATION_LIMITS.TEACHER.MAX_WEEKLY_HOURS.MIN || maxWeeklyHours > VALIDATION_LIMITS.TEACHER.MAX_WEEKLY_HOURS.MAX) {
+    errors.push(VALIDATION_LIMITS.TEACHER.MAX_WEEKLY_HOURS.MESSAGE);
   }
 
   // 验证不可用时间段（如果提供）
@@ -318,8 +319,8 @@ export const validateUpdateTeacher = (req: Request, res: Response, next: NextFun
 
   // 验证周最大课时（如果提供）
   if (maxWeeklyHours !== undefined) {
-    if (typeof maxWeeklyHours !== 'number' || maxWeeklyHours < 1 || maxWeeklyHours > 40) {
-      errors.push('周最大课时必须在1-40之间');
+    if (typeof maxWeeklyHours !== 'number' || maxWeeklyHours < VALIDATION_LIMITS.TEACHER.MAX_WEEKLY_HOURS.MIN || maxWeeklyHours > VALIDATION_LIMITS.TEACHER.MAX_WEEKLY_HOURS.MAX) {
+      errors.push(VALIDATION_LIMITS.TEACHER.MAX_WEEKLY_HOURS.MESSAGE);
     }
   }
 
@@ -341,7 +342,7 @@ export const validateUpdateTeacher = (req: Request, res: Response, next: NextFun
   next();
 };
 
-// ==================== 班级验证中间件 ====================
+    // ==================== 班级验证中间件 ====================
 
 /**
  * 验证班级创建请求数据
@@ -369,12 +370,12 @@ export const validateCreateClass = (req: Request, res: Response, next: NextFunct
 
   // 验证学年
   if (!academicYear || typeof academicYear !== 'string' || !/^\d{4}-\d{4}$/.test(academicYear)) {
-    errors.push('学年格式不正确，应为：2023-2024');
+    errors.push('学年格式不正确，应为2023-2024');
   }
 
   // 验证学期
   if (semester === undefined || typeof semester !== 'number' || ![1, 2].includes(semester)) {
-    errors.push('学期必须是1(上学期)或2(下学期)');
+    errors.push('学期必须为1（上学期）或2（下学期）');
   }
 
   // 验证固定教室ID（如果提供）
@@ -428,12 +429,12 @@ export const validateUpdateClass = (req: Request, res: Response, next: NextFunct
 
   // 验证学年（如果提供）
   if (academicYear !== undefined && (typeof academicYear !== 'string' || !/^\d{4}-\d{4}$/.test(academicYear))) {
-    errors.push('学年格式不正确，应为：2023-2024');
+    errors.push('学年格式不正确，应为2023-2024');
   }
 
   // 验证学期（如果提供）
   if (semester !== undefined && (typeof semester !== 'number' || ![1, 2].includes(semester))) {
-    errors.push('学期必须是1(上学期)或2(下学期)');
+    errors.push('学期必须为1（上学期）或2（下学期）');
   }
 
   // 验证状态（如果提供）
@@ -481,14 +482,14 @@ export const validateCreateCourse = (req: Request, res: Response, next: NextFunc
   }
 
   // 验证周课时
-  if (weeklyHours === undefined || typeof weeklyHours !== 'number' || weeklyHours < 1 || weeklyHours > 20) {
-    errors.push('周课时必须在1-20之间');
+  if (weeklyHours === undefined || typeof weeklyHours !== 'number' || !ValidationUtils.validateWeeklyHours(weeklyHours)) {
+    errors.push(ValidationUtils.getWeeklyHoursErrorMessage());
   }
 
   // 验证连排要求
   if (requiresContinuous === true) {
     if (continuousHours === undefined || typeof continuousHours !== 'number' || continuousHours < 2 || continuousHours > 8) {
-      errors.push('需要连排的课程必须设置连排课时数(2-8节)');
+      errors.push('需要连排的课程必须设置连排课时2-8');
     }
   }
 
@@ -544,8 +545,8 @@ export const validateUpdateCourse = (req: Request, res: Response, next: NextFunc
   }
 
   // 验证周课时（如果提供）
-  if (weeklyHours !== undefined && (typeof weeklyHours !== 'number' || weeklyHours < 1 || weeklyHours > 20)) {
-    errors.push('周课时必须在1-20之间');
+  if (weeklyHours !== undefined && (typeof weeklyHours !== 'number' || !ValidationUtils.validateWeeklyHours(weeklyHours))) {
+    errors.push(ValidationUtils.getWeeklyHoursErrorMessage());
   }
 
   // 验证状态（如果提供）
@@ -590,7 +591,7 @@ export const validateCreateRoom = (req: Request, res: Response, next: NextFuncti
   }
 
   // 验证教室类型
-  const validTypes = ['普通教室', '多媒体教室', '实验室', '计算机房', '语音室', '美术室', '音乐室', '舞蹈室', '体育馆', '操场', '图书馆', '会议室'];
+  const validTypes = ['普通教室', '多媒体教室', '实验教室', '计算机房', '语音教室', '美术教室', '音乐教室', '舞蹈教室', '体育教室', '操场', '图书室', '会议室'];
   if (!type || !validTypes.includes(type)) {
     errors.push('教室类型不在允许的范围内');
   }
@@ -602,7 +603,7 @@ export const validateCreateRoom = (req: Request, res: Response, next: NextFuncti
 
   // 验证楼层（如果提供）
   if (floor !== undefined && (typeof floor !== 'number' || floor < -3 || floor > 50)) {
-    errors.push('楼层必须在-3到50之间');
+    errors.push('楼层必须在-3-50之间');
   }
 
   // 验证分配班级ID（如果提供）
@@ -650,7 +651,7 @@ export const validateUpdateRoom = (req: Request, res: Response, next: NextFuncti
 
   // 验证教室类型（如果提供）
   if (type !== undefined) {
-    const validTypes = ['普通教室', '多媒体教室', '实验室', '计算机房', '语音室', '美术室', '音乐室', '舞蹈室', '体育馆', '操场', '图书馆', '会议室'];
+    const validTypes = ['普通教室', '多媒体教室', '实验教室', '计算机房', '语音教室', '美术教室', '音乐教室', '舞蹈教室', '体育教室', '操场', '图书室', '会议室'];
     if (!validTypes.includes(type)) {
       errors.push('教室类型不在允许的范围内');
     }
@@ -663,7 +664,7 @@ export const validateUpdateRoom = (req: Request, res: Response, next: NextFuncti
 
   // 验证楼层（如果提供）
   if (floor !== undefined && floor !== null && (typeof floor !== 'number' || floor < -3 || floor > 50)) {
-    errors.push('楼层必须在-3到50之间');
+    errors.push('楼层必须在-3-50之间');
   }
 
   // 验证状态（如果提供）
@@ -746,7 +747,7 @@ export const validateCreateTeachingPlan = (req: Request, res: Response, next: Ne
   if (semester === undefined || semester === null) {
     errors.push('学期不能为空');
   } else if (![1, 2].includes(semester)) {
-    errors.push('学期只能是1或2');
+    errors.push('学期只能为1（上学期）或2（下学期）');
   }
 
   // 验证课程安排
@@ -924,7 +925,7 @@ export const validateCreateSchedulingRules = (req: Request, res: Response, next:
 
   // 验证学期
   if (semester === undefined || ![1, 2].includes(semester)) {
-    errors.push('适用学期只能是1或2');
+    errors.push('适用学期只能为1（上学期）或2（下学期）');
   }
 
   // 验证时间规则
@@ -1126,11 +1127,11 @@ function validateCourseAssignment(assignment: any, index: number): string[] {
     errors.push(`${prefix} 教师ID不能为空`);
   }
 
-  // 验证每周课时数
+  // 验证每周课时
   if (assignment.weeklyHours === undefined || typeof assignment.weeklyHours !== 'number') {
     errors.push(`${prefix} 每周课时数不能为空`);
-  } else if (assignment.weeklyHours < 0|| assignment.weeklyHours > 20) {
-    errors.push(`${prefix} 每周课时数必须在0-20之间`);
+  } else if (assignment.weeklyHours < VALIDATION_LIMITS.TEACHING_PLAN.WEEKLY_HOURS.MIN || assignment.weeklyHours > VALIDATION_LIMITS.TEACHING_PLAN.WEEKLY_HOURS.MAX) {
+    errors.push(`${prefix} ${VALIDATION_LIMITS.TEACHING_PLAN.WEEKLY_HOURS.MESSAGE}`);
   }
 
   // 验证连排设置
@@ -1144,14 +1145,14 @@ function validateCourseAssignment(assignment: any, index: number): string[] {
     }
   }
 
-  // 验证时间段
+  // 验证时间
   if (assignment.preferredTimeSlots !== undefined) {
     if (!Array.isArray(assignment.preferredTimeSlots)) {
       errors.push(`${prefix} 偏好时间段必须是数组`);
     } else {
       assignment.preferredTimeSlots.forEach((slot: any, slotIndex: number) => {
         if (!validateTimeSlot(slot)) {
-          errors.push(`${prefix} 偏好时间段 ${slotIndex + 1} 格式不正确`);
+          errors.push(`${prefix} 偏好时间段${slotIndex + 1} 格式不正确`);
         }
       });
     }
@@ -1163,7 +1164,7 @@ function validateCourseAssignment(assignment: any, index: number): string[] {
     } else {
       assignment.avoidTimeSlots.forEach((slot: any, slotIndex: number) => {
         if (!validateTimeSlot(slot)) {
-          errors.push(`${prefix} 避免时间段 ${slotIndex + 1} 格式不正确`);
+          errors.push(`${prefix} 避免时间段${slotIndex + 1} 格式不正确`);
         }
       });
     }
@@ -1175,7 +1176,9 @@ function validateCourseAssignment(assignment: any, index: number): string[] {
   }
 
   return errors;
-}/**
+}
+
+/**
  * 验证时间规则数据
  * 
  * Args:
@@ -1187,7 +1190,7 @@ function validateCourseAssignment(assignment: any, index: number): string[] {
 function validateTimeRules(timeRules: any): string[] {
   const errors: string[] = [];
 
-  // 验证每日课时数
+  // 验证每日课时
   if (typeof timeRules.dailyPeriods !== 'number' || timeRules.dailyPeriods < 4 || timeRules.dailyPeriods > 12) {
     errors.push('每日课时数必须在4-12之间');
   }
@@ -1199,7 +1202,7 @@ function validateTimeRules(timeRules: any): string[] {
     errors.push('工作日必须是0-6之间的数字数组');
   }
 
-  // 验证单节课时长
+  // 验证单节课时
   if (typeof timeRules.periodDuration !== 'number' || timeRules.periodDuration < 30 || timeRules.periodDuration > 60) {
     errors.push('单节课时长必须在30-60分钟之间');
   }
@@ -1235,7 +1238,7 @@ function validateTimeRules(timeRules: any): string[] {
     } else {
       timeRules.forbiddenSlots.forEach((slot: any, index: number) => {
         if (!validateTimeSlot(slot)) {
-          errors.push(`禁用时间段 ${index + 1} 格式不正确`);
+          errors.push(`禁用时间段${index + 1} 格式不正确`);
         }
       });
     }
@@ -1352,12 +1355,12 @@ function validateFixedTimeCourse(course: any): string[] {
 
   // 验证星期
   if (typeof course.dayOfWeek !== 'number' || course.dayOfWeek < 1 || course.dayOfWeek > 7) {
-    errors.push('星期必须在1-7之间');
+    errors.push('星期必须为1-7之间的数字');
   }
 
   // 验证节次
   if (typeof course.period !== 'number' || course.period < 1 || course.period > 12) {
-    errors.push('节次必须在1-12之间');
+    errors.push('节次必须为1-12之间的数字');
   }
 
   // 验证周次类型
@@ -1469,7 +1472,7 @@ function validateCourseArrangementRules(rules: any): string[] {
     errors.push('课程分布策略只能是: balanced, concentrated, flexible');
   }
 
-  // 验证避免首末节科目
+  // 验证避免首末节课程
   if (!Array.isArray(rules.avoidFirstLastPeriod)) {
     errors.push('避免首末节科目必须是数组');
   }

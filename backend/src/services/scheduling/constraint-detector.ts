@@ -16,18 +16,18 @@ import {
 import { ISchedulingRules } from '../../models/SchedulingRules';
 
 /**
- * 约束检测器类
+ * 约束检测器�?
  * 
  * 提供各种约束检测功能，包括硬约束和软约束的验证
  */
 export class ConstraintDetector {
   private rules: ISchedulingRules;
   
-  // 新增：科目名称缓存
+  // 新增：科目名称缓�?
   private subjectNameCache: Map<string, string> = new Map();
 
   /**
-   * 构造函数
+   * 构造函�?
    * 
    * Args:
    *   rules: 排课规则配置
@@ -35,18 +35,18 @@ export class ConstraintDetector {
   constructor(rules: ISchedulingRules) {
     this.rules = rules;
     
-    // 延迟初始化科目名称缓存
+    // 延迟初始化科目名称缓�?
     this.initializeSubjectNameCache().catch(error => {
-      console.warn('科目名称缓存初始化失败:', error);
+      console.warn('科目名称缓存初始化失�?', error);
     });
   }
 
   /**
-   * 初始化科目名称缓存
+   * 初始化科目名称缓�?
    */
   private async initializeSubjectNameCache(): Promise<void> {
     try {
-      // 从数据库预加载常用科目名称
+      // 从数据库预加载常用科目名�?
       const Course = mongoose.model('Course');
       const courses = await Course.find({}).select('_id name').lean();
       
@@ -54,19 +54,19 @@ export class ConstraintDetector {
         this.subjectNameCache.set((course as any)._id.toString(), (course as any).name || '未知科目');
       }
       
-  //    console.log(`✅ 科目名称缓存初始化完成，共缓存 ${this.subjectNameCache.size} 个科目`);
+  //    console.log(`�?科目名称缓存初始化完成，共缓�?${this.subjectNameCache.size} 个科目`);
     } catch (error) {
-      console.warn('科目名称缓存初始化失败:', error);
+      console.warn('科目名称缓存初始化失�?', error);
       // 缓存初始化失败不影响主要功能
     }
   }
 
   /**
-   * 检测教师时间冲突
+   * 检测教师时间冲�?
    * 
    * Args:
    *   assignment: 新的课程安排
-   *   existingAssignments: 已有的课程安排
+   *   existingAssignments: 已有的课程安�?
    * 
    * Returns:
    *   ConflictInfo | null: 如果有冲突返回冲突信息，否则返回null
@@ -91,7 +91,7 @@ export class ConstraintDetector {
         timeSlot: assignment.timeSlot,
         conflictingVariables,
         severity: 'critical',
-        message: `教师在 ${this.formatTimeSlot(assignment.timeSlot)} 时间段有冲突安排`
+        message: `教师�?${this.formatTimeSlot(assignment.timeSlot)} 时间段有冲突安排`
       };
     }
 
@@ -99,11 +99,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测班级时间冲突
+   * 检测班级时间冲�?
    * 
    * Args:
    *   assignment: 新的课程安排
-   *   existingAssignments: 已有的课程安排
+   *   existingAssignments: 已有的课程安�?
    * 
    * Returns:
    *   ConflictInfo | null: 如果有冲突返回冲突信息，否则返回null
@@ -128,7 +128,7 @@ export class ConstraintDetector {
         timeSlot: assignment.timeSlot,
         conflictingVariables,
         severity: 'critical',
-        message: `班级在 ${this.formatTimeSlot(assignment.timeSlot)} 时间段有冲突安排`
+        message: `班级�?${this.formatTimeSlot(assignment.timeSlot)} 时间段有冲突安排`
       };
     }
 
@@ -150,7 +150,7 @@ export class ConstraintDetector {
     const { timeRules } = this.rules;
     const { timeSlot } = assignment;
 
-    // 检查是否在工作日
+    // 检查是否在工作�?
     if (!timeRules.workingDays.includes(timeSlot.dayOfWeek)) {
       return {
         constraintType: ConstraintType.HARD_TIME_FORBIDDEN,
@@ -162,14 +162,14 @@ export class ConstraintDetector {
       };
     }
 
-    // 检查是否在有效课时范围内
+    // 检查是否在有效课时范围�?
     if (timeSlot.period < 1 || timeSlot.period > timeRules.dailyPeriods) {
       return {
         constraintType: ConstraintType.HARD_TIME_FORBIDDEN,
         isHard: true,
         penalty: 1000,
         variables: [assignment.variableId],
-        message: `第${timeSlot.period}节课超出有效课时范围(1-${timeRules.dailyPeriods})`,
+        message: `�?{timeSlot.period}节课超出有效课时范围(1-${timeRules.dailyPeriods})`,
         suggestion: `请选择1-${timeRules.dailyPeriods}节课进行排课`
       };
     }
@@ -195,11 +195,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测教师工作时间约束
+   * 检测教师工作时间约�?
    * 
    * Args:
    *   teacherId: 教师ID
-   *   assignments: 该教师的所有课程安排
+   *   assignments: 该教师的所有课程安�?
    * 
    * Returns:
    *   ConstraintViolation[]: 约束违反列表
@@ -224,7 +224,7 @@ export class ConstraintDetector {
       }
     }
 
-    // 检查每日最大课时约束
+    // 检查每日最大课时约�?
     for (const [day, dayAssignments] of Array.from(dailyAssignments.entries())) {
       if (dayAssignments.length > teacherConstraints.maxDailyHours) {
         violations.push({
@@ -232,12 +232,12 @@ export class ConstraintDetector {
           isHard: false,
           penalty: (dayAssignments.length - teacherConstraints.maxDailyHours) * 50,
           variables: dayAssignments.map(a => a.variableId),
-          message: `教师星期${day}课时数(${dayAssignments.length})超过每日最大课时限制(${teacherConstraints.maxDailyHours})`,
+          message: `教师星期${day}课时�?${dayAssignments.length})超过每日最大课时限�?${teacherConstraints.maxDailyHours})`,
           suggestion: '建议调整课程分布，均衡工作量'
         });
       }
 
-      // 检查连续课时约束
+      // 检查连续课时约�?
       const continuousViolation = this.checkContinuousHoursConstraint(dayAssignments, teacherConstraints.maxContinuousHours);
       if (continuousViolation) {
         violations.push(continuousViolation);
@@ -248,11 +248,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测连续课时约束
+   * 检测连续课时约�?
    * 
    * Args:
-   *   assignments: 某天的课程安排
-   *   maxContinuous: 最大连续课时
+   *   assignments: 某天的课程安�?
+   *   maxContinuous: 最大连续课�?
    * 
    * Returns:
    *   ConstraintViolation | null: 约束违反信息
@@ -265,7 +265,7 @@ export class ConstraintDetector {
       return null;
     }
 
-    // 按课时排序
+    // 按课时排�?
     const sorted = assignments.sort((a, b) => a.timeSlot.period - b.timeSlot.period);
     
     let continuousCount = 1;
@@ -292,7 +292,7 @@ export class ConstraintDetector {
         isHard: false,
         penalty: (maxContinuousFound - maxContinuous) * 30,
         variables: violatingVariables,
-        message: `连续课时数(${maxContinuousFound})超过最大限制(${maxContinuous})`,
+        message: `连续课时�?${maxContinuousFound})超过最大限�?${maxContinuous})`,
         suggestion: '建议在连续课程之间安排休息时间'
       };
     }
@@ -301,7 +301,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测时间偏好约束
+   * 检测时间偏好约�?
    * 
    * Args:
    *   variable: 排课变量
@@ -338,11 +338,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测所有冲突
+   * 检测所有冲�?
    * 
    * Args:
    *   assignment: 新的课程安排
-   *   existingAssignments: 已有的课程安排
+   *   existingAssignments: 已有的课程安�?
    * 
    * Returns:
    *   Promise<ConflictInfo[]>: 冲突列表
@@ -353,11 +353,11 @@ export class ConstraintDetector {
   ): Promise<ConflictInfo[]> {
     const conflicts: ConflictInfo[] = [];
 
-    // 检测教师冲突
+    // 检测教师冲�?
     const teacherConflict = this.checkTeacherTimeConflict(assignment, existingAssignments);
     if (teacherConflict) conflicts.push(teacherConflict);
 
-    // 检测班级冲突
+    // 检测班级冲�?
     const classConflict = this.checkClassTimeConflict(assignment, existingAssignments);
     if (classConflict) conflicts.push(classConflict);
 
@@ -367,11 +367,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 判断两个时间段是否重叠
+   * 判断两个时间段是否重�?
    * 
    * Args:
-   *   slot1: 时间段1
-   *   slot2: 时间段2
+   *   slot1: 时间�?
+   *   slot2: 时间�?
    * 
    * Returns:
    *   boolean: 是否重叠
@@ -384,22 +384,22 @@ export class ConstraintDetector {
    * 格式化时间段显示
    * 
    * Args:
-   *   timeSlot: 时间段
+   *   timeSlot: 时间�?
    * 
    * Returns:
    *   string: 格式化的时间段字符串
    */
   private formatTimeSlot(timeSlot: TimeSlot): string {
     const dayNames = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-    return `${dayNames[timeSlot.dayOfWeek]}第${timeSlot.period}节`;
+    return `${dayNames[timeSlot.dayOfWeek]}�?{timeSlot.period}节`;
   }
 
   /**
-   * 检测科目特定约束
+   * 检测科目特定约�?
    * 
    * Args:
    *   assignment: 新的课程安排
-   *   existingAssignments: 已有的课程安排
+   *   existingAssignments: 已有的课程安�?
    * 
    * Returns:
    *   ConstraintViolation[]: 约束违反列表
@@ -414,7 +414,7 @@ export class ConstraintDetector {
       return violations;
     }
 
-    // 获取科目名称（这里需要根据实际的课程数据结构调整）
+    // 获取科目名称（这里需要根据实际的课程数据结构调整�?
     const subjectName = this.getSubjectNameSync(assignment.courseId);
     if (!subjectName) return violations;
 
@@ -425,7 +425,7 @@ export class ConstraintDetector {
     
     if (!subjectRule) return violations;
 
-    // 检查避免连续安排约束
+    // 检查避免连续安排约�?
     if (subjectRule.avoidConsecutive) {
       const consecutiveViolation = this.checkConsecutiveConstraint(
         assignment, existingAssignments, subjectRule
@@ -435,7 +435,7 @@ export class ConstraintDetector {
       }
     }
 
-    // 检查最小间隔约束
+    // 检查最小间隔约�?
     if (subjectRule.minInterval > 0) {
       const intervalViolation = this.checkMinIntervalConstraint(
         assignment, existingAssignments, subjectRule
@@ -445,7 +445,7 @@ export class ConstraintDetector {
       }
     }
 
-    // 每日最大出现次数约束已由统一的非核心课程每日限制检查处理
+    // 每日最大出现次数约束已由统一的非核心课程每日限制检查处�?
     // 无需重复检查，提高性能
 
     // 检查特殊约束（如体育课需要休息）
@@ -458,7 +458,7 @@ export class ConstraintDetector {
       }
     }
 
-    // 新增：增强的科目特定约束检测
+    // 新增：增强的科目特定约束检�?
     const enhancedViolations = this.checkEnhancedSubjectConstraints(
       assignment, existingAssignments, subjectName
     );
@@ -477,25 +477,25 @@ export class ConstraintDetector {
   ): ConstraintViolation[] {
     const violations: ConstraintViolation[] = [];
 
-    // 1. 非核心课程每日限制检测（新增）
+    // 1. 非核心课程每日限制检测（新增�?
     const dailyLimitViolation = this.checkNonCoreSubjectDailyLimit(assignment, existingAssignments);
     if (dailyLimitViolation) {
       violations.push(dailyLimitViolation);
     }
 
-    // 2. 体育课特殊约束
+    // 2. 体育课特殊约�?
     if (subjectName === '体育') {
       const peViolations = this.checkPhysicalEducationConstraints(assignment, existingAssignments);
       violations.push(...peViolations);
     }
 
-    // 3. 艺术课特殊约束
+    // 3. 艺术课特殊约�?
     if (['音乐', '美术'].includes(subjectName)) {
       const artViolations = this.checkArtSubjectConstraints(assignment, existingAssignments);
       violations.push(...artViolations);
     }
 
-    // 4. 实验课特殊约束
+    // 4. 实验课特殊约�?
     if (['物理', '化学', '生物'].includes(subjectName)) {
       const labViolations = this.checkLabSubjectConstraints(assignment, existingAssignments);
       violations.push(...labViolations);
@@ -511,7 +511,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测连续安排约束
+   * 检测连续安排约�?
    */
   private checkConsecutiveConstraint(
     assignment: CourseAssignment,
@@ -535,7 +535,7 @@ export class ConstraintDetector {
             isHard: false,
             penalty: 100,
             variables: [assignment.variableId],
-            message: `${subjectName}课不能连续安排，班级${assignment.classId}在相邻节次已有${subjectName}课`,
+            message: `${subjectName}课不能连续安排，班级${assignment.classId}在相邻节次已�?{subjectName}课`,
             suggestion: '建议调整时间安排，避免连续安排'
           };
         }
@@ -546,7 +546,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测最小间隔约束
+   * 检测最小间隔约�?
    */
   private checkMinIntervalConstraint(
     assignment: CourseAssignment,
@@ -561,7 +561,7 @@ export class ConstraintDetector {
       if (existing.classId.equals(assignment.classId) && 
           this.getSubjectNameSync(existing.courseId) === subjectName) {
         
-        // 检查间隔是否满足要求
+        // 检查间隔是否满足要�?
         if (assignment.timeSlot.dayOfWeek === existing.timeSlot.dayOfWeek) {
           const interval = Math.abs(assignment.timeSlot.period - existing.timeSlot.period);
           if (interval < minInterval) {
@@ -570,7 +570,7 @@ export class ConstraintDetector {
               isHard: false,
               penalty: 50,
               variables: [assignment.variableId],
-              message: `${subjectName}课间隔不足，需要至少${minInterval}节间隔，当前间隔${interval}节`,
+              message: `${subjectName}课间隔不足，需要至�?{minInterval}节间隔，当前间隔${interval}节`,
               suggestion: '建议增加课程间隔时间'
             };
           }
@@ -582,7 +582,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测每日最大出现次数约束
+   * 检测每日最大出现次数约�?
    */
   private checkDailyOccurrenceConstraint(
     assignment: CourseAssignment,
@@ -609,7 +609,7 @@ export class ConstraintDetector {
         isHard: false,
         penalty: 80,
         variables: [assignment.variableId],
-        message: `${subjectName}课每日最多${maxDaily}次，当前已安排${dailyCount}次`,
+        message: `${subjectName}课每日最�?{maxDaily}次，当前已安�?{dailyCount}次`,
         suggestion: '建议调整到其他日期'
       };
     }
@@ -618,7 +618,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测休息要求约束
+   * 检测休息要求约�?
    */
   private checkRestRequirementConstraint(
     assignment: CourseAssignment,
@@ -635,7 +635,7 @@ export class ConstraintDetector {
       if (existing.classId.equals(assignment.classId) && 
           this.getSubjectNameSync(existing.courseId) === subjectName) {
         
-        // 检查休息时间是否足够
+        // 检查休息时间是否足�?
         if (assignment.timeSlot.dayOfWeek === existing.timeSlot.dayOfWeek) {
           const interval = Math.abs(assignment.timeSlot.period - existing.timeSlot.period);
           if (interval < minRestPeriods + 1) { // +1 因为要包含休息的节次
@@ -644,7 +644,7 @@ export class ConstraintDetector {
               isHard: false,
               penalty: 60,
               variables: [assignment.variableId],
-              message: `${subjectName}课需要${minRestPeriods}节休息时间，当前间隔不足`,
+              message: `${subjectName}课需�?{minRestPeriods}节休息时间，当前间隔不足`,
               suggestion: '建议增加休息时间间隔'
             };
           }
@@ -669,7 +669,7 @@ export class ConstraintDetector {
       violations.push({
         constraintType: ConstraintType.SOFT_SUBJECT_CONSTRAINT,
         isHard: false,
-        penalty: 60, // 降低惩罚值，提高灵活性
+        penalty: 60, // 降低惩罚值，提高灵活�?
         variables: [assignment.variableId],
         message: '体育课不建议占用核心课程黄金时段',
         suggestion: '建议将体育课调整到非黄金时段，但允许特殊情况'
@@ -688,10 +688,10 @@ export class ConstraintDetector {
       });
     }
 
-    // 3. 同一天体育课数量约束已由统一的非核心课程每日限制检查处理
+    // 3. 同一天体育课数量约束已由统一的非核心课程每日限制检查处�?
     // 无需重复检查，提高性能
 
-    // 4. 检查体育课与理论课的间隔
+    // 4. 检查体育课与理论课的间�?
     const theoryIntervalViolation = this.checkPETheoryInterval(assignment, existingAssignments);
     if (theoryIntervalViolation) {
       violations.push(theoryIntervalViolation);
@@ -715,7 +715,7 @@ export class ConstraintDetector {
       violations.push(coreIntervalViolation);
     }
 
-    // 2. 检查艺术课的时间安排合理性
+    // 2. 检查艺术课的时间安排合理�?
     if (!this.isSuitableForArtSubject(assignment.timeSlot)) {
       violations.push({
         constraintType: ConstraintType.SOFT_SUBJECT_CONSTRAINT,
@@ -723,7 +723,7 @@ export class ConstraintDetector {
         penalty: 40,
         variables: [assignment.variableId],
         message: '艺术课时间安排不合理',
-        suggestion: '建议调整到更适合艺术创作的时段'
+        suggestion: '建议调整到更适合艺术创作的时间'
       });
     }
 
@@ -739,13 +739,13 @@ export class ConstraintDetector {
   ): ConstraintViolation[] {
     const violations: ConstraintViolation[] = [];
 
-    // 1. 检查实验课与理论课的关联性
+    // 1. 检查实验课与理论课的关联�?
     const theoryCorrelationViolation = this.checkLabTheoryCorrelation(assignment, existingAssignments);
     if (theoryCorrelationViolation) {
       violations.push(theoryCorrelationViolation);
     }
 
-    // 2. 检查实验课的时间安排合理性
+    // 2. 检查实验课的时间安排合理�?
     if (!this.isSuitableForLabSubject(assignment.timeSlot)) {
       violations.push({
         constraintType: ConstraintType.SOFT_SUBJECT_CONSTRAINT,
@@ -753,7 +753,7 @@ export class ConstraintDetector {
         penalty: 50,
         variables: [assignment.variableId],
         message: '实验课时间安排不合理',
-        suggestion: '建议调整到更适合实验操作的时段'
+        suggestion: '建议调整到更适合实验操作的时间'
       });
     }
 
@@ -761,7 +761,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测核心课程黄金时段保护
+   * 检测核心课程黄金时段保�?
    */
   private checkCoreSubjectGoldenTimeProtection(
     assignment: CourseAssignment,
@@ -790,11 +790,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测核心课程分布约束
+   * 检测核心课程分布约�?
    * 
    * Args:
    *   assignment: 新的课程安排
-   *   existingAssignments: 已有的课程安排
+   *   existingAssignments: 已有的课程安�?
    * 
    * Returns:
    *   ConstraintViolation[]: 约束违反列表
@@ -805,7 +805,7 @@ export class ConstraintDetector {
   ): ConstraintViolation[] {
     const violations: ConstraintViolation[] = [];
     
-    // 检查是否启用核心课程策略
+    // 检查是否启用核心课程策�?
     if (!this.rules.courseArrangementRules.coreSubjectStrategy?.enableCoreSubjectStrategy) {
       return violations;
     }
@@ -818,7 +818,7 @@ export class ConstraintDetector {
       return violations;
     }
 
-    // 1. 检测每日最大出现次数约束
+    // 1. 检测每日最大出现次数约�?
     const dailyOccurrenceViolation = this.checkCoreSubjectDailyOccurrence(
       assignment, existingAssignments, strategy, subjectName
     );
@@ -826,7 +826,7 @@ export class ConstraintDetector {
       violations.push(dailyOccurrenceViolation);
     }
 
-    // 2. 检测每周最少出现天数约束
+    // 2. 检测每周最少出现天数约�?
     const weeklyDistributionViolation = this.checkCoreSubjectWeeklyDistribution(
       assignment, existingAssignments, strategy, subjectName
     );
@@ -852,7 +852,7 @@ export class ConstraintDetector {
       violations.push(concentrationViolation);
     }
 
-    // 5. 检测时间偏好约束
+    // 5. 检测时间偏好约�?
     const timePreferenceViolation = this.checkCoreSubjectTimePreference(
       assignment, strategy, subjectName
     );
@@ -864,7 +864,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测核心课程每日最大出现次数约束
+   * 检测核心课程每日最大出现次数约�?
    */
   private checkCoreSubjectDailyOccurrence(
     assignment: CourseAssignment,
@@ -885,12 +885,12 @@ export class ConstraintDetector {
     
     if (dailyCount > maxDaily) {
       return {
-        constraintType: ConstraintType.HARD_CORE_SUBJECT_DISTRIBUTION, // 改为硬约束
-        isHard: true, // 改为硬约束
-        penalty: 1000, // 提高惩罚值
+        constraintType: ConstraintType.HARD_CORE_SUBJECT_DISTRIBUTION, // 改为硬约�?
+        isHard: true, // 改为硬约�?
+        penalty: 1000, // 提高惩罚�?
         variables: [assignment.variableId],
-        message: `核心课程${subjectName}每日最多${maxDaily}次，当前已安排${dailyCount}次`,
-        suggestion: `建议将${subjectName}课调整到其他日期，确保每日分布均衡`
+        message: `核心课程${subjectName}每日最�?{maxDaily}次，当前已安�?{dailyCount}次`,
+        suggestion: `建议�?{subjectName}课调整到其他日期，确保每日分布均衡`
       };
     }
     
@@ -898,7 +898,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测核心课程每周最少出现天数约束
+   * 检测核心课程每周最少出现天数约�?
    */
   private checkCoreSubjectWeeklyDistribution(
     assignment: CourseAssignment,
@@ -928,8 +928,8 @@ export class ConstraintDetector {
         isHard: false,
         penalty: 100,
         variables: [assignment.variableId],
-        message: `核心课程${subjectName}每周至少需要${minDaysPerWeek}天，当前仅${scheduledDays.size}天`,
-        suggestion: `建议将${subjectName}课分散到更多工作日，确保每周分布均衡`
+        message: `核心课程${subjectName}每周至少需�?{minDaysPerWeek}天，当前�?{scheduledDays.size}天`,
+        suggestion: `建议�?{subjectName}课分散到更多工作日，确保每周分布均衡`
       };
     }
     
@@ -949,7 +949,7 @@ export class ConstraintDetector {
     const currentDay = assignment.timeSlot.dayOfWeek;
     
     // 检查前一天和后一天是否已有该核心课程
-    const prevDay = currentDay === 1 ? 5 : currentDay - 1; // 假设周一到周五
+    const prevDay = currentDay === 1 ? 5 : currentDay - 1; // 假设周一到周�?
     const nextDay = currentDay === 5 ? 1 : currentDay + 1;
     
     let hasPrevDay = false;
@@ -969,12 +969,12 @@ export class ConstraintDetector {
     
     if (hasPrevDay || hasNextDay) {
       return {
-        constraintType: ConstraintType.HARD_CORE_SUBJECT_DISTRIBUTION, // 改为硬约束
-        isHard: true, // 改为硬约束
-        penalty: 1000, // 提高惩罚值
+        constraintType: ConstraintType.HARD_CORE_SUBJECT_DISTRIBUTION, // 改为硬约�?
+        isHard: true, // 改为硬约�?
+        penalty: 1000, // 提高惩罚�?
         variables: [assignment.variableId],
         message: `核心课程${subjectName}不能连续天安排，当前与相邻天冲突`,
-        suggestion: `建议将${subjectName}课调整到其他日期，避免连续天安排`
+        suggestion: `建议�?{subjectName}课调整到其他日期，避免连续天安排`
       };
     }
     
@@ -993,11 +993,11 @@ export class ConstraintDetector {
     const maxConcentration = strategy.maxConcentration;
     const classId = assignment.classId;
     
-    // 统计连续安排的天数
+    // 统计连续安排的天�?
     let maxConsecutiveDays = 1;
     let currentConsecutiveDays = 1;
     
-    // 按天排序，检查连续安排
+    // 按天排序，检查连续安�?
     const scheduledDays = new Set<number>();
     for (const [_, existing] of Array.from(existingAssignments.entries())) {
       if (existing.classId.equals(classId) && 
@@ -1025,7 +1025,7 @@ export class ConstraintDetector {
         penalty: 90,
         variables: [assignment.variableId],
         message: `核心课程${subjectName}连续安排天数(${maxConsecutiveDays})超过限制(${maxConcentration})`,
-        suggestion: `建议将${subjectName}课分散安排，避免过度集中`
+        suggestion: `建议�?{subjectName}课分散安排，避免过度集中`
       };
     }
     
@@ -1033,7 +1033,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测核心课程时间偏好约束
+   * 检测核心课程时间偏好约�?
    */
   private checkCoreSubjectTimePreference(
     assignment: CourseAssignment,
@@ -1046,16 +1046,16 @@ export class ConstraintDetector {
     // 检查是否在避免时间段（硬约束）
     if (avoidTimeSlots && avoidTimeSlots.includes(currentPeriod)) {
       return {
-        constraintType: ConstraintType.HARD_CORE_SUBJECT_DISTRIBUTION, // 改为硬约束
-        isHard: true, // 改为硬约束
-        penalty: 1000, // 提高惩罚值
+        constraintType: ConstraintType.HARD_CORE_SUBJECT_DISTRIBUTION, // 改为硬约�?
+        isHard: true, // 改为硬约�?
+        penalty: 1000, // 提高惩罚�?
         variables: [assignment.variableId],
-        message: `核心课程${subjectName}不能在${currentPeriod}节安排，该时段被禁止`,
+        message: `核心课程${subjectName}不能�?{currentPeriod}节安排，该时段被禁止`,
         suggestion: `请选择其他时段安排${subjectName}课`
       };
     }
     
-    // 检查是否在偏好时间段（软约束，保持原样）
+    // 检查是否在偏好时间段（软约束，保持原样�?
     if (preferredTimeSlots && preferredTimeSlots.length > 0 && preferredTimeSlots.includes(currentPeriod)) {
       return {
         constraintType: ConstraintType.SOFT_CORE_SUBJECT_DISTRIBUTION,
@@ -1071,11 +1071,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测核心课程整体分布质量
+   * 检测核心课程整体分布质�?
    * 
    * Args:
    *   classId: 班级ID
-   *   existingAssignments: 已有的课程安排
+   *   existingAssignments: 已有的课程安�?
    * 
    * Returns:
    *   ConstraintViolation[]: 分布质量约束违反列表
@@ -1092,7 +1092,7 @@ export class ConstraintDetector {
 
     const strategy = this.rules.courseArrangementRules.coreSubjectStrategy;
     
-    // 按科目统计分布情况
+    // 按科目统计分布情�?
     for (const coreSubject of strategy.coreSubjects) {
       const subjectViolations = this.analyzeCoreSubjectDistribution(
         classId, existingAssignments, strategy, coreSubject
@@ -1104,7 +1104,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 分析单个核心课程的分布情况
+   * 分析单个核心课程的分布情�?
    */
   private analyzeCoreSubjectDistribution(
     classId: mongoose.Types.ObjectId,
@@ -1114,7 +1114,7 @@ export class ConstraintDetector {
   ): ConstraintViolation[] {
     const violations: ConstraintViolation[] = [];
     
-    // 统计每周各天的课程数量
+    // 统计每周各天的课程数�?
     const dailyCounts = new Map<number, number>();
     const workingDays = this.rules.timeRules.workingDays;
     
@@ -1144,7 +1144,7 @@ export class ConstraintDetector {
           isHard: false,
           penalty: 70,
           variables: [], // 这里需要具体的变量ID
-          message: `核心课程${subjectName}分布不均匀，最多${maxCount}次/天，最少${minCount}次/天`,
+          message: `核心课程${subjectName}分布不均匀，最�?{maxCount}�?天，最�?{minCount}�?天`,
           suggestion: `建议调整${subjectName}课安排，确保每周分布更加均匀`
         });
       }
@@ -1154,7 +1154,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 判断是否为核心课程
+   * 判断是否为核心课�?
    */
   private isCoreSubject(subjectName: string): boolean {
     const coreSubjects = ['语文', '数学', '英语', '物理', '化学', '生物'];
@@ -1162,7 +1162,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检测非核心课程每日限制约束（硬约束）
+   * 检测非核心课程每日限制约束（硬约束�?
    * 
    * Args:
    *   assignment: 当前课程安排
@@ -1180,7 +1180,7 @@ export class ConstraintDetector {
       return null;
     }
 
-    // 跳过核心课程检查
+    // 跳过核心课程检�?
     if (this.isCoreSubject(subjectName)) {
       return null;
     }
@@ -1198,15 +1198,15 @@ export class ConstraintDetector {
       }
     }
 
-    // 非核心课程每日最多1节（硬约束）
+    // 非核心课程每日最�?节（硬约束）
     if (dailyCount > 1) {
       return {
         constraintType: ConstraintType.HARD_SUBJECT_CONSTRAINT,
         isHard: true,
         penalty: 1000, // 恢复硬约束的惩罚分数
         variables: [assignment.variableId],
-        message: `非核心课程 ${subjectName} 在同一天安排了 ${dailyCount} 节课，超过每日限制`,
-        suggestion: `必须将 ${subjectName} 安排到其他天，每日最多1节`
+        message: `非核心课�?${subjectName} 在同一天安排了 ${dailyCount} 节课，超过每日限制`,
+        suggestion: `必须�?${subjectName} 安排到其他天，每日最�?节`
       };
     }
 
@@ -1214,11 +1214,11 @@ export class ConstraintDetector {
   }
 
   /**
-   * 判断是否为核心课程黄金时段
+   * 判断是否为核心课程黄金时�?
    */
   private isGoldenTimeForCoreSubjects(timeSlot: TimeSlot): boolean {
-    return (timeSlot.period >= 1 && timeSlot.period <= 4) || // 上午1-4节
-           (timeSlot.period >= 5 && timeSlot.period <= 6);   // 下午5-6节
+    return (timeSlot.period >= 1 && timeSlot.period <= 4) || // 上午1-4�?
+           (timeSlot.period >= 5 && timeSlot.period <= 6);   // 下午5-6�?
   }
 
   /**
@@ -1228,7 +1228,7 @@ export class ConstraintDetector {
     assignment: CourseAssignment,
     existingAssignments: Map<string, CourseAssignment>
   ): boolean {
-    // 检查同一天相邻节次是否有体育课
+    // 检查同一天相邻节次是否有体育�?
     for (const [_, existing] of Array.from(existingAssignments.entries())) {
       if (existing.classId.equals(assignment.classId) && 
           this.getSubjectNameSync(existing.courseId) === '体育' &&
@@ -1241,32 +1241,32 @@ export class ConstraintDetector {
   }
 
   /**
-   * 判断是否适合连排体育课
+   * 判断是否适合连排体育�?
    */
   private isSuitableForContinuousPE(timeSlot: TimeSlot): boolean {
-    // 连排体育课最佳时段：上午3-4节，下午5-6节
+    // 连排体育课最佳时段：上午3-4节，下午5-6�?
     return (timeSlot.period >= 3 && timeSlot.period <= 4) || 
            (timeSlot.period >= 5 && timeSlot.period <= 6);
   }
 
   /**
-   * 判断是否适合艺术课
+   * 判断是否适合艺术�?
    */
   private isSuitableForArtSubject(timeSlot: TimeSlot): boolean {
-    // 艺术课最佳时段：上午3-4节，下午5-6节
+    // 艺术课最佳时段：上午3-4节，下午5-6�?
     return (timeSlot.period >= 3 && timeSlot.period <= 6);
   }
 
   /**
-   * 判断是否适合实验课
+   * 判断是否适合实验�?
    */
   private isSuitableForLabSubject(timeSlot: TimeSlot): boolean {
-    // 实验课最佳时段：上午2-4节，下午5节
+    // 实验课最佳时段：上午2-4节，下午5�?
     return (timeSlot.period >= 2 && timeSlot.period <= 4) || timeSlot.period === 5;
   }
 
   /**
-   * 检查体育课与理论课的间隔
+   * 检查体育课与理论课的间�?
    */
   private checkPETheoryInterval(
     assignment: CourseAssignment,
@@ -1329,7 +1329,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 检查实验课与理论课的关联性
+   * 检查实验课与理论课的关联�?
    */
   private checkLabTheoryCorrelation(
     assignment: CourseAssignment,
@@ -1360,7 +1360,7 @@ export class ConstraintDetector {
         penalty: 60,
         variables: [assignment.variableId],
         message: `实验课应在对应理论课之后安排`,
-        suggestion: `建议先安排${theorySubject}理论课，再安排${subjectName}实验课`
+        suggestion: `建议先安�?{theorySubject}理论课，再安�?{subjectName}实验课`
       };
     }
     
@@ -1368,7 +1368,7 @@ export class ConstraintDetector {
   }
 
   /**
-   * 获取实验课对应的理论课
+   * 获取实验课对应的理论�?
    */
   private getTheorySubjectForLab(labSubject: string): string | null {
     const labTheoryMap: { [key: string]: string } = {
@@ -1402,10 +1402,10 @@ export class ConstraintDetector {
   }
 
   /**
-   * 同步版本的科目名称获取（用于性能关键场景）
+   * 同步版本的科目名称获取（用于性能关键场景�?
    */
   public getSubjectNameSync(courseId: mongoose.Types.ObjectId): string | null {
-    // 如果科目名称缓存存在，直接返回
+    // 如果科目名称缓存存在，直接返�?
     if (this.subjectNameCache && this.subjectNameCache.has(courseId.toString())) {
       return this.subjectNameCache.get(courseId.toString())!;
     }
@@ -1415,10 +1415,10 @@ export class ConstraintDetector {
 
 
   /**
-   * 检测同一天体育课数量约束（已废弃）
+   * 检测同一天体育课数量约束（已废弃�?
    * 
    * @deprecated 已废弃，统一使用 checkNonCoreSubjectDailyLimit 方法
-   * 该方法已被移除，避免重复检查
+   * 该方法已被移除，避免重复检�?
    */
 }
 // ... existing code ...
@@ -1427,11 +1427,11 @@ export class ConstraintDetector {
  * 约束权重配置
  */
 export interface ConstraintWeights {
-  teacherWorkloadBalance: number;      // 教师工作量平衡权重
+  teacherWorkloadBalance: number;      // 教师工作量平衡权�?
   coreSubjectDistribution: number;     // 核心课程分布权重
   subjectSpecificConstraints: number;  // 科目特定约束权重
   timePreference: number;              // 时间偏好权重
-  continuousCourse: number;            // 连堂课权重
+  continuousCourse: number;            // 连堂课权�?
 }
 
 /**
@@ -1439,8 +1439,8 @@ export interface ConstraintWeights {
  */
 export interface ScheduleQualityResult {
   totalScore: number;                  // 总分
-  hardConstraintScore: number;         // 硬约束得分
-  softConstraintScore: number;         // 软约束得分
+  hardConstraintScore: number;         // 硬约束得�?
+  softConstraintScore: number;         // 软约束得�?
   constraintViolations: ConstraintViolation[]; // 约束违反列表
   suggestions: string[];               // 改进建议
 }
@@ -1500,9 +1500,9 @@ export class EnhancedConstraintDetector extends ConstraintDetector {
   private checkHardConstraints(assignments: Map<string, CourseAssignment>): ConstraintViolation[] {
     const violations: ConstraintViolation[] = [];
     
-    // 检查每个分配的硬约束
+    // 检查每个分配的硬约�?
     for (const assignment of assignments.values()) {
-      // 使用现有的硬约束检测方法
+      // 使用现有的硬约束检测方�?
       const teacherConflict = this.checkTeacherTimeConflict(assignment, assignments);
       const classConflict = this.checkClassTimeConflict(assignment, assignments);
       const forbiddenTime = this.checkForbiddenTimeSlot(assignment);
@@ -1561,7 +1561,7 @@ export class EnhancedConstraintDetector extends ConstraintDetector {
       violations.push(...workloadViolations);
     }
     
-    // 检查核心课程分布约束
+    // 检查核心课程分布约�?
     for (const assignment of assignments.values()) {
       const coreViolations = this.checkCoreSubjectDistributionConstraints(assignment, assignments);
       violations.push(...coreViolations);
@@ -1571,19 +1571,19 @@ export class EnhancedConstraintDetector extends ConstraintDetector {
   }
 
   /**
-   * 计算硬约束得分
+   * 计算硬约束得�?
    */
   private calculateHardConstraintScore(violations: ConstraintViolation[]): number {
     const hardViolations = violations.filter(v => v.isHard);
     if (hardViolations.length === 0) return 100;
     
-    // 硬约束违反直接扣分
+    // 硬约束违反直接扣�?
     const totalPenalty = hardViolations.reduce((sum, v) => sum + v.penalty, 0);
     return Math.max(0, 100 - totalPenalty / 10);
   }
 
   /**
-   * 计算软约束得分
+   * 计算软约束得�?
    */
   private calculateSoftConstraintScore(violations: ConstraintViolation[]): number {
     const softViolations = violations.filter(v => !v.isHard);

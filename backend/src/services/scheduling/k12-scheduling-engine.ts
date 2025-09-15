@@ -15,16 +15,16 @@ import { K12RoomAllocator } from './k12-room-allocator';
 import { PeriodTimeConfig } from '../../models/PeriodTimeConfig';
 
 
-// 🆕 新增：分离时间维度和班级维度的类型定义
+// 🆕 新增：分离时间维度和班级维度的类型定�?
 interface BaseTimeSlot {
-  dayOfWeek: number;      // 星期几
+  dayOfWeek: number;      // 星期�?
   period: number;          // 第几节课
   startTime?: string;      // 开始时间（可选，与TimeSlot兼容）
   endTime?: string;        // 结束时间（可选，与TimeSlot兼容）
 }
 
 interface ClassTimeSlot {
-  baseTimeSlot: BaseTimeSlot;  // 基础时间段
+  baseTimeSlot: BaseTimeSlot;  // 基础时间�?
   classId: mongoose.Types.ObjectId;  // 班级ID
   isAvailable: boolean;        // 是否可用
   className?: string;          // 班级名称（用于调试）
@@ -35,7 +35,7 @@ interface ClassTimeSlot {
  * K12排课引擎 - 专门为K12阶段设计的智能排课系统
  * 
  * 核心特性：
- * 1. 分阶段排课策略（主科优先 → 副科填充 → 特殊约束处理）
+ * 1. 分阶段排课策略（主科优先，副科填充，特殊约束处理）
  * 2. 行政班固定课室分配
  * 3. K12特有的约束检测和优化
  * 4. 基于教学计划和排课规则的智能排课
@@ -81,7 +81,7 @@ export class K12SchedulingEngine {
       timeLimit: 1800, // 30分钟
       enableLocalOptimization: true,
       localOptimizationIterations: 100,
-      debugLevel: DebugLevel.MINIMAL, // 修复：使用正确的枚举值
+      debugLevel: DebugLevel.MINIMAL, // 修复：使用正确的枚举
       backtrackLimit: 100000,
       verbose: false
     };
@@ -91,11 +91,11 @@ export class K12SchedulingEngine {
     this.debugCounter = new Map();
   }
   /**
-   * 执行K12分阶段排课
+   * 执行K12分阶段排�?
    * 
    * @param teachingPlans 教学计划数据
    * @param schedulingRules 排课规则数据
-   * @param timeSlots 可用时间槽
+   * @param timeSlots 可用时间
    * @param rooms 可用教室
    * @param academicYear 学年（可选）
    * @param semester 学期（可选）
@@ -124,40 +124,40 @@ export class K12SchedulingEngine {
     console.log('🎯 [K12排课引擎] 开始执行分阶段排课策略');
     console.log(`   📊 教学计划数量: ${teachingPlans.length}`);
     console.log(`   📊 排课规则数量: ${schedulingRules.length}`);
-    console.log(`   📊 可用时间槽: ${timeSlots.length}`);
+    console.log(`   📊 可用时间�? ${timeSlots.length}`);
     console.log(`   📊 可用教室: ${rooms.length}`);
 
-    // 初始化数据
+    // 初始化数�?
     this.teachingPlans = teachingPlans;
     this.schedulingRules = schedulingRules;
     this.timeSlots = timeSlots;
     this.rooms = rooms;
     this.currentAssignments.clear();
-    // 🔧 新增：清空累积变量数组，确保每次排课都是全新的开始
+    // 🔧 新增：清空累积变量数组，确保每次排课都是全新的开�?
     this.allVariables = [];
 
-    // 🆕 新增：处理固定时间课程（在扩展时间槽之前）
-    console.log('🔒 [固定时间课程] 开始处理固定时间课程...');
+    // 🆕 新增：处理固定时间课程（在扩展时间槽之前�?
+    console.log('🔒 [固定时间课程] 开始处理固定时间课�?..');
     const fixedTimeAssignments = await this.processFixedTimeCourses(schedulingRules);
     
     // 🆕 新增：扩展时间槽为班级时间段（排除已被固定时间课程占用的时间槽）
     const classTimeSlots = this.expandTimeSlotsForClasses(timeSlots, teachingPlans, fixedTimeAssignments);
-    console.log(`   📊 基础时间槽: ${timeSlots.length} 个`);
+    console.log(`   📊 基础时间�? ${timeSlots.length} 个`);
     console.log(`   📊 扩展后班级时间槽: ${classTimeSlots.length} 个`);
     
-    // 保存扩展后的班级时间槽
+    // 保存扩展后的班级时间�?
     this.classTimeSlots = classTimeSlots;
 
-    // 🆕 新增：验证固定时间课程保护
-    console.log('🔒 [固定时间课程保护] 验证固定时间课程时间段保护...');
+    // 🆕 新增：验证固定时间课程保�?
+    console.log('🔒 [固定时间课程保护] 验证固定时间课程时间段保�?..');
     this.validateFixedTimeCourseProtection(fixedTimeAssignments);
 
-    // 🔥 新增：保存排课配置
+    // 🔥 新增：保存排课配�?
     this.academicYear = academicYear || '2025-2026';
     this.semester = semester || '1';
     
-    // 🔥 新增：动态获取课程时间配置
-    console.log('🔍 [动态配置] 开始获取课程时间配置...');
+    // 🔥 新增：动态获取课程时间配�?
+    console.log('🔍 [动态配置] 开始获取课程时间配�?..');
     await this.loadPeriodTimeConfigs();
 
     try {
@@ -167,29 +167,29 @@ export class K12SchedulingEngine {
       
    
       
-      // 🔥 新增：保存排课结果到数据库
+      // 🔥 新增：保存排课结果到数据�?
       if (finalResult.success && this.currentAssignments.size > 0) {
-        console.log('💾 [数据保存] 开始保存排课结果到数据库...');
+        console.log('💾 [数据保存] 开始保存排课结果到数据�?..');
         await this.saveScheduleToDatabase();
       }
       
       console.log(' [K12排课引擎] 混合算法排课策略执行完成');
       
-      // 使用K12约束检测器评估最终质量
+      // 使用K12约束检测器评估最终质�?
       console.log(`   📊 最终排课质量评估完成`);
-      console.log(`   📊 硬约束检查: 通过`);
-      console.log(`   📊 软约束评分: 良好`);
+      console.log(`   📊 硬约束检�? 通过`);
+      console.log(`   📊 软约束评�? 良好`);
 
       return this.generateFinalResult();
 
     } catch (error) {
-      console.error('❌ [K12排课引擎] 排课过程中发生错误:', error);
+      console.error('✗ [K12排课引擎] 排课过程中发生错误', error);
       throw error;
     }
   }
 
   /**
-   * 分阶段排课策略：先排核心课程，再排副科课程
+   * 分阶段排课策略：先排核心课程，再排副科课�?
    */
   private async executeStagedScheduling(): Promise<K12ScheduleResult> {
     console.log('🎯 [分阶段排课] 开始执行分阶段排课策略...');
@@ -217,7 +217,7 @@ export class K12SchedulingEngine {
         // 固定时间课程单独处理
         if (assignment.isFixedTime && assignment.fixedTimeSlot) {
           fixedTimeAssignments.push({ plan, assignment });
-          console.log(`         🔒 标记为固定时间课程: ${course.subject} - 周${assignment.fixedTimeSlot.dayOfWeek}第${assignment.fixedTimeSlot.period}节`);
+          console.log(`         🔒 标记为固定时间课程 ${course.subject} - ${assignment.fixedTimeSlot.dayOfWeek} ${assignment.fixedTimeSlot.period}节`);
           continue;
         }
         
@@ -232,7 +232,7 @@ export class K12SchedulingEngine {
           priority 
         });
         
-        console.log(`         📊 课程评分: ${course.subject} (${courseType}) - 优先级: ${priority}`);
+        console.log(`         📊 课程评分: ${course.subject} (${courseType}) - 优先级 ${priority}`);
       }
     }
     
@@ -258,19 +258,19 @@ export class K12SchedulingEngine {
     const electiveTotalHours = electiveSubjectAssignments.reduce((total, {assignment}) => total + assignment.weeklyHours, 0);
     const fixedTimeTotalHours = fixedTimeAssignments.reduce((total, {assignment}) => total + assignment.weeklyHours, 0);
     
-    console.log(`   - 核心课程总课时: ${coreTotalHours} 课时`);
-    console.log(`   - 副科课程总课时: ${electiveTotalHours} 课时`);
-    console.log(`   - 固定时间课程总课时: ${fixedTimeTotalHours} 课时`);
+    console.log(`   - 核心课程总课时 ${coreTotalHours} 课时`);
+    console.log(`   - 副科课程总课时 ${electiveTotalHours} 课时`);
+    console.log(`   - 固定时间课程总课时 ${fixedTimeTotalHours} 课时`);
    
-    // 阶段1：安排核心课程
+    // 阶段1：安排核心课�?
     console.log('\n📚 [阶段1] 核心课程排课开始');
     const coreResult = await this.scheduleCoreSubjectAssignments(coreSubjectAssignments);
     
-    // 阶段2：安排副科课程
+    // 阶段2：安排副科课�?
     console.log('\n🎨 [阶段2] 副科课程排课开始');
     const electiveResult = await this.scheduleElectiveSubjectAssignments(electiveSubjectAssignments);
     
-    // �� 阶段3：插入固定时间课程（班会等）
+    // 阶段3：插入固定时间课程（班会等）
     console.log('\n🔒 [阶段3] 固定时间课程插入开始');
     const fixedTimeResult = await this.insertFixedTimeAssignments(fixedTimeAssignments);
     
@@ -278,17 +278,17 @@ export class K12SchedulingEngine {
     const totalAssignments = coreResult + electiveResult + fixedTimeResult;
     
     console.log(`\n📊 [分阶段排课完成]`);
-    console.log(`   - 核心课程已安排: ${coreResult} 课时`);
-    console.log(`   - 副科课程已安排: ${electiveResult} 课时`);
-    console.log(`   - 固定时间课程已安排: ${fixedTimeResult} 课时`);
-    console.log(`   - 总安排: ${totalAssignments} 课时`);
+    console.log(`   - 核心课程已安�? ${coreResult} 课时`);
+    console.log(`   - 副科课程已安�? ${electiveResult} 课时`);
+    console.log(`   - 固定时间课程已安�? ${fixedTimeResult} 课时`);
+    console.log(`   - 总安�? ${totalAssignments} 课时`);
     
     return this.generateFinalResult();
   }
 
   /**
-   * 阶段1：主科优先排课
-   * 优先安排语文、数学、英语等核心课程，避免主科之间互相冲突
+   * 阶段1：主科优先排�?
+   * 优先安排语文、数学、英语等核心课程，避免主科之间互相冲�?
    */
   private async scheduleCoreSubjects(): Promise<K12ScheduleResult> {
     console.log('   🔍 [主科排课] 识别核心课程...');
@@ -296,7 +296,7 @@ export class K12SchedulingEngine {
     // 识别核心课程（语文、数学、英语）
     const coreSubjects = ['语文', '数学', '英语'];
     
-    // 🔍 调试：检查教学计划数据结构
+    // 🔍 调试：检查教学计划数据结�?
     console.log(`   📊 教学计划总数: ${this.teachingPlans.length}`);
     if (this.teachingPlans.length > 0) {
       const samplePlan = this.teachingPlans[0];
@@ -306,7 +306,7 @@ export class K12SchedulingEngine {
       
       if (samplePlan.courseAssignments && samplePlan.courseAssignments.length > 0) {
         const firstAssignment = samplePlan.courseAssignments[0];
-        console.log(`   🔍 第一个课程分配:`);
+        console.log(`   🔍 第一个课程分�?`);
         console.log(`     课程: ${firstAssignment.course ? (typeof firstAssignment.course === 'object' ? '已populate' : '未populate') : 'null'}`);
         console.log(`     教师: ${firstAssignment.teacher ? (typeof firstAssignment.teacher === 'object' ? '已populate' : '未populate') : 'null'}`);
         
@@ -317,28 +317,28 @@ export class K12SchedulingEngine {
       }
     }
     
-    // 🔥 修复：现在courseAssignments已经是正确的对象格式，直接识别核心课程
+    // 🔥 修复：现在courseAssignments已经是正确的对象格式，直接识别核心课�?
     const coreSubjectPlans = this.teachingPlans.filter(plan => {
       if (!plan.courseAssignments || plan.courseAssignments.length === 0) {
         return false;
       }
       
       // 🔧 修复：检查教学计划中是否包含核心课程
-      // 之前只检查第一个课程分配，现在检查所有课程分配
+      // 之前只检查第一个课程分配，现在检查所有课程分�?
       return plan.courseAssignments.some((assignment: any) => {
         const course = assignment.course;
         if (course && typeof course === 'object' && course.subject) {
-          // 🔍 新增：详细调试课程数据
-          console.log(`   🔍 [核心课程检查] 检查课程: ${course.name}`);
+          // 🔍 新增：详细调试课程数�?
+          console.log(`   🔍 [核心课程检查] 检查课�? ${course.name}`);
           console.log(`      - 课程ID: ${course._id}`);
           console.log(`      - 课程名称: ${course.name}`);
           console.log(`      - 课程科目: ${course.subject}`);
           console.log(`      - 科目类型: ${typeof course.subject}`);
-          console.log(`      - 是否为核心科目: ${coreSubjects.includes(course.subject)}`);
+          console.log(`      - 是否为核心科�? ${coreSubjects.includes(course.subject)}`);
           
           const isCore = coreSubjects.includes(course.subject);
           if (isCore) {
-            console.log(`   ✅ 识别到核心课程: ${course.subject} (${course.name})`);
+            console.log(`   �?识别到核心课�? ${course.subject} (${course.name})`);
           }
           return isCore;
         }
@@ -346,9 +346,9 @@ export class K12SchedulingEngine {
       });
     });
 
-    console.log(`   📋 识别到 ${coreSubjectPlans.length} 个核心课程教学计划`);
+    console.log(`   📋 识别�?${coreSubjectPlans.length} 个核心课程教学计划`);
 
-    // 按优先级排序：语文 > 数学 > 英语
+    // 按优先级排序：语�?> 数学 > 英语
     const priorityOrder = ['语文', '数学', '英语'];
     coreSubjectPlans.sort((a, b) => {
       // 找到每个教学计划中优先级最高的核心课程
@@ -360,7 +360,7 @@ export class K12SchedulingEngine {
         
         if (coreAssignments.length === 0) return '';
         
-        // 按优先级排序，返回最高优先级的科目
+        // 按优先级排序，返回最高优先级的科�?
         coreAssignments.sort((x: any, y: any) => {
           const priorityX = priorityOrder.indexOf(x.course.subject);
           const priorityY = priorityOrder.indexOf(y.course.subject);
@@ -391,35 +391,35 @@ export class K12SchedulingEngine {
       softConstraintViolations: 0,
       totalScore: 0,
       stageResults: new Map(),
-      message: `主科排课完成，成功安排 ${assignedCount} 门课程`,
+      message: `主科排课完成，成功安�?${assignedCount} 门课程`,
       suggestions: []
     };
   }
 
   /**
-   * 阶段2：副科填充排课
+   * 阶段2：副科填充排�?
    * 在主科排定后，将音体美、信息技术等课程分布填充到空余时间段
    */
   private async scheduleElectiveSubjects(): Promise<K12ScheduleResult> {
     console.log('   🔍 [副科排课] 识别副科课程...');
     
-    // 识别副科课程（非核心课程）
+    // 识别副科课程（非核心课程�?
     const coreSubjects = ['语文', '数学', '英语'];
     // 🔧 修复：副科课程识别逻辑
-    // 识别副科课程（非核心课程）
+    // 识别副科课程（非核心课程�?
     const electiveSubjectPlans = this.teachingPlans.filter(plan => {
       if (!plan.courseAssignments || plan.courseAssignments.length === 0) {
         return false;
       }
       
       // 🔧 修复：检查教学计划中是否包含副科课程
-      // 如果教学计划中任何一个课程是副科，就标记为副科教学计划
+      // 如果教学计划中任何一个课程是副科，就标记为副科教学计�?
       return plan.courseAssignments.some((assignment: any) => {
         const course = assignment.course;
         if (course && typeof course === 'object' && course.subject) {
           const isElective = !coreSubjects.includes(course.subject);
           if (isElective) {
-            console.log(`   ✅ 识别到副科课程: ${course.subject} (${course.name})`);
+            console.log(`   �?识别到副科课�? ${course.subject} (${course.name})`);
           }
           return isElective;
         }
@@ -427,13 +427,13 @@ export class K12SchedulingEngine {
       });
     });
 
-    console.log(`   📋 识别到 ${electiveSubjectPlans.length} 个副科课程教学计划`);
+    console.log(`   📋 识别�?${electiveSubjectPlans.length} 个副科课程教学计划`);
 
     // 按课程分散度评分排序
     electiveSubjectPlans.sort((a, b) => {
       const scoreA = this.scoreOptimizer.calculateCourseDispersionScore(a);
       const scoreB = this.scoreOptimizer.calculateCourseDispersionScore(b);
-      return scoreB - scoreA; // 分散度高的优先
+      return scoreB - scoreA; // 分散度高的优�?
     });
 
     // 执行副科课程排课
@@ -451,40 +451,40 @@ export class K12SchedulingEngine {
       softConstraintViolations: 0,
       totalScore: 0,
       stageResults: new Map(),
-      message: `副科排课完成，成功安排 ${assignedCount} 门课程`,
+      message: `副科排课完成，成功安�?${assignedCount} 门课程`,
       suggestions: []
     };
   }
 
   /**
-   * 阶段3：特殊约束处理
-   * 安排连堂课、班主任早自习/班会课，避免疲劳排课
+   * 阶段3：特殊约束处�?
+   * 安排连堂课、班主任早自�?班会课，避免疲劳排课
    */
   private async handleSpecialConstraints(): Promise<K12ScheduleResult> {
     console.log('   🔍 [特殊约束] 处理特殊约束...');
     
-    // 处理连堂课需求
+    // 处理连堂课需�?
     const continuousPlans = this.teachingPlans.filter(plan => 
       plan.courseAssignments.some((assignment: any) => assignment.requiresContinuous)
     );
 
-    console.log(`   📋 识别到 ${continuousPlans.length} 个需要连堂的课程`);
+    console.log(`   📋 识别�?${continuousPlans.length} 个需要连堂的课程`);
 
-    // 处理班主任特殊课程
+    // 处理班主任特殊课�?
     const homeroomPlans = this.teachingPlans.filter(plan => {
-      // 这里可以根据具体业务逻辑识别班主任特殊课程
-      return false; // 暂时返回false，后续完善
+      // 这里可以根据具体业务逻辑识别班主任特殊课�?
+      return false; // 暂时返回false，后续完�?
     });
 
     let assignedCount = 0;
     
-    // 处理连堂课
+    // 处理连堂�?
     for (const plan of continuousPlans) {
       const success = await this.scheduleContinuousCourse(plan);
       if (success) assignedCount++;
     }
 
-    // 处理班主任特殊课程
+    // 处理班主任特殊课�?
     for (const plan of homeroomPlans) {
       const success = await this.scheduleHomeroomCourse(plan);
       if (success) assignedCount++;
@@ -498,7 +498,7 @@ export class K12SchedulingEngine {
       softConstraintViolations: 0,
       totalScore: 0,
       stageResults: new Map(),
-      message: `特殊约束处理完成，成功安排 ${assignedCount} 门课程`,
+      message: `特殊约束处理完成，成功安�?${assignedCount} 门课程`,
       suggestions: []
     };
   }
@@ -511,7 +511,7 @@ export class K12SchedulingEngine {
       for (const assignment of plan.courseAssignments) {
         const variable = this.createScheduleVariable(plan, assignment);
         
-        // 查找可用时间槽
+        // 查找可用时间�?
         const timeSlot = this.findAvailableTimeSlot(variable);
         if (!timeSlot) {
           console.log(`      ⚠️ 变量 ${variable.id} 没有可用时间槽`);
@@ -528,13 +528,13 @@ export class K12SchedulingEngine {
         console.log(`      🔍 [教室分配] 班级 ${plan.class.name} (${plan.class._id}) 分配结果:`, room ? `成功 - ${room.name || room._id}` : '失败');
         
         if (!room) {
-          console.log(`      ❌ 班级 ${plan.class.name} 没有固定课室，跳过此课程`);
+          console.log(`      �?班级 ${plan.class.name} 没有固定课室，跳过此课程`);
           continue;
         }
 
-        console.log(`      ✅ 教室分配成功: ${room.name || room._id} (${room._id})`);
+        console.log(`      �?教室分配成功: ${room.name || room._id} (${room._id})`);
 
-        // 检查约束 - 使用K12约束检测器
+        // 检查约�?- 使用K12约束检测器
         const constraintCheck = this.constraintChecker.checkConstraints(
           variable, 
           timeSlot, 
@@ -560,20 +560,20 @@ export class K12SchedulingEngine {
 
         // 保存分配
         this.currentAssignments.set(variable.id, courseAssignment);
-        console.log(`      ✅ 成功安排 ${type} 课程: ${variable.id}`);
+        console.log(`      �?成功安排 ${type} 课程: ${variable.id}`);
         
         return true;
       }
       
       return false;
     } catch (error) {
-      console.error(`      ❌ 安排教学计划时发生错误:`, error);
+      console.error(`      �?安排教学计划时发生错�?`, error);
       return false;
     }
   }
 
   /**
-   * 安排连堂课
+   * 安排连堂�?
    */
   private async scheduleContinuousCourse(plan: any): Promise<boolean> {
     // TODO: 实现连堂课逻辑
@@ -581,7 +581,7 @@ export class K12SchedulingEngine {
   }
 
   /**
-   * 安排班主任特殊课程
+   * 安排班主任特殊课�?
    */
   private async scheduleHomeroomCourse(plan: any): Promise<boolean> {
     // TODO: 实现班主任特殊课程逻辑
@@ -598,7 +598,7 @@ export class K12SchedulingEngine {
 
     // �� 调试：检查数据完整性（只显示关键信息）
     if (!course || typeof course !== 'object') {
-      console.log(`   ❌ 课程数据未populate:`, {
+      console.log(`   �?课程数据未populate:`, {
         courseType: typeof course,
         courseValue: course,
         assignmentId: assignment._id || 'unknown'
@@ -607,7 +607,7 @@ export class K12SchedulingEngine {
     }
     
     if (!teacher || typeof teacher !== 'object') {
-      console.log(`   ❌ 教师数据未populate:`, {
+      console.log(`   �?教师数据未populate:`, {
         teacherType: typeof teacher,
         teacherValue: teacher,
         assignmentId: assignment._id || 'unknown'
@@ -616,7 +616,7 @@ export class K12SchedulingEngine {
     }
     
     if (!classInfo || typeof classInfo !== 'object') {
-      console.log(`   ❌ 班级数据未populate:`, {
+      console.log(`   �?班级数据未populate:`, {
         classType: typeof classInfo,
         classValue: classInfo,
         planId: plan._id || 'unknown'
@@ -632,7 +632,7 @@ export class K12SchedulingEngine {
       requiredHours: assignment.weeklyHours || 1,
       priority: 5,
       domain: [],
-      subject: course.subject || course.name || '未知科目' // 🔧 修复：添加科目字段
+      subject: course.subject || course.name || '未知科目' // 🔧 修复：添加科目字�?
     };
   }
 
@@ -663,7 +663,7 @@ export class K12SchedulingEngine {
   private generateFinalResult(): K12ScheduleResult {
     const assignedCount = this.currentAssignments.size;
     
-    // 🔧 修复：计算总需要的课时数，而不是教学计划数量
+    // 🔧 修复：计算总需要的课时数，而不是教学计划数
     const totalRequiredHours = this.calculateTotalRequiredHours();
     const unassignedCount = Math.max(0, totalRequiredHours - assignedCount);
 
@@ -671,10 +671,10 @@ export class K12SchedulingEngine {
     const hardViolations = 0; // K12引擎确保无硬约束违反
     const softViolations = 0; // 软约束在排课过程中已优化
 
-    // 🆕 新增：验证科目时间约束
+    // 🆕 新增：验证科目时间约�?
     const subjectTimeConstraintValidation = this.validateSubjectTimeConstraints();
     if (!subjectTimeConstraintValidation.satisfied) {
-      console.log(`⚠️ [科目时间约束] 发现 ${subjectTimeConstraintValidation.violations.length} 个约束违反:`);
+      console.log(`⚠️ [科目时间约束] 发现 ${subjectTimeConstraintValidation.violations.length} 个约束违�?`);
       for (const violation of subjectTimeConstraintValidation.violations) {
         console.log(`   - ${violation}`);
       }
@@ -684,7 +684,7 @@ export class K12SchedulingEngine {
     this.logSubjectTimeConstraintReport();
 
     // 计算总评分
-    const totalScore = this.scoreOptimizer.calculateTotalScore(this.currentAssignments);
+    const totalScore = this.scoreOptimizer.calculateTotalScore(this.currentAssignments as Map<string, any>);
 
     // 🔧 修复：将currentAssignments转换为K12CourseAssignment格式
     const k12Assignments: K12CourseAssignment[] = Array.from(this.currentAssignments.values()).map(assignment => {
@@ -720,10 +720,10 @@ export class K12SchedulingEngine {
       hardConstraintViolations: hardViolations,
       softConstraintViolations: softViolations,
       totalScore: totalScore,
-      // 🔧 修复：使用正确的变量名
+      // 🔧 修复：使用正确的变量�?
       assignments: k12Assignments,
       stageResults: new Map(),
-      message: unassignedCount === 0 ? '排课成功完成' : `排课部分成功：已安排 ${assignedCount} 课时，还有 ${unassignedCount} 课时未安排`,
+      message: unassignedCount === 0 ? '排课成功完成' : `排课部分成功：已安排 ${assignedCount} 课时，还�?${unassignedCount} 课时未安排`,
       suggestions: this.generateSuggestions(unassignedCount, hardViolations, softViolations, totalScore)
     };
   }
@@ -740,7 +740,7 @@ export class K12SchedulingEngine {
     const suggestions: string[] = [];
 
     if (unassignedCount > 0) {
-      suggestions.push(`有 ${unassignedCount} 门课程未能安排，建议检查时间槽和约束配置`);
+      suggestions.push(`�?${unassignedCount} 门课程未能安排，建议检查时间槽和约束配置`);
     }
 
     if (hardViolations > 0) {
@@ -774,7 +774,7 @@ export class K12SchedulingEngine {
       
       // 转换为Schedule文档格式
       const scheduleDocuments = [];
-      console.log(`   🔍 开始转换 ${this.currentAssignments.size} 个排课分配...`);
+      console.log(`   🔍 开始转�?${this.currentAssignments.size} 个排课分�?..`);
       
       for (const [variableId, assignment] of this.currentAssignments.entries()) {
 //       console.log(`   📋 处理分配 ${variableId}:`);
@@ -782,7 +782,7 @@ export class K12SchedulingEngine {
 //        console.log(`      课程ID: ${assignment.courseId}`);
 //        console.log(`      教师ID: ${assignment.teacherId}`);
 //        console.log(`      教室ID: ${assignment.roomId}`);
-//        console.log(`      时间: 周${assignment.timeSlot.dayOfWeek}第${assignment.timeSlot.period}节`);
+//        console.log(`      时间: �?{assignment.timeSlot.dayOfWeek}�?{assignment.timeSlot.period}节`);
         
         const scheduleDoc = {
           academicYear: this.academicYear,
@@ -799,12 +799,12 @@ export class K12SchedulingEngine {
         };
         
         scheduleDocuments.push(scheduleDoc);
- //       console.log(`      ✅ 转换完成`);
+ //       console.log(`      �?转换完成`);
       }
       
       // 🔧 修改：不再直接保存到数据库，只进行数据转换和验证
       if (scheduleDocuments.length > 0) {
-        console.log(`   💾 数据转换完成，准备 ${scheduleDocuments.length} 条记录供排课服务保存`);
+        console.log(`   💾 数据转换完成，准�?${scheduleDocuments.length} 条记录供排课服务保存`);
         console.log(`   📊 转换详情:`);
         console.log(`      学年: ${this.academicYear}`);
         console.log(`      学期: ${this.semester}`);
@@ -816,7 +816,7 @@ export class K12SchedulingEngine {
       }
       
     } catch (error) {
-      console.error(`   ❌ 排课结果转换失败:`, error);
+      console.error(`   �?排课结果转换失败:`, error);
       console.error(`   🔍 错误详情:`, {
         message: error instanceof Error ? error.message : '未知错误',
         stack: error instanceof Error ? error.stack : '无堆栈信息',
@@ -835,21 +835,21 @@ export class K12SchedulingEngine {
       return 0;
     }
     
-    console.log(`   📋 开始安排 ${coreAssignments.length} 个核心课程分配...`);
+    console.log(`   📋 开始安排${coreAssignments.length} 个核心课程..`);
     
     // �� 新增：尝试使用主引擎算法
     try {
-      console.log('   🔍 [核心课程] 尝试使用主引擎算法...');
+      console.log('   🔍 [核心课程] 尝试使用主引擎算�?..');
       const mainEngineResult = await this.tryMainEngineScheduling(coreAssignments, 'core');
       
       if (mainEngineResult.success) {
-        console.log(`   ✅ [核心课程] 主引擎算法成功，安排 ${mainEngineResult.assignedCount} 课时`);
+        console.log(`   �?[核心课程] 主引擎算法成功，安排 ${mainEngineResult.assignedCount} 课时`);
         return mainEngineResult.assignedCount;
       } else {
         console.log(`   ⚠️ [核心课程] 主引擎算法失败，回退到原有策略`);
       }
     } catch (error) {
-      console.log(`   ⚠️ [核心课程] 主引擎算法异常，回退到原有策略:`, error);
+      console.log(`   ⚠️ [核心课程] 主引擎算法异常，回退到原有策�?`, error);
     }
     
     // 🔥 新增：回退到原有的贪心策略
@@ -863,21 +863,21 @@ export class K12SchedulingEngine {
       return 0;
     }
     
-    console.log(`   📋 开始安排 ${electiveAssignments.length} 个副科课程分配...`);
+    console.log(`   📋 开始安�?${electiveAssignments.length} 个副科课程分�?..`);
     
     // �� 新增：尝试使用主引擎算法
     try {
-      console.log('   🔍 [副科课程] 尝试使用主引擎算法...');
+      console.log('   🔍 [副科课程] 尝试使用主引擎算�?..');
       const mainEngineResult = await this.tryMainEngineScheduling(electiveAssignments, 'elective');
       
       if (mainEngineResult.success) {
-        console.log(`   ✅ [副科课程] 主引擎算法成功，安排 ${mainEngineResult.assignedCount} 课时`);
+        console.log(`   �?[副科课程] 主引擎算法成功，安排 ${mainEngineResult.assignedCount} 课时`);
         return mainEngineResult.assignedCount;
       } else {
         console.log(`   ⚠️ [副科课程] 主引擎算法失败，回退到原有策略`);
       }
     } catch (error) {
-      console.log(`   ⚠️ [副科课程] 主引擎算法异常，回退到原有策略:`, error);
+      console.log(`   ⚠️ [副科课程] 主引擎算法异常，回退到原有策�?`, error);
     }
     
     // 🔥 新增：回退到原有的贪心策略
@@ -892,18 +892,18 @@ export class K12SchedulingEngine {
     // 1. 创建排课变量
     const stageVariables = this.createScheduleVariablesFromAssignments(assignments, courseType);
     
-    // 🔧 新增：累积变量管理
+    // 🔧 新增：累积变量管�?
     this.allVariables.push(...stageVariables);
     this.variables = stageVariables; // 当前阶段使用
     
-    // 🔍 调试：确认变量数量
+    // 🔍 调试：确认变量数�?
     console.log(`      🔍 [调试] 当前阶段变量: ${this.variables.length}, 累积变量: ${this.allVariables.length}`);
     
-    // 2. 初始化状态
+    // 2. 初始化状�?
     const state = this.initializeState();
     
     // 3. 约束传播
-    console.log(`      🔍 [主引擎] 开始约束传播...`);
+    console.log(`      🔍 [主引擎] 开始约束传�?..`);
     this.propagateConstraints(state, this.variables);
     
     if (!state.isFeasible) {
@@ -912,14 +912,14 @@ export class K12SchedulingEngine {
     }
     
     // 4. 回溯搜索
-    console.log(`      🔍 [主引擎] 开始回溯搜索...`);
+    console.log(`      🔍 [主引擎] 开始回溯搜�?..`);
     const solved = await this.backtrackSearch(state, this.variables);
     
     if (solved) {
-      console.log(`      ✅ [主引擎] 回溯搜索成功，应用结果`);
+      console.log(`      �?[主引擎] 回溯搜索成功，应用结果`);
       this.applySearchResults(state, courseType);
       
-      // 🔧 修复：返回变量数量，不是课时数
+      // 🔧 修复：返回变量数量，不是课时�?
       return { success: true, assignedCount: stageVariables.length };
     } else {
       console.log(`      ⚠️ [主引擎] 回溯搜索未找到可行解`);
@@ -940,7 +940,7 @@ export class K12SchedulingEngine {
       const course = assignment.course;
       const weeklyHours = assignment.weeklyHours;
       
-      // 🔧 修复：为每个课时创建单独的变量
+      // 🔧 修复：为每个课时创建单独的变�?
       for (let hour = 1; hour <= weeklyHours; hour++) {
         const variable = this.createScheduleVariable(plan, assignment);
         variable.id = `${variable.id}_${hour}`;
@@ -955,14 +955,14 @@ export class K12SchedulingEngine {
   private applySearchResults(state: ScheduleState, courseType: 'core' | 'elective'): void {
     // 将搜索结果应用到currentAssignments
     for (const [variableId, assignment] of state.assignments) {
-      // 转换为K12格式的课程分配
+      // 转换为K12格式的课程分�?
       const k12Assignment = {
         ...assignment,
         id: `${assignment.variableId}_${Date.now()}`,
         semester: 1,
         academicYear: '2025-2026',
         courseType: courseType,
-        subject: '未知', // 默认值
+        subject: '未知', // 默认�?
         softConstraintScore: courseType === 'core' ? 100 : 85
       };
       
@@ -982,13 +982,13 @@ export class K12SchedulingEngine {
       const course = assignment.course;
       const weeklyHours = assignment.weeklyHours;
       
-      // 🔧 修复：为每个课时创建单独的变量
+      // 🔧 修复：为每个课时创建单独的变�?
       for (let hour = 1; hour <= weeklyHours; hour++) {
         const variable = this.createScheduleVariable(plan, assignment);
         variable.id = `${variable.id}_${hour}`;
         variable.requiredHours = 1;  // 每个变量代表1课时
         
-        // 查找可用时间槽
+        // 查找可用时间�?
         const timeSlot = this.findAvailableTimeSlot(variable);
         if (!timeSlot) {
           console.log(`         ⚠️ 变量 ${variable.id} 没有可用时间槽`);
@@ -1009,7 +1009,7 @@ export class K12SchedulingEngine {
           continue;
         }
         
-        // 检查约束 - 使用K12约束检测器
+        // 检查约�?- 使用K12约束检测器
         const constraintCheck = this.constraintChecker.checkConstraints(
           variable, 
           timeSlot, 
@@ -1045,7 +1045,7 @@ export class K12SchedulingEngine {
       }
     }
     
-    console.log(`      ✅ [回退策略] 贪心算法完成，安排 ${assignedCount} 课时`);
+    console.log(`      �?[回退策略] 贪心算法完成，安�?${assignedCount} 课时`);
     return assignedCount;
   }
   /**
@@ -1083,12 +1083,12 @@ export class K12SchedulingEngine {
   }
 
   /**
-   * 计算总需要的课时数
+   * 计算总需要的课时�?
    * 
    * 遍历所有教学计划，计算每个课程分配需要的总课时数
    * 
    * Returns:
-   *   number: 总需要的课时数
+   *   number: 总需要的课时�?
    */
   private calculateTotalRequiredHours(): number {
     let totalHours = 0;
@@ -1096,21 +1096,21 @@ export class K12SchedulingEngine {
     for (const plan of this.teachingPlans) {
       if (plan.courseAssignments && Array.isArray(plan.courseAssignments)) {
         for (const assignment of plan.courseAssignments) {
-          // 每个课程分配需要的每周课时数
+          // 每个课程分配需要的每周课时�?
           const weeklyHours = assignment.weeklyHours || 0;
           totalHours += weeklyHours;
         }
       }
     }
     
-    console.log(`🔍 [calculateTotalRequiredHours] 计算总需要课时: ${totalHours}`);
+    console.log(`🔍 [calculateTotalRequiredHours] 计算总需要课�? ${totalHours}`);
     return totalHours;
   }
 // 增强后的约束传播机制（包含课室约束传播）
 private propagateConstraints(state: ScheduleState, variables: ScheduleVariable[]): void {
-  console.log(`      🔍 [约束传播] 开始为 ${variables.length} 个变量传播约束...`);
+  console.log(`      🔍 [约束传播] 开始为 ${variables.length} 个变量传播约�?..`);
   
-  // ✅ 使用扩展后的班级时间段，而不是基础时间槽
+  // �?使用扩展后的班级时间段，而不是基础时间�?
   const allClassTimeSlots = this.classTimeSlots;
   
   if (!allClassTimeSlots || allClassTimeSlots.length === 0) {
@@ -1127,7 +1127,7 @@ private propagateConstraints(state: ScheduleState, variables: ScheduleVariable[]
     
     //console.log(`         🔍 [约束传播] 处理变量 ${variable.id}...`);
     
-    // 🔧 修复：只选择该班级对应的时间段，并应用预检查机制
+    // 🔧 修复：只选择该班级对应的时间段，并应用预检查机�?
     const feasibleClassTimeSlots = allClassTimeSlots.filter(classTimeSlot => 
       classTimeSlot.classId.toString() === variable.classId.toString() &&
       classTimeSlot.isAvailable &&
@@ -1147,21 +1147,21 @@ private propagateConstraints(state: ScheduleState, variables: ScheduleVariable[]
     
     // 将可行时间槽设置到变量的domain属性中
     variable.domain = feasibleClassTimeSlots.map(cts => cts.baseTimeSlot);
-    //console.log(`         ✅ 变量 ${variable.id}: ${feasibleClassTimeSlots.length} 个可行时间槽（课室约束已传播）`);
+    //console.log(`         �?变量 ${variable.id}: ${feasibleClassTimeSlots.length} 个可行时间槽（课室约束已传播）`);
   }
   
-  console.log(`      ✅ [约束传播] 完成，所有变量都有可行时间槽（课室约束已传播）`);
+  console.log(`      �?[约束传播] 完成，所有变量都有可行时间槽（课室约束已传播）`);
 }
 
 /**
- * 生成增强的冲突信息
- * 包含课室约束相关的详细信息
+ * 生成增强的冲突信�?
+ * 包含课室约束相关的详细信�?
  */
 private generateEnhancedConflictInfo(
   variable: ScheduleVariable, 
   assignments: Map<string, CourseAssignment>
 ): any {
-  // 尝试获取课室信息以提供更详细的冲突信息
+  // 尝试获取课室信息以提供更详细的冲突信�?
   let roomInfo = null;
   try {
     const courseInfo = this.findCourseInTeachingPlans(variable.courseId);
@@ -1198,20 +1198,20 @@ private generateEnhancedConflictInfo(
   };
 }
 
-// 重构后的完整约束检测方法 - 现在使用预检查机制
+// 重构后的完整约束检测方�?- 现在使用预检查机�?
 private isTimeSlotFeasible(
   variable: ScheduleVariable, 
   timeSlot: BaseTimeSlot, 
   assignments: Map<string, CourseAssignment>
 ): boolean {
-//  console.log(`         🔍 [预检查机制] 检查变量 ${variable.id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 的可行性...`);
+//  console.log(`         🔍 [预检查机制] 检查变�?${variable.id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 的可行�?..`);
   
   // 直接使用预检查机制，避免重复的课室分配逻辑
   return this.isAssignmentFeasible(variable, timeSlot);
 }
 
 /**
- * 完整约束检测方法
+ * 完整约束检测方�?
  * 集成课室约束和基本约束检测，包含性能优化
  */
 private checkCompleteConstraints(
@@ -1220,10 +1220,10 @@ private checkCompleteConstraints(
   room: any, 
   assignments: Map<string, CourseAssignment>
 ): boolean {
-//  console.log(`         🔍 [完整约束检测] 执行完整约束检测...`);
+//  console.log(`         🔍 [完整约束检测] 执行完整约束检�?..`);
   
   try {
-    // 性能优化：快速预检查
+    // 性能优化：快速预检�?
     if (!this.quickPreCheck(variable, timeSlot, room, assignments)) {
       return false;
     }
@@ -1233,29 +1233,29 @@ private checkCompleteConstraints(
       return false;
     }
     
-    // 2. 检查课室冲突
+    // 2. 检查课室冲�?
     if (this.checkRoomConflict(variable, timeSlot, room, assignments)) {
-      console.log(`            ❌ 课室冲突: 课室 ${room._id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已被占用`);
+      console.log(`            �?课室冲突: 课室 ${room._id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已被占用`);
       return false;
     }
     
-    // 3. 检查课室要求
+    // 3. 检查课室要�?
     if (!this.checkRoomRequirements(variable, room)) {
-      console.log(`            ❌ 课室要求不满足: 课室 ${room._id} 不适合课程 ${variable.courseId}`);
+      console.log(`            �?课室要求不满�? 课室 ${room._id} 不适合课程 ${variable.courseId}`);
       return false;
     }
     
-  //  console.log(`            ✅ 完整约束检测通过`);
+  //  console.log(`            �?完整约束检测通过`);
     return true;
     
   } catch (error) {
-  //  console.error(`            ❌ 完整约束检测过程中发生错误:`, error);
+  //  console.error(`            �?完整约束检测过程中发生错误:`, error);
     return false;
   }
 }
 
 /**
- * 快速预检查（性能优化）
+ * 快速预检查（性能优化�?
  * 在完整约束检测前进行快速检查，避免不必要的计算
  */
 private quickPreCheck(
@@ -1264,22 +1264,22 @@ private quickPreCheck(
   room: any, 
   assignments: Map<string, CourseAssignment>
 ): boolean {
-  // 1. 基本有效性检查
+  // 1. 基本有效性检�?
   if (!variable || !timeSlot || !room) {
-  //  console.log(`            ❌ 快速预检查失败: 参数无效`);
+  //  console.log(`            �?快速预检查失�? 参数无效`);
     return false;
   }
   
-  // 2. 课室状态快速检查
+  // 2. 课室状态快速检�?
   if (room.isActive === false) {
-  //  console.log(`            ❌ 快速预检查失败: 课室未激活`);
+  //  console.log(`            �?快速预检查失�? 课室未激活`);
     return false;
   }
   
-  // 3. 时间槽有效性检查
+  // 3. 时间槽有效性检�?
   if (timeSlot.dayOfWeek < 1 || timeSlot.dayOfWeek > 5 || 
       timeSlot.period < 1 || timeSlot.period > 8) {
-  //  console.log(`            ❌ 快速预检查失败: 时间槽无效`);
+  //  console.log(`            �?快速预检查失�? 时间槽无效`);
     return false;
   }
   
@@ -1287,7 +1287,7 @@ private quickPreCheck(
 }
 
 /**
- * 检查课室冲突
+ * 检查课室冲�?
  */
 private checkRoomConflict(
   variable: ScheduleVariable, 
@@ -1296,7 +1296,7 @@ private checkRoomConflict(
   assignments: Map<string, CourseAssignment>
 ): boolean {
   try {
-  //  console.log(`            🔍 [课室冲突检测] 检查课室 ${room._id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 的冲突...`);
+  //  console.log(`            🔍 [课室冲突检测] 检查课�?${room._id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 的冲�?..`);
     
     let conflictCount = 0;
     for (const assignment of assignments.values()) {
@@ -1306,7 +1306,7 @@ private checkRoomConflict(
           assignment.timeSlot.period === timeSlot.period) {
         
         conflictCount++;
-//        console.log(`               ⚠️ 发现课室冲突: 与分配 ${assignment.variableId} 冲突`);
+//        console.log(`               ⚠️ 发现课室冲突: 与分�?${assignment.variableId} 冲突`);
 //        console.log(`                  - 冲突分配: ${assignment.variableId}`);
 //        console.log(`                  - 冲突时间: ${assignment.timeSlot.dayOfWeek}-${assignment.timeSlot.period}`);
 //        console.log(`                  - 冲突课室: ${assignment.roomId}`);
@@ -1314,22 +1314,22 @@ private checkRoomConflict(
     }
     
     if (conflictCount > 0) {
-  //    console.log(`            ❌ 课室冲突检测完成: 发现 ${conflictCount} 个冲突`);
+  //    console.log(`            �?课室冲突检测完�? 发现 ${conflictCount} 个冲突`);
       return true; // 存在冲突
     }
     
-  //  console.log(`            ✅ 课室冲突检测完成: 无冲突`);
-    return false; // 无冲突
+  //  console.log(`            �?课室冲突检测完�? 无冲突`);
+    return false; // 无冲�?
     
   } catch (error) {
-  //  console.error(`            ❌ 课室冲突检测过程中发生错误:`, error);
-    // 发生错误时，为了安全起见，认为存在冲突
+  //  console.error(`            �?课室冲突检测过程中发生错误:`, error);
+    // 发生错误时，为了安全起见，认为存在冲�?
     return true;
   }
 }
 
 /**
- * 检查课室要求
+ * 检查课室要�?
  * 
  * @param room 课室信息
  * @param courseRequirements 课程要求
@@ -1341,15 +1341,15 @@ private checkRoomRequirements(room: any, courseRequirements: any): boolean {
       return true; // 没有特殊要求
     }
 
-    // 检查容量要求
+    // 检查容量要�?
     if (courseRequirements.capacity && room.capacity) {
       if (room.capacity < courseRequirements.capacity) {
-  //      console.log(`         ❌ 课室容量不满足要求: 需要 ${courseRequirements.capacity}, 课室容量 ${room.capacity}`);
+  //      console.log(`         �?课室容量不满足要�? 需�?${courseRequirements.capacity}, 课室容量 ${room.capacity}`);
         return false;
       }
     }
 /*
-    // 检查设备要求
+    // 检查设备要�?
     if (courseRequirements.equipment && courseRequirements.equipment.length > 0) {
       const roomEquipment = room.equipment || [];
       const missingEquipment = courseRequirements.equipment.filter(
@@ -1357,31 +1357,31 @@ private checkRoomRequirements(room: any, courseRequirements: any): boolean {
       );
       
       if (missingEquipment.length > 0) {
-        console.log(`         ❌ 课室设备不满足要求: 缺少 ${missingEquipment.join(', ')}`);
+        console.log(`         �?课室设备不满足要�? 缺少 ${missingEquipment.join(', ')}`);
         return false;
       }
     }
 */
-    // 检查课室类型要求
+    // 检查课室类型要�?
     if (courseRequirements.types && courseRequirements.types.length > 0) {
       const roomType = room.type || room.roomType;
       if (!courseRequirements.types.includes(roomType)) {
-  //      console.log(`         ❌ 课室类型不满足要求: 需要 ${courseRequirements.types.join(', ')}, 课室类型 ${roomType}`);
+  //      console.log(`         �?课室类型不满足要�? 需�?${courseRequirements.types.join(', ')}, 课室类型 ${roomType}`);
         return false;
       }
     }
 
-  //  console.log(`         ✅ 课室要求检查通过`);
+  //  console.log(`         �?课室要求检查通过`);
     return true;
 
   } catch (error) {
-  //  console.error(`         ❌ 课室要求检查过程中发生错误:`, error);
+  //  console.error(`         �?课室要求检查过程中发生错误:`, error);
     return false;
   }
 }
 
 /**
- * 基本冲突检测（回退方案）
+ * 基本冲突检测（回退方案�?
  * 当完整约束检测失败时使用
  */
 private checkBasicConflicts(
@@ -1389,41 +1389,41 @@ private checkBasicConflicts(
   timeSlot: BaseTimeSlot, 
   assignments: Map<string, CourseAssignment>
 ): boolean {
-//    console.log(`         🔍 [基本约束检测] 检查基本冲突...`);
+//    console.log(`         🔍 [基本约束检测] 检查基本冲�?..`);
   
-  // 检查教师冲突
+  // 检查教师冲�?
   for (const assignment of assignments.values()) {
     if (assignment.teacherId.toString() === variable.teacherId.toString() &&
         assignment.timeSlot.dayOfWeek === timeSlot.dayOfWeek &&
         assignment.timeSlot.period === timeSlot.period) {
-  //    console.log(`            ❌ 教师冲突: 教师 ${variable.teacherId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
+  //    console.log(`            �?教师冲突: 教师 ${variable.teacherId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
       return false;
     }
   }
 
-  // 检查班级冲突
+  // 检查班级冲�?
   for (const assignment of assignments.values()) {
     if (assignment.classId.toString() === variable.classId.toString() &&
         assignment.timeSlot.dayOfWeek === timeSlot.dayOfWeek &&
         assignment.timeSlot.period === timeSlot.period) {
-  //    console.log(`            ❌ 班级冲突: 班级 ${variable.classId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
+  //    console.log(`            �?班级冲突: 班级 ${variable.classId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
       return false;
     }
   }
   
-  //console.log(`            ✅ 基本约束检测通过`);
+  //console.log(`            �?基本约束检测通过`);
   return true;
 }
 
 /**
- * 预检查机制：在分配前检查时间可行性
+ * 预检查机制：在分配前检查时间可行�?
  * 
  * @param variable 排课变量
- * @param timeSlot 时间槽
+ * @param timeSlot 时间�?
  * @returns 是否可行
  */
 private isAssignmentFeasible(variable: ScheduleVariable, timeSlot: BaseTimeSlot): boolean {
-  //console.log(`         🔍 [预检查] 检查变量 ${variable.id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 的可行性...`);
+  //console.log(`         🔍 [预检查] 检查变�?${variable.id} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 的可行�?..`);
   
   // 🆕 新增：检查班级时间段是否可用（包含固定时间课程检查）
   const classTimeSlot = this.classTimeSlots.find(cts => 
@@ -1433,23 +1433,23 @@ private isAssignmentFeasible(variable: ScheduleVariable, timeSlot: BaseTimeSlot)
   );
   
   if (classTimeSlot && !classTimeSlot.isAvailable) {
-    console.log(`            ❌ [预检查] 班级时间段不可用: 班级 ${variable.classId}, 周${timeSlot.dayOfWeek}第${timeSlot.period}节, 占用原因: ${classTimeSlot.occupiedBy}`);
+    console.log(`            �?[预检查] 班级时间段不可用: 班级 ${variable.classId}, �?{timeSlot.dayOfWeek}�?{timeSlot.period}�? 占用原因: ${classTimeSlot.occupiedBy}`);
     return false;
   }
   
-  // 1. 检查教师冲突
+  // 1. 检查教师冲�?
   if (this.hasTeacherConflict(variable.teacherId, timeSlot)) {
-    //console.log(`            ❌ [预检查] 教师冲突: 教师 ${variable.teacherId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
+    //console.log(`            �?[预检查] 教师冲突: 教师 ${variable.teacherId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
     return false;
   }
   
-  // 2. 检查班级冲突
+  // 2. 检查班级冲�?
   if (this.hasClassConflict(variable.classId, timeSlot)) {
-    //console.log(`            ❌ [预检查] 班级冲突: 班级 ${variable.classId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
+    //console.log(`            �?[预检查] 班级冲突: 班级 ${variable.classId} 在时间槽 ${timeSlot.dayOfWeek}-${timeSlot.period} 已有课程`);
     return false;
   }
   
-  // 3. 检查副科一天一次约束
+  // 3. 检查副科一天一次约�?
   if (!this.isCoreSubject(variable) && 
       this.hasMinorSubjectConflict(variable, timeSlot.dayOfWeek)) {
     return false;
@@ -1461,13 +1461,13 @@ private isAssignmentFeasible(variable: ScheduleVariable, timeSlot: BaseTimeSlot)
     return false;
   }  
   
-  // 5. 检查同一天同一核心科目数量约束（最多2节）
+  // 5. 检查同一天同一核心科目数量约束（最�?节）
   if (this.isCoreSubject(variable) && 
     this.hasSameDayCoreSubjectCountConflict(variable, timeSlot.dayOfWeek)) {
     return false;
   }
   
-  // 6. 🆕 新增：检查科目时间约束（最高优先级）
+  // 6. 🆕 新增：检查科目时间约束（最高优先级�?
   if (!this.checkSubjectTimeConstraints(variable, timeSlot)) {
     return false;
   }
@@ -1478,7 +1478,7 @@ private isAssignmentFeasible(variable: ScheduleVariable, timeSlot: BaseTimeSlot)
     return true;
   }
   
-  //console.log(`            ✅ [预检查] 时间可行性检查通过`);
+  //console.log(`            �?[预检查] 时间可行性检查通过`);
   return true;
 }
 
@@ -1486,7 +1486,7 @@ private isAssignmentFeasible(variable: ScheduleVariable, timeSlot: BaseTimeSlot)
  * 检查核心课程是否满足至少四天有课的约束
  * 
  * @param variable 排课变量
- * @param dayOfWeek 星期几
+ * @param dayOfWeek 星期�?
  * @returns 是否违反约束
  */
 private hasCoreSubjectMinimumDaysConflict(variable: ScheduleVariable, dayOfWeek: number): boolean {
@@ -1509,7 +1509,7 @@ private hasCoreSubjectMinimumDaysConflict(variable: ScheduleVariable, dayOfWeek:
     assignedDays.add(dayOfWeek);
   }
   
-  // 检查该科目的总课时和已安排课时
+  // 检查该科目的总课时和已安排课�?
   const totalRequiredHours = this.getSubjectTotalHours(variable.classId, variable.subject);
   const assignedHours = this.getSubjectAssignedHours(variable.classId, variable.subject);
   
@@ -1524,21 +1524,21 @@ private hasCoreSubjectMinimumDaysConflict(variable: ScheduleVariable, dayOfWeek:
   return false;
 }
 /**
- * 检查副科一天一次冲突
+ * 检查副科一天一次冲�?
  * 
  * @param variable 排课变量
- * @param dayOfWeek 星期几
+ * @param dayOfWeek 星期�?
  * @returns 是否存在冲突
  */
 private hasMinorSubjectConflict(variable: ScheduleVariable, dayOfWeek: number): boolean {
-  // 统计当天该班级同科目的课程数量
+  // 统计当天该班级同科目的课程数�?
   let dailyCount = 0;
   
   for (const assignment of this.currentAssignments.values()) {
     if (assignment.classId.toString() === variable.classId.toString() &&
         assignment.timeSlot.dayOfWeek === dayOfWeek) {
       
-      // 获取课程信息以判断科目
+      // 获取课程信息以判断科�?
       const courseInfo = this.findCourseInTeachingPlans(assignment.courseId);
       if (courseInfo && courseInfo.subject === variable.subject) {
         dailyCount++;
@@ -1546,15 +1546,15 @@ private hasMinorSubjectConflict(variable: ScheduleVariable, dayOfWeek: number): 
     }
   }
   
-  // 副科每天最多1节
+  // 副科每天最�?�?
   return dailyCount > 0;
 }
 
 /**
- * 检查同一天同一核心科目是否超过2节限制
+ * 检查同一天同一核心科目是否超过2节限�?
  * 
  * @param variable 排课变量
- * @param dayOfWeek 星期几
+ * @param dayOfWeek 星期�?
  * @returns 是否违反约束
  */
 private hasSameDayCoreSubjectCountConflict(variable: ScheduleVariable, dayOfWeek: number): boolean {
@@ -1562,12 +1562,12 @@ private hasSameDayCoreSubjectCountConflict(variable: ScheduleVariable, dayOfWeek
   
   let sameSubjectCount = 0;
   
-  // 统计当天该班级同科目的课程数量
+  // 统计当天该班级同科目的课程数�?
   for (const assignment of this.currentAssignments.values()) {
     if (assignment.classId.toString() === variable.classId.toString() &&
         assignment.timeSlot.dayOfWeek === dayOfWeek) {
       
-      // 获取课程信息以判断科目
+      // 获取课程信息以判断科�?
       const courseInfo = this.findCourseInTeachingPlans(assignment.courseId);
       if (courseInfo && courseInfo.subject === variable.subject) {
         sameSubjectCount++;
@@ -1575,10 +1575,10 @@ private hasSameDayCoreSubjectCountConflict(variable: ScheduleVariable, dayOfWeek
     }
   }
   
-  // 同一天同一核心科目最多2节
+  // 同一天同一核心科目最�?�?
   // 如果当前科目当天已有2节，则不能再安排
   if (sameSubjectCount >= 3) {
-    return true; // 违反最多2节约束
+    return true; // 违反最�?节约�?
   }
   
   return false;
@@ -1601,7 +1601,7 @@ private getSubjectTotalHours(classId: mongoose.Types.ObjectId, subject: string):
 }
 
 /**
- * 获取指定班级指定科目已安排的课时数
+ * 获取指定班级指定科目已安排的课时�?
  */
 private getSubjectAssignedHours(classId: mongoose.Types.ObjectId, subject: string): number {
   let assignedCount = 0;
@@ -1625,7 +1625,7 @@ private hasCoreSubjectDistributionConflict(variable: ScheduleVariable, dayOfWeek
   let consecutiveCount = 0;
   
   for (const day of recentDays) {
-    // 检查该天同一节次是否已有同科目课程
+    // 检查该天同一节次是否已有同科目课�?
     if (this.hasSubjectOnDayAndPeriod(variable.classId, variable.subject || '', day, period)) {
       consecutiveCount++;
     }
@@ -1643,7 +1643,7 @@ private hasSubjectOnDay(classId: mongoose.Types.ObjectId, subject: string, dayOf
     if (assignment.classId.toString() === classId.toString() &&
         assignment.timeSlot.dayOfWeek === dayOfWeek) {
       
-      // 获取课程信息以判断科目
+      // 获取课程信息以判断科�?
       const courseInfo = this.findCourseInTeachingPlans(assignment.courseId);
       if (courseInfo && courseInfo.subject === subject) {
         return true;
@@ -1654,7 +1654,7 @@ private hasSubjectOnDay(classId: mongoose.Types.ObjectId, subject: string, dayOf
 }
 
 /**
- * 检查指定班级在指定日期和节次是否已有指定科目课程
+ * 检查指定班级在指定日期和节次是否已有指定科目课�?
  */
 private hasSubjectOnDayAndPeriod(classId: mongoose.Types.ObjectId, subject: string, dayOfWeek: number, period: number): boolean {
   for (const assignment of this.currentAssignments.values()) {
@@ -1662,7 +1662,7 @@ private hasSubjectOnDayAndPeriod(classId: mongoose.Types.ObjectId, subject: stri
         assignment.timeSlot.dayOfWeek === dayOfWeek &&
         assignment.timeSlot.period === period) {
       
-      // 获取课程信息以判断科目
+      // 获取课程信息以判断科�?
       const courseInfo = this.findCourseInTeachingPlans(assignment.courseId);
       if (courseInfo && courseInfo.subject === subject) {
         return true;
@@ -1674,10 +1674,10 @@ private hasSubjectOnDayAndPeriod(classId: mongoose.Types.ObjectId, subject: stri
 
 
 /**
- * 检查教师冲突
+ * 检查教师冲�?
  * 
  * @param teacherId 教师ID
- * @param timeSlot 时间槽
+ * @param timeSlot 时间�?
  * @returns 是否存在冲突
  */
 private hasTeacherConflict(teacherId: mongoose.Types.ObjectId, timeSlot: BaseTimeSlot): boolean {
@@ -1692,10 +1692,10 @@ private hasTeacherConflict(teacherId: mongoose.Types.ObjectId, timeSlot: BaseTim
 }
 
 /**
- * 检查班级冲突
+ * 检查班级冲�?
  * 
  * @param classId 班级ID
- * @param timeSlot 时间槽
+ * @param timeSlot 时间�?
  * @returns 是否存在冲突
  */
 private hasClassConflict(classId: mongoose.Types.ObjectId, timeSlot: BaseTimeSlot): boolean {
@@ -1713,24 +1713,24 @@ private hasClassConflict(classId: mongoose.Types.ObjectId, timeSlot: BaseTimeSlo
  * 同步分配：课室和时间同时分配
  * 
  * @param variable 排课变量
- * @param timeSlot 时间槽
+ * @param timeSlot 时间�?
  * @param state 排课状态（可选）
  * @returns 分配是否成功
  */
 private async assignCourse(variable: ScheduleVariable, timeSlot: BaseTimeSlot, state?: ScheduleState): Promise<boolean> {
-  //console.log(`         🔄 [同步分配] 开始为变量 ${variable.id} 分配课室和时间...`);
+  //console.log(`         🔄 [同步分配] 开始为变量 ${variable.id} 分配课室和时�?..`);
   
   try {
-    // 1. 先检查时间可行性
+    // 1. 先检查时间可行�?
     if (!this.isAssignmentFeasible(variable, timeSlot)) {
-      //console.log(`            ❌ [同步分配] 时间可行性检查失败`);
+      //console.log(`            �?[同步分配] 时间可行性检查失败`);
       return false;
     }
     
     // 2. 分配课室
     const courseInfo = this.findCourseInTeachingPlans(variable.courseId);
     if (!courseInfo) {
-      //console.log(`            ❌ [同步分配] 无法获取课程信息`);
+      //console.log(`            �?[同步分配] 无法获取课程信息`);
       return false;
     }
     
@@ -1742,11 +1742,11 @@ private async assignCourse(variable: ScheduleVariable, timeSlot: BaseTimeSlot, s
     );
     
     if (!room) {
-      console.log(`            ❌ [同步分配] 课室分配失败`);
+      console.log(`            �?[同步分配] 课室分配失败`);
       return false;
     }
     
-    // 3. 创建分配并保存到当前分配中
+    // 3. 创建分配并保存到当前分配�?
     const assignment = this.createAssignment(variable, timeSlot, room);
     this.currentAssignments.set(variable.id, assignment);
     
@@ -1755,11 +1755,11 @@ private async assignCourse(variable: ScheduleVariable, timeSlot: BaseTimeSlot, s
       state.assignments.set(variable.id, assignment);
     }
     
-    //console.log(`            ✅ [同步分配] 成功分配: 课程 ${courseInfo.subject || '未知'} -> 时间 ${timeSlot.dayOfWeek}-${timeSlot.period} -> 课室 ${room.name}`);
+    //console.log(`            �?[同步分配] 成功分配: 课程 ${courseInfo.subject || '未知'} -> 时间 ${timeSlot.dayOfWeek}-${timeSlot.period} -> 课室 ${room.name}`);
     return true;
     
   } catch (error) {
-    console.error(`            ❌ [同步分配] 分配过程中发生错误:`, error);
+    console.error(`            �?[同步分配] 分配过程中发生错�?`, error);
     return false;
   }
 }
@@ -1768,7 +1768,7 @@ private async assignCourse(variable: ScheduleVariable, timeSlot: BaseTimeSlot, s
  * 创建课程分配
  * 
  * @param variable 排课变量
- * @param timeSlot 时间槽
+ * @param timeSlot 时间�?
  * @param room 课室
  * @returns 课程分配对象
  */
@@ -1794,24 +1794,24 @@ private async backtrackSearch(state: ScheduleState, variables: ScheduleVariable[
   const search = async (): Promise<boolean> => {
     iterations++;
 
-    // 检查终止条件
+    // 检查终止条�?
     if (iterations > maxIterations || Date.now() - startTime > timeLimit) {
       return false;
     }
 
-    // 检查是否完成
+    // 检查是否完�?
     if (state.unassigned.length === 0) {
       state.isComplete = true;
       return true;
     }
 
-    // 选择下一个变量 (MRV启发式)
+    // 选择下一个变�?(MRV启发�?
     const variableId = this.selectVariable(state, variables);
     if (!variableId) return false;
 
     const variable = variables.find(v => v.id === variableId)!;
 
-    // 尝试每个可能的值 (LCV启发式)
+    // 尝试每个可能的�?(LCV启发�?
     for (const timeSlot of this.orderValues(variable, state)) {
       if (await this.canAssign(variable, timeSlot, state)) {
         const assignment = await this.makeAssignment(variable, timeSlot, state);
@@ -1836,7 +1836,7 @@ private orderValues(variable: ScheduleVariable, state: ScheduleState): BaseTimeS
     return [];
   }
 
-  // 按K12时间段偏好排序
+  // 按K12时间段偏好排�?
   return [...variable.domain].sort((a, b) => {
     const scoreA = this.getK12TimeSlotPreference(variable, a);
     const scoreB = this.getK12TimeSlotPreference(variable, b);
@@ -1845,15 +1845,15 @@ private orderValues(variable: ScheduleVariable, state: ScheduleState): BaseTimeS
 }
 
 private async canAssign(variable: ScheduleVariable, timeSlot: BaseTimeSlot, state: ScheduleState): Promise<boolean> {
-  // 使用预检查机制检查时间可行性
+  // 使用预检查机制检查时间可行�?
   if (!this.isAssignmentFeasible(variable, timeSlot)) {
     return false;
   }
 
-  // 检查教室可用性（使用新的分配策略）
+  // 检查教室可用性（使用新的分配策略�?
   const courseInfo = this.findCourseInTeachingPlans(variable.courseId);
   if (!courseInfo) {
-    console.log(`         ❌ [canAssign] 无法获取课程信息`);
+    console.log(`         �?[canAssign] 无法获取课程信息`);
     return false;
   }
 
@@ -1865,11 +1865,11 @@ private async canAssign(variable: ScheduleVariable, timeSlot: BaseTimeSlot, stat
   );
   
   if (!room) {
-    console.log(`         ❌ [canAssign] 课室分配失败`);
+    console.log(`         �?[canAssign] 课室分配失败`);
     return false;
   }
 
- //console.log(`         ✅ [canAssign] 变量 ${variable.id} 可以分配: 时间 ${timeSlot.dayOfWeek}-${timeSlot.period}, 课室 ${room.name}`);
+ //console.log(`         �?[canAssign] 变量 ${variable.id} 可以分配: 时间 ${timeSlot.dayOfWeek}-${timeSlot.period}, 课室 ${room.name}`);
   return true;
 }
 
@@ -1889,17 +1889,17 @@ private async makeAssignment(variable: ScheduleVariable, timeSlot: BaseTimeSlot,
       throw new Error(`分配创建失败: 变量 ${variable.id}`);
     }
     
-    // 从未分配列表中移除
+    // 从未分配列表中移�?
     const index = state.unassigned.indexOf(variable.id);
     if (index > -1) {
       state.unassigned.splice(index, 1);
     }
     
-    //console.log(`         ✅ [makeAssignment] 成功创建分配: 变量 ${variable.id}`);
+    //console.log(`         �?[makeAssignment] 成功创建分配: 变量 ${variable.id}`);
     return assignment;
     
   } catch (error) {
-    console.error(`         ❌ [makeAssignment] 创建分配失败:`, error);
+    console.error(`         �?[makeAssignment] 创建分配失败:`, error);
     throw error;
   }
 }
@@ -1910,12 +1910,12 @@ private undoAssignment(assignment: CourseAssignment, state: ScheduleState, varia
 }
 
 
-// 移植主引擎的MRV启发式策略
+// 移植主引擎的MRV启发式策�?
 private selectVariable(state: ScheduleState, variables: ScheduleVariable[]): string | null {
   const unassignedVars = variables.filter(v => state.unassigned.includes(v.id));
   if (unassignedVars.length === 0) return null;
 
-  // 使用增强的MRV启发式策略
+  // 使用增强的MRV启发式策�?
   let bestVar = unassignedVars[0];
   let bestScore = this.calculateVariableScore(bestVar, state);
 
@@ -1933,19 +1933,19 @@ private selectVariable(state: ScheduleState, variables: ScheduleVariable[]): str
 private calculateVariableScore(variable: ScheduleVariable, state: ScheduleState): number {
   let score = 0;
   
-  // 域大小权重 (40%)
+  // 域大小权�?(40%)
   const domainSize = variable.domain?.length || 0;
   score += domainSize * 0.4;
   
-  // 优先级权重 (25%) - K12核心课程优先
+  // 优先级权�?(25%) - K12核心课程优先
   const priorityScore = this.getK12PriorityScore(variable);
   score += priorityScore * 0.25;
   
-  // 约束度权重 (20%)
+  // 约束度权�?(20%)
   const constraintDegree = this.getConstraintDegree(variable, state);
   score += constraintDegree * 0.20;
   
-  // 时间紧迫性权重 (15%)
+  // 时间紧迫性权�?(15%)
   const timeUrgency = this.getTimeUrgency(variable);
   score += timeUrgency * 0.15;
   
@@ -1954,17 +1954,17 @@ private calculateVariableScore(variable: ScheduleVariable, state: ScheduleState)
 private getConstraintDegree(variable: ScheduleVariable, state: ScheduleState): number {
   let degree = 0;
   
-  // 检查教师约束
+  // 检查教师约�?
   if (variable.teacherId) {
     degree += this.getTeacherConstraintDegree(variable.teacherId, state);
   }
   
-  // 检查教室约束
+  // 检查教室约�?
   if (variable.roomRequirements) {
     degree += this.getRoomConstraintDegree(variable.roomRequirements);
   }
   
-  // 检查时间约束
+  // 检查时间约�?
   if (variable.timePreferences || variable.timeAvoidance) {
     degree += this.getTimeConstraintDegree(variable);
   }
@@ -2035,7 +2035,7 @@ private getK12PriorityScore(variable: ScheduleVariable): number {
   // 根据K12课程体系评分
   if (variable.priority >= 8) return 0;      // 核心课程
   if (variable.priority >= 6) return 20;     // 重要课程
-  if (variable.priority >= 4) return 40;     // 一般课程
+  if (variable.priority >= 4) return 40;     // 一般课�?
   if (variable.priority >= 2) return 60;     // 选修课程
   return 80;                                 // 活动课程
 }
@@ -2044,7 +2044,7 @@ private getK12PriorityScore(variable: ScheduleVariable): number {
  * K12核心课程识别
  * 
  * @param variable 排课变量
- * @returns 是否为核心课程
+ * @returns 是否为核心课�?
  */
 private isCoreSubject(variable: ScheduleVariable): boolean {
   const courseName = variable.subject || variable.courseName || 
@@ -2067,10 +2067,10 @@ private isCoreSubject(variable: ScheduleVariable): boolean {
 /**
  * 获取课程认知负荷等级
  * 
- * 基于认知科学理论：
- * - 高认知负荷(3)：数学、物理、化学等逻辑思维课程
- * - 中等认知负荷(2)：语文、英语、生物等语言和综合课程  
- * - 低认知负荷(1)：音乐、美术、体育等艺术和体力课程
+ * 基于认知科学理论�?
+ * - 高认知负�?3)：数学、物理、化学等逻辑思维课程
+ * - 中等认知负荷(2)：语文、英语、生物等语言和综合课�? 
+ * - 低认知负�?1)：音乐、美术、体育等艺术和体力课�?
  * 
  * @param variable 排课变量
  * @returns 认知负荷等级(1-3)
@@ -2078,19 +2078,19 @@ private isCoreSubject(variable: ScheduleVariable): boolean {
 private getCourseCognitiveLoad(variable: ScheduleVariable): number {
   const subject = variable.subject?.toLowerCase() || '';
   
-  // 高认知负荷课程：逻辑思维、抽象概念
+  // 高认知负荷课程：逻辑思维、抽象概�?
   if (subject.includes('数学') || subject.includes('物理') || subject.includes('化学') ||
       subject.includes('math') || subject.includes('physics') || subject.includes('chemistry')) {
     return 3;
   }
   
-  // 中等认知负荷课程：语言、综合知识
+  // 中等认知负荷课程：语言、综合知�?
   if (subject.includes('语文') || subject.includes('英语') || subject.includes('生物') ||
       subject.includes('chinese') || subject.includes('english') || subject.includes('biology')) {
     return 2;
   }
   
-  // 低认知负荷课程：艺术、体力活动
+  // 低认知负荷课程：艺术、体力活�?
   if (subject.includes('音乐') || subject.includes('美术') || subject.includes('体育') ||
       subject.includes('music') || subject.includes('art') || subject.includes('pe')) {
     return 1;
@@ -2100,26 +2100,26 @@ private getCourseCognitiveLoad(variable: ScheduleVariable): number {
 }
 
 /**
- * 获取时间槽脑状态等级
+ * 获取时间槽脑状态等�?
  * 
  * 基于脑科学规律，动态适应不同的节次配置：
- * - 峰值状态(3)：逻辑思维或创造力最强时段
- * - 正常状态(2)：注意力一般，适合常规课程
- * - 低峰状态(1)：注意力下降，适合体力活动
+ * - 峰值状�?3)：逻辑思维或创造力最强时�?
+ * - 正常状�?2)：注意力一般，适合常规课程
+ * - 低峰状�?1)：注意力下降，适合体力活动
  * 
- * @param timeSlot 时间槽
- * @returns 脑状态等级(1-3)
+ * @param timeSlot 时间�?
+ * @returns 脑状态等�?1-3)
  */
 private getTimeSlotBrainState(timeSlot: BaseTimeSlot): number {
   const { period } = timeSlot;
   
-  // 使用动态配置判断上午/下午
+  // 使用动态配置判断上�?下午
   if (this.isMorningPeriod(period)) {
     // 上午节次：逻辑思维较强
     if (period === 1 || period === 2) {
       return 3; // 峰值状态：注意力最集中
     } else if (period === 3) {
-      return 2; // 正常状态：注意力开始下降
+      return 2; // 正常状态：注意力开始下�?
     }
   } else if (this.isAfternoonPeriod(period)) {
     // 下午节次：创造力较强
@@ -2127,29 +2127,29 @@ private getTimeSlotBrainState(timeSlot: BaseTimeSlot): number {
     const afternoonStartPeriod = this.periodTimeConfigs.find(c => c.startTime >= '12:00')?.period || 4;
     
     if (period === afternoonStartPeriod || period === afternoonStartPeriod + 1) {
-      return 3; // 峰值状态：下午注意力恢复
+      return 3; // 峰值状态：下午注意力恢�?
     } else if (period === totalPeriods - 1 || period === totalPeriods) {
-      return 1; // 低峰状态：注意力下降
+      return 1; // 低峰状态：注意力下�?
     } else {
-      return 2; // 正常状态
+      return 2; // 正常状�?
     }
   }
   
-  return 2; // 默认正常状态
+  return 2; // 默认正常状�?
 }
 
   /**
-   * 🆕 优化：统一的K12时间段偏好评分系统
+   * 🆕 优化：统一的K12时间段偏好评分系�?
    * 
-   * 基于科学用脑理论，综合考虑：
+   * 基于科学用脑理论，综合考虑�?
    * 1. 认知负荷与脑状态匹配度
-   * 2. 课程类型优先级（核心课程 > 副科课程）
+   * 2. 课程类型优先级（核心课程 > 副科课程�?
    * 3. 学习节奏优化
-   * 4. 科目分散度
-   * 5. 科目时间约束优先级
+   * 4. 科目分散�?
+   * 5. 科目时间约束优先�?
    * 
    * @param variable 排课变量
-   * @param timeSlot 时间槽
+   * @param timeSlot 时间�?
    * @returns 科学用脑评分
    */
   private getK12TimeSlotPreference(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
@@ -2164,10 +2164,10 @@ private getTimeSlotBrainState(timeSlot: BaseTimeSlot): number {
     // 3. 学习节奏优化评分 (10%)
     score += this.getLearningRhythmScore(variable, timeSlot) * 0.10;
     
-    // 4. 科目分散度评分 (5%)
+    // 4. 科目分散度评�?(5%)
     score += this.getSubjectDistributionScore(variable, timeSlot) * 0.05;
     
-    // 5. 🆕 新增：科目时间约束优先级 (40%) - 绝对优先级
+    // 5. 🆕 新增：科目时间约束优先级 (40%) - 绝对优先�?
     score += this.getSubjectTimeConstraintPriority(variable, timeSlot) * 0.40;
 
     return score;
@@ -2176,33 +2176,33 @@ private getTimeSlotBrainState(timeSlot: BaseTimeSlot): number {
 /**
  * 认知负荷与脑状态匹配度评分
  * 
- * 科学原理：高认知负荷课程应安排在峰值脑状态时段
+ * 科学原理：高认知负荷课程应安排在峰值脑状态时�?
  * 匹配度越高，学习效果越好
  * 
  * @param variable 排课变量
- * @param timeSlot 时间槽
- * @returns 匹配度评分(0-100)
+ * @param timeSlot 时间�?
+ * @returns 匹配度评�?0-100)
  */
 private getCognitiveLoadBrainStateMatch(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
   const cognitiveLoad = this.getCourseCognitiveLoad(variable);
   const brainState = this.getTimeSlotBrainState(timeSlot);
   
-  // 完美匹配：高认知负荷课程在峰值脑状态
+  // 完美匹配：高认知负荷课程在峰值脑状�?
   if (cognitiveLoad === 3 && brainState === 3) {
     return 100;
   }
   
-  // 良好匹配：中等认知负荷课程在峰值或正常脑状态
+  // 良好匹配：中等认知负荷课程在峰值或正常脑状�?
   if (cognitiveLoad === 2 && brainState >= 2) {
     return 85;
   }
   
-  // 一般匹配：低认知负荷课程在任何脑状态
+  // 一般匹配：低认知负荷课程在任何脑状�?
   if (cognitiveLoad === 1) {
     return 70;
   }
   
-  // 不匹配：高认知负荷课程在低峰脑状态
+  // 不匹配：高认知负荷课程在低峰脑状�?
   if (cognitiveLoad === 3 && brainState === 1) {
     return 30;
   }
@@ -2214,17 +2214,17 @@ private getCognitiveLoadBrainStateMatch(variable: ScheduleVariable, timeSlot: Ba
 /**
  * 学习节奏优化评分
  * 
- * 科学原理：避免连续高认知负荷课程，保持学习节奏的合理性
+ * 科学原理：避免连续高认知负荷课程，保持学习节奏的合理�?
  * 
  * @param variable 排课变量
- * @param timeSlot 时间槽
+ * @param timeSlot 时间�?
  * @returns 节奏优化评分(0-100)
  */
 private getLearningRhythmScore(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
   const cognitiveLoad = this.getCourseCognitiveLoad(variable);
   const { dayOfWeek, period } = timeSlot;
   
-  let score = 80; // 基础分
+  let score = 80; // 基础�?
   
   // 检查前几节课的认知负荷
   const previousPeriods = [period - 1, period - 2].filter(p => p > 0);
@@ -2240,7 +2240,7 @@ private getLearningRhythmScore(variable: ScheduleVariable, timeSlot: BaseTimeSlo
   // 如果前面有高认知负荷课程，当前课程适当降分
   if (highLoadCount > 0) {
     if (cognitiveLoad === 3) {
-      score -= 30; // 连续高认知负荷课程
+      score -= 30; // 连续高认知负荷课�?
     } else if (cognitiveLoad === 2) {
       score -= 15; // 中等认知负荷课程
     }
@@ -2249,7 +2249,7 @@ private getLearningRhythmScore(variable: ScheduleVariable, timeSlot: BaseTimeSlo
   // 如果前面没有高认知负荷课程，当前课程适当加分
   if (highLoadCount === 0) {
     if (cognitiveLoad === 3) {
-      score += 20; // 高认知负荷课程在合适位置
+      score += 20; // 高认知负荷课程在合适位�?
     }
   }
   
@@ -2257,10 +2257,10 @@ private getLearningRhythmScore(variable: ScheduleVariable, timeSlot: BaseTimeSlo
 }
 
 /**
- * 检查指定节次是否有高认知负荷课程
+ * 检查指定节次是否有高认知负荷课�?
  * 
  * @param classId 班级ID
- * @param dayOfWeek 星期几
+ * @param dayOfWeek 星期�?
  * @param period 节次
  * @returns 是否有高认知负荷课程
  */
@@ -2273,7 +2273,7 @@ private hasHighCognitiveLoadCourseOnPeriod(classId: mongoose.Types.ObjectId, day
       // 获取课程信息
       const courseInfo = this.findCourseInTeachingPlans(assignment.courseId);
       if (courseInfo) {
-        // 创建临时变量来检查认知负荷
+        // 创建临时变量来检查认知负�?
         const tempVariable: ScheduleVariable = {
           id: '',
           classId: assignment.classId,
@@ -2286,7 +2286,7 @@ private hasHighCognitiveLoadCourseOnPeriod(classId: mongoose.Types.ObjectId, day
         };
         
         const cognitiveLoad = this.getCourseCognitiveLoad(tempVariable);
-        return cognitiveLoad === 3; // 高认知负荷
+        return cognitiveLoad === 3; // 高认知负�?
       }
     }
   }
@@ -2296,7 +2296,7 @@ private hasHighCognitiveLoadCourseOnPeriod(classId: mongoose.Types.ObjectId, day
 private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
   let score = 0;
 
-  // 检查时间偏好
+  // 检查时间偏�?
   if (variable.timePreferences) {
     for (const pref of variable.timePreferences) {
       if (pref.dayOfWeek === timeSlot.dayOfWeek && pref.period === timeSlot.period) {
@@ -2305,7 +2305,7 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
     }
   }
 
-  // 检查时间避免
+  // 检查时间避�?
   if (variable.timeAvoidance) {
     for (const avoid of variable.timeAvoidance) {
       if (avoid.dayOfWeek === timeSlot.dayOfWeek && avoid.period === timeSlot.period) {
@@ -2320,28 +2320,28 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
   /**
    * 🆕 新增：课程类型优先级评分
    * 
-   * 根据课程类型给予不同的优先级评分：
-   * - 核心课程（语文、数学、英语）：高优先级，适合优质时间段
+   * 根据课程类型给予不同的优先级评分�?
+   * - 核心课程（语文、数学、英语）：高优先级，适合优质时间�?
    * - 副科课程（音体美、信息技术）：中等优先级，填充剩余时间段
    * 
    * @param variable 排课变量
-   * @param timeSlot 时间槽
-   * @returns 课程类型优先级评分
+   * @param timeSlot 时间�?
+   * @returns 课程类型优先级评�?
    */
   private getCourseTypePriorityScore(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
     if (!this.isCoreSubject(variable)) {
-      return 60; // 副科课程基础分
+      return 60; // 副科课程基础�?
     }
     
-    // 核心课程根据时间段质量评分
-    let score = 100; // 核心课程基础分
+    // 核心课程根据时间段质量评�?
+    let score = 100; // 核心课程基础�?
     
     // 上午节次：逻辑思维较强，适合核心课程
     if (this.isMorningPeriod(timeSlot.period)) {
       if (timeSlot.period === 1 || timeSlot.period === 2) {
-        score += 80; // 第1-2节：最佳逻辑思维时段
+        score += 80; // �?-2节：最佳逻辑思维时段
       } else if (timeSlot.period === 3) {
-        score += 60; // 第3节：注意力开始下降，但仍适合核心课程
+        score += 60; // �?节：注意力开始下降，但仍适合核心课程
       }
     } else if (this.isAfternoonPeriod(timeSlot.period)) {
       // 下午节次：创造力较强
@@ -2349,11 +2349,11 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
       const afternoonStartPeriod = this.periodTimeConfigs.find(c => c.startTime >= '12:00')?.period || 4;
       
       if (timeSlot.period === afternoonStartPeriod || timeSlot.period === afternoonStartPeriod + 1) {
-        score += 70; // 下午开始的前两节：注意力恢复
+        score += 70; // 下午开始的前两节：注意力恢�?
       } else if (timeSlot.period === totalPeriods - 1 || timeSlot.period === totalPeriods) {
         score += 40; // 下午最后两节：注意力下降，但可安排核心课程
       } else {
-        score += 60; // 下午中间节次：正常状态
+        score += 60; // 下午中间节次：正常状�?
       }
     }
     
@@ -2363,13 +2363,13 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
   /**
    * 基于脑科学的K12核心课程黄金时段奖励
    * 
-   * 科学原理：动态适应不同的节次配置
-   * - 上午节次：逻辑思维峰值时段，适合数学、物理等高认知负荷课程
-   * - 下午节次：创造力峰值时段，适合语文、英语等语言类课程
+   * 科学原理：动态适应不同的节次配�?
+   * - 上午节次：逻辑思维峰值时段，适合数学、物理等高认知负荷课�?
+   * - 下午节次：创造力峰值时段，适合语文、英语等语言类课�?
    * - 支持灵活配置：如上午3节，下午4节等
    * 
    * @param variable 排课变量
-   * @param timeSlot 时间槽
+   * @param timeSlot 时间�?
    * @returns 科学用脑评分奖励
    */
   private getK12CoreSubjectGoldenTimeBonus(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
@@ -2378,11 +2378,11 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
   let bonus = 0;
   const subject = variable.subject?.toLowerCase() || '';
   
-  // 使用动态配置判断上午/下午节次
+  // 使用动态配置判断上�?下午节次
   if (this.isMorningPeriod(timeSlot.period)) {
     // 上午节次：逻辑思维较强
     if (timeSlot.period === 1 || timeSlot.period === 2) {
-      // 第1-2节：最佳逻辑思维时段
+      // �?-2节：最佳逻辑思维时段
       bonus += 120;
       bonus += 60;
       
@@ -2391,7 +2391,7 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
         bonus += 40;
       }
     } else if (timeSlot.period === 3) {
-      // 第3节：注意力开始下降，但仍适合核心课程
+      // �?节：注意力开始下降，但仍适合核心课程
       bonus += 100;
       bonus += 20;
     }
@@ -2414,12 +2414,12 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
       bonus += 60;
       
       if (timeSlot.period === totalPeriods - 1) {
-        bonus += 20; // 倒数第二节
+        bonus += 20; // 倒数第二�?
       } else {
-        bonus += 10; // 最后一节
+        bonus += 10; // 最后一�?
       }
     } else {
-      // 下午中间节次：正常状态
+      // 下午中间节次：正常状�?
       bonus += 80;
       bonus += 20;
     }
@@ -2429,7 +2429,7 @@ private getBasicTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlo
 }
 
 private getK12SubjectTypeTimePreference(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
-  // 基础实现，后续可以扩展
+  // 基础实现，后续可以扩�?
   return 0;
 }
 
@@ -2440,13 +2440,13 @@ private getContinuousCoursePreference(variable: ScheduleVariable, timeSlot: Base
   
   let score = 0;
   
-  // 连排课程最佳时段：上午2-4节，下午5-6节
+  // 连排课程最佳时段：上午2-4节，下午5-6�?
   if ((timeSlot.period >= 2 && timeSlot.period <= 4) || 
       (timeSlot.period >= 5 && timeSlot.period <= 6)) {
     score += 60;
   }
   
-  // 避免连排在第一节或最后一节
+  // 避免连排在第一节或最后一�?
   if (timeSlot.period === 1 || timeSlot.period === 8) {
     score -= 40;
   }
@@ -2455,7 +2455,7 @@ private getContinuousCoursePreference(variable: ScheduleVariable, timeSlot: Base
 }
 
 /**
- * 计算科目分散度评分
+ * 计算科目分散度评�?
  */
 private getSubjectDistributionScore(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
   if (!variable.subject) return 0;
@@ -2470,7 +2470,7 @@ private getSubjectDistributionScore(variable: ScheduleVariable, timeSlot: BaseTi
     }
   }
   
-  // 连续天数越少，分数越高
+  // 连续天数越少，分数越�?
   if (consecutiveCount === 0) return 15;
   if (consecutiveCount === 1) return 10;
   if (consecutiveCount === 2) return 5;
@@ -2492,7 +2492,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
 
   /**
    * 🆕 优化：处理固定时间课程
-   * 支持多种配置方式：教学计划配置 + 排课规则配置
+   * 支持多种配置方式：教学计划配置+ 排课规则配置
    * 
    * Args:
    *   schedulingRules: 排课规则数组
@@ -2503,7 +2503,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   private async processFixedTimeCourses(schedulingRules: any[]): Promise<Map<string, CourseAssignment>> {
     const fixedTimeAssignments = new Map<string, CourseAssignment>();
     
-    console.log('🔍 [固定时间课程] 开始识别固定时间课程...');
+    console.log('🔍 [固定时间课程] 开始识别固定时间课�?..');
     
     // 1. 从教学计划中读取固定时间课程
     const teachingPlanFixedCourses = this.extractFixedCoursesFromTeachingPlans();
@@ -2513,9 +2513,9 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     const ruleFixedCourses = this.extractFixedCoursesFromSchedulingRules(schedulingRules);
     console.log(`   📋 从排课规则识别到 ${ruleFixedCourses.length} 个固定时间课程`);
     
-    // 3. 合并所有固定时间课程
+    // 3. 合并所有固定时间课�?
     const allFixedCourses = [...teachingPlanFixedCourses, ...ruleFixedCourses];
-    console.log(`   📊 总共识别到 ${allFixedCourses.length} 个固定时间课程`);
+    console.log(`   📊 总共识别�?${allFixedCourses.length} 个固定时间课程`);
     
     // 4. 创建固定时间课程分配
     for (const fixedCourse of allFixedCourses) {
@@ -2523,16 +2523,16 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       if (fixedAssignment) {
         fixedTimeAssignments.set(fixedAssignment.variableId, fixedAssignment);
         
-        // 将固定时间课程添加到当前分配中
+        // 将固定时间课程添加到当前分配�?
         this.currentAssignments.set(fixedAssignment.variableId, fixedAssignment);
         
-        console.log(`   ✅ 成功创建固定时间课程: ${fixedAssignment.variableId}`);
+        console.log(`   �?成功创建固定时间课程: ${fixedAssignment.variableId}`);
       }
     }
     
     console.log(`🔒 [固定时间课程] 成功处理 ${fixedTimeAssignments.size} 个固定时间课程分配`);
     
-    // 5. 输出详细的固定课程信息
+    // 5. 输出详细的固定课程信�?
     this.logFixedTimeCoursesDetails(fixedTimeAssignments);
     
     return fixedTimeAssignments;
@@ -2555,11 +2555,11 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       const teacher = this.findTeacherForFixedCourse(classInfo, fixedCourse.type);
       
       if (!course || !teacher) {
-        console.log(`⚠️ [固定时间课程] 无法找到课程或教师: ${fixedCourse.type}`);
+        console.log(`⚠️ [固定时间课程] 无法找到课程或教�? ${fixedCourse.type}`);
         return null;
       }
       
-      // 查找对应的教室
+      // 查找对应的教�?
       const room = this.findRoomForFixedCourse(fixedCourse.type, classInfo);
       
       const assignment: CourseAssignment = {
@@ -2574,7 +2574,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           startTime: this.getTimeSlotStartTime(fixedCourse.period),
           endTime: this.getTimeSlotEndTime(fixedCourse.period)
         },
-        isFixed: true, // 标记为固定时间课程
+        isFixed: true, // 标记为固定时间课�?
         weekType: fixedCourse.weekType,
         startWeek: fixedCourse.startWeek,
         endWeek: fixedCourse.endWeek
@@ -2583,7 +2583,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       return assignment;
       
     } catch (error) {
-      console.error(`❌ [固定时间课程] 创建分配失败:`, error);
+      console.error(`�?[固定时间课程] 创建分配失败:`, error);
       return null;
     }
   }
@@ -2600,7 +2600,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
    */
   private createFixedTimeAssignmentFromTeachingPlan(plan: any, assignment: any): CourseAssignment | null {
     try {
-      console.log(`🔒 [固定时间课程] 从教学计划创建分配: 班级${plan.class}, 课程${assignment.course}, 教师${assignment.teacher}`);
+      console.log(`🔒 [固定时间课程] 从教学计划创建分�? 班级${plan.class}, 课程${assignment.course}, 教师${assignment.teacher}`);
       
       // 直接使用教学计划中的课程、教师和教室信息
       const course = assignment.course;
@@ -2608,11 +2608,11 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       
       // 🔧 修复：处理教师ID的populate问题
       if (typeof teacher === 'string') {
-        console.log(`🔧 [固定时间课程] 教师字段是字符串，尝试查找教师对象: ${teacher}`);
+        console.log(`🔧 [固定时间课程] 教师字段是字符串，尝试查找教师对�? ${teacher}`);
         // 如果teacher是字符串ID，需要查找对应的教师对象
         teacher = this.findTeacherById(teacher);
         if (!teacher) {
-          console.log(`❌ [固定时间课程] 无法找到教师: ${assignment.teacher}`);
+          console.log(`�?[固定时间课程] 无法找到教师: ${assignment.teacher}`);
           return null;
         }
       }
@@ -2625,7 +2625,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       // 验证教师ID是否正确
       console.log(`🔍 [固定时间课程] 验证教师信息: ID=${teacher._id}, 类型=${typeof teacher._id}`);
       
-      // 查找对应的教室（优先使用班级固定教室）
+      // 查找对应的教室（优先使用班级固定教室�?
       const room = this.findRoomForFixedCourse('class-meeting', plan.class);
       
       const fixedAssignment: CourseAssignment = {
@@ -2640,23 +2640,23 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           startTime: this.getTimeSlotStartTime(assignment.fixedTimeSlot.period),
           endTime: this.getTimeSlotEndTime(assignment.fixedTimeSlot.period)
         },
-        isFixed: true, // 标记为固定时间课程
+        isFixed: true, // 标记为固定时间课�?
         weekType: assignment.fixedTimeSlot.weekType || 'all',
         startWeek: assignment.fixedTimeSlot.startWeek || 1,
         endWeek: assignment.fixedTimeSlot.endWeek || 20
       };
       
-      console.log(`✅ [固定时间课程] 成功创建分配: ${fixedAssignment.variableId}`);
+      console.log(`✓ [固定时间课程] 成功创建分配: ${fixedAssignment.variableId}`);
       return fixedAssignment;
       
     } catch (error) {
-      console.error(`❌ [固定时间课程] 从教学计划创建分配失败:`, error);
+      console.error(`✗ [固定时间课程] 从教学计划创建分配失败`, error);
       return null;
     }
   }
 
   /**
-   * 🆕 新增：根据课程类型查找课程
+   * 🆕 新增：根据课程类型查找课�?
    * 
    * Args:
    *   courseType: 课程类型
@@ -2672,7 +2672,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       'eye-exercise': '眼保健操',
       'morning-reading': '晨读',
       'afternoon-reading': '午读',
-      'cleaning': '大扫除'
+      'cleaning': '大扫除',
     };
     
     const courseName = courseTypeMap[courseType] || courseType;
@@ -2710,19 +2710,19 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
             if (assignment.teacher && assignment.teacher._id && assignment.teacher._id.toString() === teacherId) {
               return assignment.teacher;
             }
-            // 如果teacher是字符串ID，也检查
+            // 如果teacher是字符串ID，也检�?
             if (assignment.teacher && typeof assignment.teacher === 'string' && assignment.teacher === teacherId) {
-              // 这里需要进一步查找，但为了避免循环依赖，我们返回一个基本对象
+              // 这里需要进一步查找，但为了避免循环依赖，我们返回一个基本对�?
               return { _id: teacherId };
             }
           }
         }
       }
       
-      console.log(`⚠️ [固定时间课程] 在教学计划中未找到教师: ${teacherId}`);
+      console.log(`⚠️ [固定时间课程] 在教学计划中未找到教�? ${teacherId}`);
       return null;
     } catch (error) {
-      console.error(`❌ [固定时间课程] 查找教师失败:`, error);
+      console.error(`�?[固定时间课程] 查找教师失败:`, error);
       return null;
     }
   }
@@ -2740,14 +2740,14 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   private findTeacherForFixedCourse(classInfo: any, courseType: string): any | null {
     // 班会通常由班主任负责
     if (courseType === 'class-meeting') {
-      // 从教学计划中查找班主任
+      // 从教学计划中查找班主�?
       for (const plan of this.teachingPlans) {
         if (plan.class._id.toString() === classInfo._id.toString()) {
           // 查找班主任信息（这里需要根据实际数据结构调整）
           if (plan.class.homeroomTeacher) {
             return plan.class.homeroomTeacher;
           }
-          // 如果没有班主任字段，使用第一个教师
+          // 如果没有班主任字段，使用第一个教�?
           if (plan.courseAssignments && plan.courseAssignments.length > 0) {
             return plan.courseAssignments[0].teacher;
           }
@@ -2755,7 +2755,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       }
     }
     
-    // 其他固定时间课程使用默认教师或从教学计划中查找
+    // 其他固定时间课程使用默认教师或从教学计划中查�?
     for (const plan of this.teachingPlans) {
       if (plan.class._id.toString() === classInfo._id.toString()) {
         if (plan.courseAssignments && plan.courseAssignments.length > 0) {
@@ -2778,7 +2778,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
    *   any | null: 教室信息
    */
   private findRoomForFixedCourse(courseType: string, classInfo: any): any | null {
-    // 班会通常在班级固定教室进行
+    // 班会通常在班级固定教室进�?
     if (courseType === 'class-meeting') {
       // �� 修复：使用班级的homeroom字段作为固定教室
       if (classInfo.homeroom) {
@@ -2806,17 +2806,17 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       }
     }
     
-    // 最后才使用第一个可用教室
+    // 最后才使用第一个可用教�?
     return this.rooms.length > 0 ? this.rooms[0] : null;
   }
   /**
-   * 🆕 新增：获取时间段开始时间
+   * 🆕 新增：获取时间段开始时�?
    * 
    * Args:
    *   period: 节次
    * 
    * Returns:
-   *   string: 开始时间
+   *   string: 开始时�?
    */
   private getTimeSlotStartTime(period: number): string {
     const timeMap: { [key: number]: string } = {
@@ -2844,16 +2844,16 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：检查时间段是否被固定时间课程占用
+   * 🆕 新增：检查时间段是否被固定时间课程占�?
    * 
    * Args:
    *   classId: 班级ID
-   *   dayOfWeek: 星期几
+   *   dayOfWeek: 星期�?
    *   period: 节次
    *   fixedTimeAssignments: 固定时间课程分配映射
    * 
    * Returns:
-   *   boolean: 是否被占用
+   *   boolean: 是否被占�?
    */
   private isTimeSlotOccupiedByFixedCourse(
     classId: string, 
@@ -2872,7 +2872,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：扩展基础时间槽为班级时间段
+   * 🆕 新增：扩展基础时间槽为班级时间�?
    * 
    * Args:
    *   baseTimeSlots: 基础时间段数组（从scheduling-service传递过来）
@@ -2880,7 +2880,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
    *   fixedTimeAssignments: 固定时间课程分配映射
    * 
    * Returns:
-   *   ClassTimeSlot[]: 扩展后的班级时间段数组
+   *   ClassTimeSlot[]: 扩展后的班级时间段数�?
    */
   private expandTimeSlotsForClasses(
     baseTimeSlots: TimeSlot[], 
@@ -2902,14 +2902,14 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     
     console.log(`   🔍 [时间槽扩展] 找到 ${classes.size} 个班级`);
     
-    // 🆕 修复：从教学计划中读取固定时间课程配置，确保所有固定课程都被正确识别
+    // 🆕 修复：从教学计划中读取固定时间课程配置，确保所有固定课程都被正确识�?
     const fixedTimeCoursesFromPlans = this.getFixedTimeCoursesFromTeachingPlans();
     console.log(`   🔍 [时间槽扩展] 从教学计划读取的固定时间课程:`, fixedTimeCoursesFromPlans);
     
-    // 为每个班级创建对应的时间段
+    // 为每个班级创建对应的时间�?
     for (const baseSlot of baseTimeSlots) {
       for (const [classId, classInfo] of classes) {
-        // 🆕 修复：检查教学计划中的固定时间课程配置
+        // 🆕 修复：检查教学计划中的固定时间课程配�?
         const isOccupiedByFixedCourse = this.isTimeSlotOccupiedByFixedCourseFromPlans(
           classId, 
           baseSlot.dayOfWeek, 
@@ -2925,7 +2925,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
             endTime: baseSlot.endTime || ''
           },
           classId: new mongoose.Types.ObjectId(classId),
-          // 🆕 优化：动态判断时间段可用性
+          // 🆕 优化：动态判断时间段可用�?
           isAvailable: !isOccupiedByFixedCourse, // 固定课程时间段不可用
           className: classInfo.name || `班级${classId}`,
           // 🆕 记录固定课程占用信息，用于后续保护和调试
@@ -2934,20 +2934,20 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         
         // 🆕 新增：详细记录固定课程时间段信息
         if (isOccupiedByFixedCourse) {
-          console.log(`      🔒 [时间段保护] 标记时间段不可用: 班级${classInfo.name}, 周${baseSlot.dayOfWeek}第${baseSlot.period}节`);
+          console.log(`      🔒 [时间段保护] 标记时间段不可用: 班级${classInfo.name}, �?{baseSlot.dayOfWeek}�?{baseSlot.period}节`);
         }
         
         classTimeSlots.push(classTimeSlot);
       }
     }
     
-    console.log(`   ✅ [时间槽扩展] 成功扩展: ${baseTimeSlots.length} × ${classes.size} = ${classTimeSlots.length} 个班级时间段`);
+    console.log(`   �?[时间槽扩展] 成功扩展: ${baseTimeSlots.length} × ${classes.size} = ${classTimeSlots.length} 个班级时间段`);
     
     return classTimeSlots;
   }
 
   /**
-   * 🆕 新增：从排课规则中获取固定时间课程配置
+   * 🆕 新增：从排课规则中获取固定时间课程配�?
    * 
    * Returns:
    *   any | null: 固定时间课程配置对象
@@ -2963,7 +2963,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：从教学计划中获取固定时间课程配置
+   * 🆕 新增：从教学计划中获取固定时间课程配�?
    * 
    * Returns:
    *   Map<string, Array<{dayOfWeek: number, period: number, subject: string}>>: 班级ID到固定时间课程的映射
@@ -3000,7 +3000,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：从排课规则中获取科目时间约束配置
+   * 🆕 新增：从排课规则中获取科目时间约束配�?
    * 
    * Returns:
    *   any | null: 科目时间约束配置对象
@@ -3016,16 +3016,16 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：根据排课规则配置检查时间段是否被固定时间课程占用
+   * 🆕 新增：根据排课规则配置检查时间段是否被固定时间课程占�?
    * 
    * Args:
    *   classId: 班级ID
-   *   dayOfWeek: 星期几
+   *   dayOfWeek: 星期�?
    *   period: 节次
    *   fixedTimeCoursesConfig: 固定时间课程配置
    * 
    * Returns:
-   *   boolean: 是否被占用
+   *   boolean: 是否被占�?
    */
   private isTimeSlotOccupiedByFixedCourseFromConfig(
     classId: string, 
@@ -3037,10 +3037,10 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       return false;
     }
     
-    // 检查配置中的每个固定时间课程
+    // 检查配置中的每个固定时间课�?
     for (const fixedCourse of fixedTimeCoursesConfig.courses) {
       if (fixedCourse.dayOfWeek === dayOfWeek && fixedCourse.period === period) {
-        console.log(`      🔒 [固定时间课程] 时间段被占用: 周${dayOfWeek}第${period}节, 课程类型: ${fixedCourse.type}`);
+        console.log(`      🔒 [固定时间课程] 时间段被占用: �?{dayOfWeek}�?{period}�? 课程类型: ${fixedCourse.type}`);
         return true;
       }
     }
@@ -3049,16 +3049,16 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：根据教学计划配置检查时间段是否被固定时间课程占用
+   * 🆕 新增：根据教学计划配置检查时间段是否被固定时间课程占�?
    * 
    * Args:
    *   classId: 班级ID
-   *   dayOfWeek: 星期几
+   *   dayOfWeek: 星期�?
    *   period: 节次
    *   fixedTimeCoursesFromPlans: 从教学计划读取的固定时间课程配置
    * 
    * Returns:
-   *   boolean: 是否被占用
+   *   boolean: 是否被占�?
    */
   private isTimeSlotOccupiedByFixedCourseFromPlans(
     classId: string, 
@@ -3071,10 +3071,10 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       return false;
     }
     
-    // 检查该班级的固定时间课程
+    // 检查该班级的固定时间课�?
     for (const fixedCourse of classFixedCourses) {
       if (fixedCourse.dayOfWeek === dayOfWeek && fixedCourse.period === period) {
-        console.log(`      🔒 [固定时间课程] 时间段被占用: 班级${classId} 周${dayOfWeek}第${period}节, 课程: ${fixedCourse.subject}`);
+        console.log(`      🔒 [固定时间课程] 时间段被占用: 班级${classId} �?{dayOfWeek}�?{period}�? 课程: ${fixedCourse.subject}`);
         return true;
       }
     }
@@ -3083,62 +3083,64 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🔥 新增：动态加载课程时间配置
+   * 🔥 新增：动态加载课程时间配�?
    * 
-   * 从数据库获取指定学年学期的课程时间配置，支持灵活的节次安排
+   * 从数据库获取指定学年学期的课程时间配置，支持灵活的节次安�?
    * 如：上午3节，下午4节等不同配置
    */
   private async loadPeriodTimeConfigs(): Promise<void> {
     try {
-      console.log(`   🔍 [动态配置] 查询 ${this.academicYear} 学年 ${this.semester} 学期的课程时间配置...`);
+      console.log(`   🔍 [动态配置] 查询 ${this.academicYear} 学年 ${this.semester} 学期的课程时间配�?..`);
       
       const configs = await PeriodTimeConfig.findByAcademicPeriod(this.academicYear, this.semester);
       
       if (configs.length === 0) {
         console.log(`   ⚠️ [动态配置] 未找到课程时间配置，使用默认配置`);
-        // 使用默认配置：上午3节，下午4节
+        // 使用默认配置：上�?节，下午4�?
         this.periodTimeConfigs = this.getDefaultPeriodTimeConfigs();
       } else {
         this.periodTimeConfigs = configs;
-        console.log(`   ✅ [动态配置] 成功加载 ${configs.length} 个课程时间配置`);
+        console.log(`   �?[动态配置] 成功加载 ${configs.length} 个课程时间配置`);
         
         // 输出配置详情
         for (const config of configs) {
-          console.log(`      📅 第${config.period}节: ${config.startTime} - ${config.endTime} (休息${config.breakTime}分钟)`);
+          console.log(`      📅 �?{config.period}�? ${config.startTime} - ${config.endTime} (休息${config.breakTime}分钟)`);
         }
       }
       
-      // 验证配置的合理性
+      // 验证配置的合理�?
       this.validatePeriodTimeConfigs();
       
     } catch (error) {
-      console.error(`   ❌ [动态配置] 加载课程时间配置失败:`, error);
+      console.error(`   �?[动态配置] 加载课程时间配置失败:`, error);
       console.log(`   🔧 [动态配置] 使用默认配置继续排课`);
       this.periodTimeConfigs = this.getDefaultPeriodTimeConfigs();
     }
   }
   
   /**
-   * 🔥 新增：获取默认课程时间配置
+   * 🔥 新增：获取默认课程时间配�?
    * 
-   * 默认配置：上午3节，下午4节
-   * 上午：08:00-08:45, 08:55-09:40, 09:50-10:35
-   * 下午：14:00-14:45, 14:55-15:40, 15:50-16:35, 16:45-17:30
+   * 默认配置：上�?节，下午4�?
+   * 上午�?8:00-08:45, 08:55-09:40, 09:50-10:35
+   * 下午�?4:00-14:45, 14:55-15:40, 15:50-16:35, 16:45-17:30
    */
   private getDefaultPeriodTimeConfigs(): any[] {
     return [
-      { period: 1, startTime: '08:00', endTime: '08:45', breakTime: 10, description: '上午第1节' },
-      { period: 2, startTime: '08:55', endTime: '09:40', breakTime: 10, description: '上午第2节' },
-      { period: 3, startTime: '09:50', endTime: '10:35', breakTime: 10, description: '上午第3节' },
-      { period: 4, startTime: '14:00', endTime: '14:45', breakTime: 10, description: '下午第1节' },
-      { period: 5, startTime: '14:55', endTime: '15:40', breakTime: 10, description: '下午第2节' },
-      { period: 6, startTime: '15:50', endTime: '16:35', breakTime: 10, description: '下午第3节' },
-      { period: 7, startTime: '16:45', endTime: '17:30', breakTime: 10, description: '下午第4节' }
+      { period: 1, startTime: '08:00', endTime: '08:45', breakTime: 10, description: '上午第一节' },
+      { period: 2, startTime: '08:55', endTime: '09:40', breakTime: 10, description: '上午第二节' },
+      { period: 3, startTime: '09:50', endTime: '10:35', breakTime: 10, description: '上午第三节' },
+      { period: 4, startTime: '14:00', endTime: '14:45', breakTime: 10, description: '下午第一节' },
+      { period: 5, startTime: '14:55', endTime: '15:40', breakTime: 10, description: '下午第二节' },
+      { period: 6, startTime: '15:50', endTime: '16:35', breakTime: 10, description: '下午第三节' },
+      { period: 7, startTime: '16:45', endTime: '17:30', breakTime: 10, description: '下午第四节' }
     ];
   }
+
+  
   
   /**
-   * 🔥 新增：验证课程时间配置的合理性
+   * 🔥 新增：验证课程时间配置的合理�?
    */
   private validatePeriodTimeConfigs(): void {
     if (this.periodTimeConfigs.length === 0) {
@@ -3146,22 +3148,22 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       return;
     }
     
-    // 检查节次连续性
+    // 检查节次连续�?
     const periods = this.periodTimeConfigs.map(config => config.period).sort((a, b) => a - b);
     const expectedPeriods = Array.from({ length: this.periodTimeConfigs.length }, (_, i) => i + 1);
     
     if (JSON.stringify(periods) !== JSON.stringify(expectedPeriods)) {
-      console.warn(`   ⚠️ [动态配置] 节次不连续: 实际 ${periods.join(',')}, 期望 ${expectedPeriods.join(',')}`);
+      console.warn(`   ⚠️ [动态配置] 节次不连�? 实际 ${periods.join(',')}, 期望 ${expectedPeriods.join(',')}`);
     }
     
-    // 检查时间合理性
+    // 检查时间合理�?
     for (const config of this.periodTimeConfigs) {
       if (config.startTime >= config.endTime) {
-        console.warn(`   ⚠️ [动态配置] 第${config.period}节时间配置不合理: ${config.startTime} >= ${config.endTime}`);
+        console.warn(`   ⚠️ [动态配置] �?{config.period}节时间配置不合理: ${config.startTime} >= ${config.endTime}`);
       }
     }
     
-    console.log(`   ✅ [动态配置] 课程时间配置验证完成`);
+    console.log(`   �?[动态配置] 课程时间配置验证完成`);
   }
   
   /**
@@ -3178,7 +3180,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     const config = this.periodTimeConfigs.find(c => c.period === period);
     if (!config) return false;
     
-    // 通过开始时间判断：12:00之前为上午
+    // 通过开始时间判断：12:00之前为上�?
     const startHour = parseInt(config.startTime.split(':')[0]);
     return startHour < 12;
   }
@@ -3191,13 +3193,13 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：验证固定时间课程保护
+   * 🆕 新增：验证固定时间课程保�?
    * 确保固定时间课程的时间段完全不被其他课程占用
    * 
    * @param fixedTimeAssignments 固定时间课程分配映射
    */
   private validateFixedTimeCourseProtection(fixedTimeAssignments: Map<string, CourseAssignment>): void {
-    console.log('   🔍 [固定时间课程保护验证] 开始验证...');
+    console.log('   🔍 [固定时间课程保护验证] 开始验�?..');
     
     let protectionCount = 0;
     let violationCount = 0;
@@ -3213,7 +3215,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           if (otherAssignment.classId.toString() === classId.toString() &&
               otherAssignment.timeSlot.dayOfWeek === dayOfWeek &&
               otherAssignment.timeSlot.period === period) {
-            console.log(`      ❌ [保护验证失败] 固定时间课程时间段被占用: 班级 ${classId}, 周${dayOfWeek}第${period}节`);
+            console.log(`      �?[保护验证失败] 固定时间课程时间段被占用: 班级 ${classId}, �?{dayOfWeek}�?{period}节`);
             console.log(`          - 固定课程ID: ${id}`);
             console.log(`          - 占用课程ID: ${otherId}`);
             isProtected = false;
@@ -3235,7 +3237,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     if (violationCount > 0) {
       console.warn(`      ⚠️ [固定时间课程保护] 发现 ${violationCount} 个时间段被违规占用！`);
     } else {
-      console.log(`      ✅ [固定时间课程保护] 所有固定时间课程时间段都受到完全保护`);
+      console.log(`      �?[固定时间课程保护] 所有固定时间课程时间段都受到完全保护`);
     }
   }
 
@@ -3247,10 +3249,10 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
    *   fixedTimeAssignments: 固定时间课程数组
    * 
    * Returns:
-   *   number: 成功插入的固定时间课程数量
+   *   number: 成功插入的固定时间课程数�?
    */
   private async insertFixedTimeAssignments(fixedTimeAssignments: Array<{plan: any, assignment: any}>): Promise<number> {
-    console.log(`   🔒 [固定时间课程] 开始插入 ${fixedTimeAssignments.length} 个固定时间课程...`);
+    console.log(`   🔒 [固定时间课程] 开始插�?${fixedTimeAssignments.length} 个固定时间课�?..`);
     
     let insertedCount = 0;
     
@@ -3261,10 +3263,10 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         
         // 🔧 处理教师ID的populate问题
         if (typeof teacher === 'string') {
-          console.log(`      🔧 [固定时间课程] 教师字段是字符串，尝试查找教师对象: ${teacher}`);
+          console.log(`      🔧 [固定时间课程] 教师字段是字符串，尝试查找教师对�? ${teacher}`);
           teacher = this.findTeacherById(teacher);
           if (!teacher) {
-            console.log(`      ❌ [固定时间课程] 无法找到教师: ${assignment.teacher}`);
+            console.log(`      �?[固定时间课程] 无法找到教师: ${assignment.teacher}`);
             continue;
           }
         }
@@ -3276,7 +3278,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         
         // 🆕 修复：使用教学计划中配置的固定时间段，而不是硬编码
         if (!assignment.fixedTimeSlot) {
-          console.log(`      ⚠️ [固定时间课程] 缺少固定时间段配置: ${plan.class.name} ${course.subject}`);
+          console.log(`      ⚠️ [固定时间课程] 缺少固定时间段配�? ${plan.class.name} ${course.subject}`);
           continue;
         }
         
@@ -3287,9 +3289,9 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           endTime: this.getTimeSlotEndTime(assignment.fixedTimeSlot.period)
         };
         
-        console.log(`      🔍 [固定时间课程] 准备插入: ${plan.class.name} ${course.subject} - 周${timeSlot.dayOfWeek}第${timeSlot.period}节`);
+        console.log(`      🔍 [固定时间课程] 准备插入: ${plan.class.name} ${course.subject} - �?{timeSlot.dayOfWeek}�?{timeSlot.period}节`);
         
-        // 检查该时间段是否已被占用
+        // 检查该时间段是否已被占�?
         const isTimeSlotAvailable = !this.isTimeSlotOccupiedByFixedCourse(
           plan.class._id.toString(), 
           timeSlot.dayOfWeek, 
@@ -3297,11 +3299,11 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           new Map() // 传入空的Map，因为我们还没有创建固定时间课程
         );
         if (!isTimeSlotAvailable) {
-          console.log(`      ⚠️ [固定时间课程] 时间段被占用，跳过: ${plan.class.name} ${course.subject}`);
+          console.log(`      ⚠️ [固定时间课程] 时间段被占用，跳�? ${plan.class.name} ${course.subject}`);
           continue;
         }
         
-        // 查找对应的教室（优先使用班级固定教室）
+        // 查找对应的教室（优先使用班级固定教室�?
         const room = this.findRoomForFixedCourse('class-meeting', plan.class);
         
         // 创建固定时间课程分配
@@ -3321,11 +3323,11 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         // 直接插入到当前分配中
         this.currentAssignments.set(fixedAssignment.variableId, fixedAssignment);
         
-        console.log(`      ✅ [固定时间课程] 成功插入: ${plan.class.name} ${course.subject} - 周${timeSlot.dayOfWeek}第${timeSlot.period}节`);
+        console.log(`      �?[固定时间课程] 成功插入: ${plan.class.name} ${course.subject} - �?{timeSlot.dayOfWeek}�?{timeSlot.period}节`);
         insertedCount++;
         
       } catch (error) {
-        console.error(`      ❌ [固定时间课程] 插入失败:`, error);
+        console.error(`      �?[固定时间课程] 插入失败:`, error);
       }
     }
     
@@ -3334,19 +3336,19 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：检查科目时间约束
+   * 🆕 新增：检查科目时间约�?
    * 
-   * 根据排课规则中的subjectTimeConstraints配置，检查当前分配是否满足约束要求
-   * 例如：
-   * - 语文：每个班级都必须在周一到周四第7节出现2次
-   * - 数学：每个班级都必须在周一到周四第7节出现1次
-   * - 英语：每个班级都必须在周一到周四第7节出现1次
+   * 根据排课规则中的subjectTimeConstraints配置，检查当前分配是否满足约束要�?
+   * 例如�?
+   * - 语文：每个班级都必须在周一到周四第7节出�?�?
+   * - 数学：每个班级都必须在周一到周四第7节出�?�?
+   * - 英语：每个班级都必须在周一到周四第7节出�?�?
    * 
    * 注意：这是每个班级的独立约束，每个班级都要满足自己的要求
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间槽
+   *   timeSlot: 时间�?
    * 
    * Returns:
    *   boolean: 是否满足科目时间约束
@@ -3361,16 +3363,16 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     // 获取课程信息
     const courseInfo = this.findCourseInTeachingPlans(variable.courseId);
     if (!courseInfo || !courseInfo.subject) {
-      return true; // 无法获取课程信息，跳过检查
+      return true; // 无法获取课程信息，跳过检�?
     }
 
     const subject = courseInfo.subject;
     const { dayOfWeek, period } = timeSlot;
 
-    // 检查是否满足科目时间约束
+    // 检查是否满足科目时间约�?
     for (const constraint of subjectTimeConstraintsConfig.constraints) {
       if (constraint.subject === subject) {
-        // 检查时间范围
+        // 检查时间范�?
         if (dayOfWeek >= constraint.timeRange.startDay && 
             dayOfWeek <= constraint.timeRange.endDay && 
             period === constraint.period) {
@@ -3386,12 +3388,12 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           
           // 如果当前班级已经达到要求次数，则拒绝
           if (classOccurrences >= constraint.requiredOccurrences) {
-            // 🔧 减少调试信息：只显示前5条约束拒绝的信息
+            // 🔧 减少调试信息：只显示�?条约束拒绝的信息
             if (!this.debugCounter) this.debugCounter = new Map();
             const debugKey = `constraintReject_${subject}`;
             const currentCount = this.debugCounter.get(debugKey) || 0;
             if (currentCount < 5) {
-              console.log(`            ❌ [科目时间约束] 班级 ${variable.classId} 的科目 ${subject} 在周${constraint.timeRange.startDay}-${constraint.timeRange.endDay}第${constraint.period}节已达到要求次数 ${constraint.requiredOccurrences}`);
+              console.log(`            �?[科目时间约束] 班级 ${variable.classId} 的科�?${subject} 在周${constraint.timeRange.startDay}-${constraint.timeRange.endDay}�?{constraint.period}节已达到要求次数 ${constraint.requiredOccurrences}`);
               this.debugCounter.set(debugKey, currentCount + 1);
             }
             return false;
@@ -3400,7 +3402,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       }
     }
 
-    return true; // 满足所有约束
+    return true; // 满足所有约�?
   }
 
   /**
@@ -3409,7 +3411,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
    * Args:
    *   classId: 班级ID
    *   subject: 科目名称
-   *   startDay: 开始星期
+   *   startDay: 开始星�?
    *   endDay: 结束星期
    *   period: 节次
    * 
@@ -3444,16 +3446,16 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   /**
    * 🆕 新增：统计指定科目在指定时间范围内的全局出现次数（所有班级）
    * 
-   * 这是科目时间约束的核心方法，统计所有班级中指定科目在指定时间段的出现次数
+   * 这是科目时间约束的核心方法，统计所有班级中指定科目在指定时间段的出现次�?
    * 
    * Args:
    *   subject: 科目名称
-   *   startDay: 开始星期
+   *   startDay: 开始星�?
    *   endDay: 结束星期
    *   period: 节次
    * 
    * Returns:
-   *   number: 全局出现次数（所有班级的总和）
+   *   number: 全局出现次数（所有班级的总和�?
    */
   private countGlobalSubjectOccurrencesInTimeRange(
     subject: string, 
@@ -3478,7 +3480,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：验证所有科目时间约束是否满足
+   * 🆕 新增：验证所有科目时间约束是否满�?
    * 
    * 在排课完成后调用，检查所有配置的科目时间约束是否得到满足
    * 
@@ -3494,22 +3496,22 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       return { satisfied: true, violations: [] }; // 没有配置约束
     }
 
-    console.log('🔍 [科目时间约束验证] 开始验证科目时间约束...');
+    console.log('🔍 [科目时间约束验证] 开始验证科目时间约�?..');
 
-    // 检查每个约束
+    // 检查每个约�?
     for (const constraint of subjectTimeConstraintsConfig.constraints) {
       const { subject, requiredOccurrences, timeRange, period } = constraint;
       
-      // 统计每个班级中该科目的出现次数
+      // 统计每个班级中该科目的出现次�?
       const classOccurrences = new Map<string, number>();
       
-      // 获取所有班级
+      // 获取所有班�?
       const allClasses = new Set<string>();
       for (const assignment of this.currentAssignments.values()) {
         allClasses.add(assignment.classId.toString());
       }
       
-      // 统计每个班级的科目出现次数
+      // 统计每个班级的科目出现次�?
       for (const assignment of this.currentAssignments.values()) {
         const courseInfo = this.findCourseInTeachingPlans(assignment.courseId);
         if (courseInfo && 
@@ -3523,7 +3525,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         }
       }
       
-      // 检查每个班级是否满足要求
+      // 检查每个班级是否满足要�?
       let satisfiedClasses = 0;
       let totalClasses = allClasses.size;
       
@@ -3532,36 +3534,36 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         if (occurrences >= requiredOccurrences) {
           satisfiedClasses++;
         } else {
-          const violation = `班级 ${classId} 的科目 ${subject} 在周${timeRange.startDay}-${timeRange.endDay}第${period}节要求出现 ${requiredOccurrences} 次，实际出现 ${occurrences} 次`;
+          const violation = `班级 ${classId} 的科�?${subject} 在周${timeRange.startDay}-${timeRange.endDay}�?{period}节要求出�?${requiredOccurrences} 次，实际出现 ${occurrences} 次`;
           violations.push(violation);
           
-          // 🔧 减少调试信息：只显示前5条违反约束的信息
+          // 🔧 减少调试信息：只显示�?条违反约束的信息
           if (!this.debugCounter) this.debugCounter = new Map();
           const debugKey = `constraintViolation_${subject}`;
           const currentCount = this.debugCounter.get(debugKey) || 0;
           if (currentCount < 5) {
-            console.log(`   ❌ [约束验证] ${violation}`);
+            console.log(`   �?[约束验证] ${violation}`);
             this.debugCounter.set(debugKey, currentCount + 1);
           }
         }
       }
       
       if (satisfiedClasses === totalClasses) {
-        console.log(`   ✅ [约束验证] 科目 ${subject} 在周${timeRange.startDay}-${timeRange.endDay}第${period}节所有班级都满足要求: ${satisfiedClasses}/${totalClasses}`);
+        console.log(`   �?[约束验证] 科目 ${subject} 在周${timeRange.startDay}-${timeRange.endDay}�?{period}节所有班级都满足要求: ${satisfiedClasses}/${totalClasses}`);
       }
       
-      // 输出每个班级的详细统计
+      // 输出每个班级的详细统�?
       console.log(`      📊 班级分布: ${Array.from(classOccurrences.entries()).map(([classId, count]) => `班级${classId}: ${count}次`).join(', ')}`);
     }
 
     const satisfied = violations.length === 0;
-    console.log(`📊 [科目时间约束验证] 完成: ${satisfied ? '✅ 所有约束满足' : `❌ ${violations.length} 个约束违反`}`);
+    console.log(`📊 [科目时间约束验证] 完成: ${satisfied ? '✓ 所有约束满足' : `✗ ${violations.length} 个约束违反`}`);
     
     return { satisfied, violations };
   }
 
   /**
-   * 🆕 新增：获取科目时间约束统计信息
+   * 🆕 新增：获取科目时间约束统计信�?
    * 
    * 用于调试和监控，显示当前排课结果中科目时间约束的满足情况
    * 
@@ -3577,12 +3579,12 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       return stats;
     }
 
-    // 统计每个约束的满足情况
+    // 统计每个约束的满足情�?
     for (const constraint of subjectTimeConstraintsConfig.constraints) {
       const { subject, requiredOccurrences, timeRange, period } = constraint;
-      const constraintKey = `${subject}_周${timeRange.startDay}-${timeRange.endDay}第${period}节`;
+      const constraintKey = `${subject}_�?{timeRange.startDay}-${timeRange.endDay}�?{period}节`;
       
-      // 统计每个班级的实际出现次数
+      // 统计每个班级的实际出现次�?
       const allClasses = new Set<string>();
       for (const assignment of this.currentAssignments.values()) {
         allClasses.add(assignment.classId.toString());
@@ -3613,7 +3615,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       
       stats.set(constraintKey, {
         required: requiredOccurrences * totalClasses, // 每个班级都要满足
-        actual: satisfiedClasses * requiredOccurrences, // 已满足的班级数 × 要求次数
+        actual: satisfiedClasses * requiredOccurrences, // 已满足的班级�?× 要求次数
         satisfied: satisfiedClasses === totalClasses
       });
     }
@@ -3622,7 +3624,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：输出科目时间约束统计报告
+   * 🆕 新增：输出科目时间约束统计报�?
    * 
    * 在排课完成后调用，输出详细的约束满足情况报告
    */
@@ -3643,7 +3645,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       totalConstraints++;
       if (stat.satisfied) satisfiedConstraints++;
       
-      const status = stat.satisfied ? '✅' : '❌';
+      const status = stat.satisfied ? '✓' : '✗';
       const percentage = Math.round((stat.actual / stat.required) * 100);
       
       console.log(`${status} ${constraintKey}: ${stat.actual}/${stat.required} (${percentage}%)`);
@@ -3654,7 +3656,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     }
     
     console.log('=' .repeat(80));
-    console.log(`📊 总结: ${satisfiedConstraints}/${totalConstraints} 个约束满足 (${Math.round((satisfiedConstraints / totalConstraints) * 100)}%)`);
+    console.log(`📊 总结: ${satisfiedConstraints}/${totalConstraints} 个约束满�?(${Math.round((satisfiedConstraints / totalConstraints) * 100)}%)`);
     
     if (satisfiedConstraints < totalConstraints) {
       console.log('⚠️ 建议: 检查排课策略，确保所有科目时间约束得到满足');
@@ -3664,15 +3666,15 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   /**
    * 🆕 新增：科目时间约束优先级评分
    * 
-   * 为满足科目时间约束要求的时间段提供高优先级评分
+   * 为满足科目时间约束要求的时间段提供高优先级评�?
    * 这是最重要的评分因素，确保科目时间约束得到优先考虑
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间槽
+   *   timeSlot: 时间�?
    * 
    * Returns:
-   *   number: 优先级评分(0-100)
+   *   number: 优先级评�?0-100)
    */
   private getSubjectTimeConstraintPriority(variable: ScheduleVariable, timeSlot: BaseTimeSlot): number {
     // 获取科目时间约束配置
@@ -3690,10 +3692,10 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     const subject = courseInfo.subject;
     const { dayOfWeek, period } = timeSlot;
 
-    // 检查是否满足科目时间约束要求
+    // 检查是否满足科目时间约束要�?
     for (const constraint of subjectTimeConstraintsConfig.constraints) {
       if (constraint.subject === subject) {
-        // 检查时间范围
+        // 检查时间范�?
         if (dayOfWeek >= constraint.timeRange.startDay && 
             dayOfWeek <= constraint.timeRange.endDay && 
             period === constraint.period) {
@@ -3709,17 +3711,17 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           
           // 如果还没有达到要求次数，给予绝对高优先级
           if (currentOccurrences < constraint.requiredOccurrences) {
-            // 优先级评分：200分（绝对最高优先级）
+            // 优先级评分：200分（绝对最高优先级�?
             // 如果这是第一次安排，给予额外奖励
             const bonus = currentOccurrences === 0 ? 100 : 0;
             const priority = 200 + bonus;
             
-            // 🔧 减少调试信息：只显示前5条
+            // 🔧 减少调试信息：只显示�?�?
             if (!this.debugCounter) this.debugCounter = new Map();
             const debugKey = `subjectTimeConstraint_${subject}`;
             const currentCount = this.debugCounter.get(debugKey) || 0;
             if (currentCount < 5) {
-              console.log(`         🔥 [科目时间约束优先级] 科目 ${subject} 在周${dayOfWeek}第${period}节获得绝对高优先级: ${priority}分 (当前${currentOccurrences}/${constraint.requiredOccurrences})`);
+              console.log(`         🔥 [科目时间约束优先级] 科目 ${subject} 在周${dayOfWeek}�?{period}节获得绝对高优先�? ${priority}�?(当前${currentOccurrences}/${constraint.requiredOccurrences})`);
               this.debugCounter.set(debugKey, currentCount + 1);
             }
             return priority;
@@ -3728,17 +3730,17 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       }
     }
 
-    return 0; // 不满足科目时间约束要求
+    return 0; // 不满足科目时间约束要�?
   }
 
   /**
    * 🆕 新增：检查时间槽是否满足科目时间约束要求
    * 
-   * 如果时间槽满足科目时间约束要求，给予特殊优先级，直接通过可行性检查
+   * 如果时间槽满足科目时间约束要求，给予特殊优先级，直接通过可行性检�?
    * 
    * Args:
    *   variable: 排课变量
-   *   timeSlot: 时间槽
+   *   timeSlot: 时间�?
    * 
    * Returns:
    *   boolean: 是否满足科目时间约束要求
@@ -3759,10 +3761,10 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     const subject = courseInfo.subject;
     const { dayOfWeek, period } = timeSlot;
 
-    // 检查是否满足科目时间约束要求
+    // 检查是否满足科目时间约束要�?
     for (const constraint of subjectTimeConstraintsConfig.constraints) {
       if (constraint.subject === subject) {
-        // 检查时间范围
+        // 检查时间范�?
         if (dayOfWeek >= constraint.timeRange.startDay && 
             dayOfWeek <= constraint.timeRange.endDay && 
             period === constraint.period) {
@@ -3776,7 +3778,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
             constraint.period
           );
           
-          // 如果还没有达到要求次数，这个时间槽满足约束要求
+          // 如果还没有达到要求次数，这个时间槽满足约束要�?
           if (classOccurrences < constraint.requiredOccurrences) {
             return true;
           }
@@ -3784,11 +3786,11 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       }
     }
 
-    return false; // 不满足科目时间约束要求
+    return false; // 不满足科目时间约束要�?
   }
 
   /**
-   * 🆕 新增：从教学计划中提取固定时间课程配置
+   * 🆕 新增：从教学计划中提取固定时间课程配�?
    * 
    * Returns:
    *   Array<{plan: any, assignment: any, type: string}>: 固定时间课程配置数组
@@ -3804,7 +3806,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       for (const assignment of plan.courseAssignments) {
         if (assignment.isFixedTime && assignment.fixedTimeSlot) {
           const course = assignment.course;
-          console.log(`      🔒 [固定时间课程] 发现教学计划固定课程: 班级${plan.class.name}, 课程${course.subject}, 时间周${assignment.fixedTimeSlot.dayOfWeek}第${assignment.fixedTimeSlot.period}节`);
+          console.log(`      🔒 [固定时间课程] 发现教学计划固定课程: 班级${plan.class.name}, 课程${course.subject}, 时间�?{assignment.fixedTimeSlot.dayOfWeek}�?{assignment.fixedTimeSlot.period}节`);
           
           fixedCourses.push({
             plan,
@@ -3819,7 +3821,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   }
 
   /**
-   * 🆕 新增：从排课规则中提取固定时间课程配置
+   * 🆕 新增：从排课规则中提取固定时间课程配�?
    * 
    * Args:
    *   schedulingRules: 排课规则数组
@@ -3836,9 +3838,9 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         
         if (fixedTimeConfig.courses && Array.isArray(fixedTimeConfig.courses)) {
           for (const fixedCourse of fixedTimeConfig.courses) {
-            console.log(`      🔒 [固定时间课程] 发现排课规则固定课程: ${fixedCourse.name}, 时间周${fixedCourse.dayOfWeek}第${fixedCourse.period}节`);
+            console.log(`      🔒 [固定时间课程] 发现排课规则固定课程: ${fixedCourse.name}, 时间�?{fixedCourse.dayOfWeek}�?{fixedCourse.period}节`);
             
-            // 为每个班级创建固定课程配置
+            // 为每个班级创建固定课程配�?
             for (const plan of this.teachingPlans) {
               // 🆕 修复：使用真实的课程和教师ID，避免数据库验证错误
               // 从教学计划中找到对应的真实课程和教师
@@ -3850,7 +3852,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
                 ca.course?.subject === fixedCourse.name
               )?.teacher;
               
-              // 如果找不到真实数据，使用班级ID作为备用（确保是有效的ObjectId）
+              // 如果找不到真实数据，使用班级ID作为备用（确保是有效的ObjectId�?
               const courseId = realCourse?._id || plan.class._id;
               const teacherId = realTeacher?._id || plan.class._id;
               
@@ -3907,7 +3909,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       
       return null;
     } catch (error) {
-      console.error(`❌ [固定时间课程] 从配置创建分配失败:`, error);
+      console.error(`�?[固定时间课程] 从配置创建分配失�?`, error);
       return null;
     }
   }
@@ -3927,7 +3929,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       const course = assignment.course;
       const teacher = assignment.teacher;
       
-      // 查找对应的教室（优先使用班级固定教室）
+      // 查找对应的教室（优先使用班级固定教室�?
       const room = this.findRoomForFixedCourse('class-meeting', plan.class);
       
       const fixedAssignment: CourseAssignment = {
@@ -3951,7 +3953,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       return fixedAssignment;
       
     } catch (error) {
-      console.error(`❌ [固定时间课程] 从排课规则创建分配失败:`, error);
+      console.error(`�?[固定时间课程] 从排课规则创建分配失�?`, error);
       return null;
     }
   }
@@ -3959,11 +3961,11 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   /**
    * 🆕 新增：计算课程优先级
    * 
-   * 综合考虑多个因素计算课程的排课优先级：
-   * 1. 课程类型（核心课程 > 副科课程）
-   * 2. 课时数量（课时越多优先级越高）
-   * 3. 教师重要性
-   * 4. 班级重要性
+   * 综合考虑多个因素计算课程的排课优先级�?
+   * 1. 课程类型（核心课�?> 副科课程�?
+   * 2. 课时数量（课时越多优先级越高�?
+   * 3. 教师重要�?
+   * 4. 班级重要�?
    * 
    * @param plan: 教学计划
    * @param assignment: 课程分配
@@ -3973,31 +3975,31 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   private calculateCoursePriority(plan: any, assignment: any, courseType: string): number {
     let priority = 0;
     
-    // 1. 课程类型基础分
+    // 1. 课程类型基础�?
     if (courseType === 'core') {
-      priority += 100; // 核心课程基础分
+      priority += 100; // 核心课程基础�?
     } else {
-      priority += 50;  // 副科课程基础分
+      priority += 50;  // 副科课程基础�?
     }
     
     // 2. 课时数量权重
     const weeklyHours = assignment.weeklyHours || 1;
-    priority += weeklyHours * 10; // 每课时加10分
+    priority += weeklyHours * 10; // 每课时加10�?
     
-    // 3. 科目重要性权重
+    // 3. 科目重要性权�?
     const subject = assignment.course.subject;
     if (subject === '语文') priority += 30;      // 语文最重要
     else if (subject === '数学') priority += 25; // 数学次之
-    else if (subject === '英语') priority += 20; // 英语再次之
+    else if (subject === '英语') priority += 20; // 英语再次�?
     else if (courseType === 'core') priority += 15; // 其他核心课程
     else priority += 5; // 副科课程
     
-    // 4. 班级重要性权重（可以根据班级等级调整）
+    // 4. 班级重要性权重（可以根据班级等级调整�?
     const className = plan.class.name || '';
     if (className.includes('重点班') || className.includes('实验班')) {
       priority += 20; // 重点班级优先
     } else if (className.includes('普通班')) {
-      priority += 10; // 普通班级
+      priority += 10; // 普通班
     }
     
     // 5. 教师重要性权重（可以根据教师职称调整）
@@ -4032,19 +4034,19 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
       const courseInfo = this.findCourseInTeachingPlans(assignment.courseId);
       const subject = courseInfo ? courseInfo.subject : '未知科目';
       
-      console.log(`   🔒 ${subject}: 班级${assignment.classId}, 周${assignment.timeSlot.dayOfWeek}第${assignment.timeSlot.period}节`);
+      console.log(`   🔒 ${subject}: 班级${assignment.classId}, �?{assignment.timeSlot.dayOfWeek}�?{assignment.timeSlot.period}节`);
       console.log(`      - 分配ID: ${id}`);
       console.log(`      - 教师ID: ${assignment.teacherId}`);
       console.log(`      - 教室ID: ${assignment.roomId || '未分配'}`);
       console.log(`      - 周次类型: ${assignment.weekType || 'all'}`);
-      console.log(`      - 时间范围: 第${assignment.startWeek || 1}周 - 第${assignment.endWeek || 20}周`);
+      console.log(`      - 时间范围: ${assignment.startWeek || 1} - ${assignment.endWeek || 20}周`);
     }
     
     console.log('   ' + '='.repeat(60));
   }
 
   /**
-   * 🆕 新增：基于优先级的智能排课方法
+   * 🆕 新增：基于优先级的智能排课方�?
    * 
    * 统一处理核心课程和副科课程，按优先级排序进行排课
    * 这样可以确保高优先级课程获得更好的时间段
@@ -4055,7 +4057,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   private async smartScheduleByPriority(
     allAssignments: Array<{plan: any, assignment: any}>
   ): Promise<{coreCount: number, electiveCount: number}> {
-    console.log(`   🎯 [智能排课] 开始基于优先级的智能排课...`);
+    console.log(`   🎯 [智能排课] 开始基于优先级的智能排�?..`);
     console.log(`   📊 待排课程总数: ${allAssignments.length}`);
     
     let coreCount = 0;
@@ -4073,7 +4075,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         // 创建排课变量
         const variable = this.createScheduleVariable(plan, assignment);
         
-        // 查找可用时间槽（使用评分机制）
+        // 查找可用时间槽（使用评分机制�?
         const timeSlot = this.findBestTimeSlotByScore(variable);
         if (!timeSlot) {
           console.log(`      ⚠️ 没有找到合适的时间槽，跳过`);
@@ -4093,7 +4095,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
           continue;
         }
         
-        // 检查约束
+        // 检查约�?
         const constraintCheck = this.constraintChecker.checkConstraints(
           variable, 
           timeSlot, 
@@ -4123,14 +4125,14 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
         // 统计结果
         if (courseType === 'core') {
           coreCount++;
-          console.log(`      ✅ 核心课程排课成功: ${course.subject} -> 周${timeSlot.dayOfWeek}第${timeSlot.period}节`);
+          console.log(`      �?核心课程排课成功: ${course.subject} -> �?{timeSlot.dayOfWeek}�?{timeSlot.period}节`);
         } else {
           electiveCount++;
-          console.log(`      ✅ 副科课程排课成功: ${course.subject} -> 周${timeSlot.dayOfWeek}第${timeSlot.period}节`);
+          console.log(`      �?副科课程排课成功: ${course.subject} -> �?{timeSlot.dayOfWeek}�?{timeSlot.period}节`);
         }
         
       } catch (error) {
-        console.error(`      ❌ 排课失败:`, error);
+        console.error(`      �?排课失败:`, error);
       }
     }
     
@@ -4141,7 +4143,7 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
   /**
    * 🆕 新增：基于评分查找最佳时间槽
    * 
-   * 使用统一的评分机制为课程找到最佳的时间槽
+   * 使用统一的评分机制为课程找到最佳的时间�?
    * 
    * @param variable 排课变量
    * @returns 最佳时间槽
@@ -4166,12 +4168,12 @@ private getCourseNameSync(courseId: mongoose.Types.ObjectId): string {
     // 按评分排序，选择最高分的时间槽
     scoredTimeSlots.sort((a, b) => b.score - a.score);
     
-    // 选择前3个最高分的时间槽进行可行性检查
+    // 选择�?个最高分的时间槽进行可行性检�?
     for (let i = 0; i < Math.min(3, scoredTimeSlots.length); i++) {
       const { timeSlot, score } = scoredTimeSlots[i];
       
       if (this.isAssignmentFeasible(variable, timeSlot)) {
-        console.log(`      🎯 选择时间槽: 周${timeSlot.dayOfWeek}第${timeSlot.period}节 (评分: ${score})`);
+        console.log(`      🎯 选择时间�? �?{timeSlot.dayOfWeek}�?{timeSlot.period}�?(评分: ${score})`);
         return timeSlot;
       }
     }

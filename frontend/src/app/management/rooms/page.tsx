@@ -20,12 +20,12 @@ import {
   roomApi, 
   Class,
   classApi,
-  ROOM_TYPES,
   EQUIPMENT_TYPES,
   WEEKDAYS,
   PaginatedResponse 
 } from '@/lib/api';
 import { formatDateTime, safeTrim } from '@/lib/utils';
+import { useRoomTypes } from '@/lib/hooks/useRoomTypes';
 
 /**
  * 场室管理页面组件
@@ -69,12 +69,15 @@ export default function RoomsPage() {
     capacity: 30,
     building: '',
     floor: 1,
-    equipment: [],
+    equipment: '',  
     assignedClass: '',
     unavailableSlots: [],
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  // 添加场室类型Hook
+  const { roomTypes, loading: typesLoading } = useRoomTypes();
 
   /**
    * 获取场室列表
@@ -199,24 +202,30 @@ export default function RoomsPage() {
       key: 'equipment',
       title: '设备',
       dataIndex: 'equipment',
-      render: (equipment: string[]) => (
-        <div className="flex flex-wrap gap-1">
-          {equipment.slice(0, 3).map((item, index) => (
-            <span
-              key={index}
-              className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200"
-            >
-              <Settings className="h-3 w-3 mr-1" />
-              {item}
-            </span>
-          ))}
-          {equipment.length > 3 && (
-            <span className="text-xs text-gray-500">
-              +{equipment.length - 3}
-            </span>
-          )}
-        </div>
-      ),
+      render: (equipment: string) => {
+        if (!equipment) return <span className="text-gray-400">无</span>;
+        
+        const equipmentList = equipment.split(',').map(item => item.trim()).filter(Boolean);
+        
+        return (
+          <div className="flex flex-wrap gap-1">
+            {equipmentList.slice(0, 3).map((item, index) => (
+              <span
+                key={index}
+                className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200"
+              >
+                <Settings className="h-3 w-3 mr-1" />
+                {item}
+              </span>
+            ))}
+            {equipmentList.length > 3 && (
+              <span className="text-xs text-gray-500">
+                +{equipmentList.length - 3}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'isActive',
@@ -274,7 +283,7 @@ export default function RoomsPage() {
       capacity: 30,
       building: '',
       floor: 1,
-      equipment: [],
+      equipment: '',  // 改为空字符串
       assignedClass: '',
       unavailableSlots: [],
     });
@@ -413,12 +422,12 @@ export default function RoomsPage() {
    * 处理设备选择
    */
   const handleEquipmentToggle = (equipment: string) => {
-    const currentEquipment = formData.equipment || [];
+    const currentEquipment = formData.equipment ? formData.equipment.split(',').map(e => e.trim()).filter(Boolean) : [];
     const newEquipment = currentEquipment.includes(equipment)
       ? currentEquipment.filter(e => e !== equipment)
       : [...currentEquipment, equipment];
     
-    setFormData(prev => ({ ...prev, equipment: newEquipment }));
+    setFormData(prev => ({ ...prev, equipment: newEquipment.join(',') }));
   };
 
   // 获取建筑列表（从现有数据中提取）
@@ -444,6 +453,12 @@ export default function RoomsPage() {
       setClearDialogOpen(false);
     }
   };
+
+  // 更新筛选选项，使用动态获取的类型
+  const typeOptions = [
+    { value: '', label: '全部类型' },
+    ...roomTypes.map(type => ({ value: type, label: type }))
+  ];
 
   return (
     <div className="space-y-6">
@@ -486,11 +501,9 @@ export default function RoomsPage() {
         <Select
           value={searchParams.type}
           onValueChange={(value) => setSearchParams(prev => ({ ...prev, type: value }))}
-          options={[
-            { value: '', label: '全部类型' },
-            ...ROOM_TYPES.map(type => ({ value: type, label: type }))
-          ]}
+          options={typeOptions}  // 使用动态类型选项
           className="w-40"
+          disabled={typesLoading}  // 加载时禁用
         />
         
         <Select
@@ -581,7 +594,7 @@ export default function RoomsPage() {
                   label="场室类型"
                   value={formData.type}
                   onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}
-                  options={ROOM_TYPES.map(type => ({ value: type, label: type }))}
+                  options={roomTypes.map(type => ({ value: type, label: type }))}
                   error={!!formErrors.type}
                   helperText={formErrors.type}
                   required
@@ -662,7 +675,7 @@ export default function RoomsPage() {
                   >
                     <input
                       type="checkbox"
-                      checked={(formData.equipment || []).includes(equipment)}
+                      checked={(formData.equipment || '').split(',').map(e => e.trim()).filter(Boolean).includes(equipment)}
                       onChange={() => handleEquipmentToggle(equipment)}
                       className="mr-2"
                     />

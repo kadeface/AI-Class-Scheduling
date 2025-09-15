@@ -1,7 +1,6 @@
 # 排课算法演示指南
 
-## 🚀 快速开始
-
+## 🚀 快速开�?
 ### 1. 启动系统
 
 #### 启动后端服务
@@ -9,7 +8,7 @@
 cd D:\cursor_project\AI-Class-Scheduling\backend
 npm run dev
 ```
-**确认看到**: "🚀 智能排课系统API服务已启动"
+**确认看到**: "🚀 智能排课系统API服务已启�?
 
 #### 启动前端服务
 ```powershell
@@ -26,79 +25,69 @@ cd D:\cursor_project\AI-Class-Scheduling\backend
 npx ts-node src/scripts/test-scheduling-algorithm.ts
 ```
 
-该测试将自动：
-- 生成测试数据（班级、课程、教师、教室、教学计划）
+该测试将自动�?- 生成测试数据（班级、课程、教师、教室、教学计划）
 - 执行排课算法
-- 显示性能统计和结果分析
-
+- 显示性能统计和结果分�?
 #### 预期输出示例
 ```
 🧪 智能排课算法测试工具
 ===========================
 
-📡 连接数据库...
-✅ 数据库连接成功
-🧹 清理旧测试数据...
-✅ 数据清理完成
+📡 连接数据�?..
+�?数据库连接成�?🧹 清理旧测试数�?..
+�?数据清理完成
 
-📊 开始基本功能测试...
+📊 开始基本功能测�?..
   🔧 生成测试数据...
-  ✅ 生成数据完成: 2个班级, 9门课程, 9位教师
-
-  🚀 开始执行排课算法...
-    初始化: 0.0% - 正在启动排课任务...
-    预处理: 10.0% - 正在进行约束传播...
+  �?生成数据完成: 2个班�? 9门课�? 9位教�?
+  🚀 开始执行排课算�?..
+    初始�? 0.0% - 正在启动排课任务...
+    预处�? 10.0% - 正在进行约束传播...
     求解: 20.0% - 正在执行回溯算法...
-    求解: 65.2% - 已分配 32/49 个课程
-    优化: 80.0% - 正在进行局部优化...
+    求解: 65.2% - 已分�?32/49 个课�?    优化: 80.0% - 正在进行局部优�?..
     完成: 100.0% - 排课算法执行完成
 
 📈 排课结果统计:
-  ✅ 执行状态: 成功
+  �?执行状�? 成功
   ⏱️  执行时间: 2847ms
   📚 总变量数: 49
-  ✔️  已分配: 49
-  ❌ 未分配: 0
-  🚫 硬约束违反: 0
-  ⚠️  软约束违反: 3
-  🎯 总评分: -60
+  ✔️  已分�? 49
+  �?未分�? 0
+  🚫 硬约束违�? 0
+  ⚠️  软约束违�? 3
+  🎯 总评�? -60
 
 🚀 开始性能基准测试...
 
   📊 测试 小规模（2个班级）...
     ⏱️  执行时间: 1892ms
-    📊 成功率: 49/49 (100.0%)
-    🎯 算法效率: 25.9 分配/秒
-
-  📊 测试 中等规模（5个班级）...
+    📊 成功�? 49/49 (100.0%)
+    🎯 算法效率: 25.9 分配/�?
+  📊 测试 中等规模�?个班级）...
     ⏱️  执行时间: 8234ms
-    📊 成功率: 122/123 (99.2%)
-    🎯 算法效率: 14.8 分配/秒
-
+    📊 成功�? 122/123 (99.2%)
+    🎯 算法效率: 14.8 分配/�?
   📊 测试 大规模（10个班级）...
     ⏱️  执行时间: 45672ms
-    📊 成功率: 241/245 (98.4%)
-    🎯 算法效率: 5.3 分配/秒
-
-🎉 所有测试完成!
+    📊 成功�? 241/245 (98.4%)
+    🎯 算法效率: 5.3 分配/�?
+🎉 所有测试完�?
 ```
 
 ## 🌐 API 接口演示
 
 ### 3. 使用 API 进行排课
 
-#### 方法一：前端界面操作
-1. 访问 http://localhost:3000/management/schedules
+#### 方法一：前端界面操�?1. 访问 http://localhost:3000/management/schedules
 2. 点击"智能排课"按钮
 3. 配置排课参数
 4. 启动排课任务
-5. 查看进度和结果
-
+5. 查看进度和结�?
 #### 方法二：直接调用 API
 
 ##### 启动排课任务
 ```bash
-curl -X POST http://localhost:5000/api/scheduling/start \
+curl -X POST http://localhost:3001/api/scheduling/start \
   -H "Content-Type: application/json" \
   -d '{
     "academicYear": "2024-2025",
@@ -117,14 +106,13 @@ curl -X POST http://localhost:5000/api/scheduling/start \
   "success": true,
   "data": {
     "taskId": "60f7b3b4a1b2c3d4e5f6g7h8",
-    "message": "排课任务已启动"
+    "message": "排课任务已启�?
   }
 }
 ```
 
-##### 查询任务状态
-```bash
-curl http://localhost:5000/api/scheduling/tasks/60f7b3b4a1b2c3d4e5f6g7h8
+##### 查询任务状�?```bash
+curl http://localhost:3001/api/scheduling/tasks/60f7b3b4a1b2c3d4e5f6g7h8
 ```
 
 **响应示例**:
@@ -160,7 +148,7 @@ curl http://localhost:5000/api/scheduling/tasks/60f7b3b4a1b2c3d4e5f6g7h8
 
 ##### 验证排课结果
 ```bash
-curl -X POST http://localhost:5000/api/scheduling/validate \
+curl -X POST http://localhost:3001/api/scheduling/validate \
   -H "Content-Type: application/json" \
   -d '{
     "academicYear": "2024-2025",
@@ -172,7 +160,7 @@ curl -X POST http://localhost:5000/api/scheduling/validate \
 
 ### 预设配置模式
 
-#### 快速排课 (fast)
+#### 快速排�?(fast)
 ```json
 {
   "algorithmConfig": {
@@ -210,42 +198,36 @@ curl -X POST http://localhost:5000/api/scheduling/validate \
   }
 }
 ```
-- **适用场景**: 复杂排课需求，追求最佳质量
-- **特点**: 最高质量的排课结果，执行时间较长
-
+- **适用场景**: 复杂排课需求，追求最佳质�?- **特点**: 最高质量的排课结果，执行时间较�?
 ### 参数详解
 
-| 参数 | 类型 | 默认值 | 说明 |
+| 参数 | 类型 | 默认�?| 说明 |
 |------|------|--------|------|
 | `maxIterations` | number | 10000 | 最大迭代次数，影响搜索深度 |
 | `timeLimit` | number | 300 | 时间限制（秒），防止无限运行 |
-| `backtrackLimit` | number | 1000 | 回溯次数限制，控制搜索范围 |
-| `enableLocalOptimization` | boolean | true | 是否启用局部优化 |
-| `localOptimizationIterations` | number | 100 | 局部优化迭代次数 |
+| `backtrackLimit` | number | 1000 | 回溯次数限制，控制搜索范�?|
+| `enableLocalOptimization` | boolean | true | 是否启用局部优�?|
+| `localOptimizationIterations` | number | 100 | 局部优化迭代次�?|
 | `verbose` | boolean | false | 是否输出详细日志 |
 
 ## 🔧 故障排除
 
-### 常见问题及解决方案
-
+### 常见问题及解决方�?
 #### 1. 排课失败 - 无可行解
 **症状**: 算法返回 `success: false`，未分配变量较多
 
 **可能原因**:
 - 约束条件过于严格
-- 教师或教室资源不足
-- 时间段配置不合理
+- 教师或教室资源不�?- 时间段配置不合理
 
 **解决方案**:
 ```bash
-# 检查排课规则配置
-curl http://localhost:5000/api/scheduling-rules
+# 检查排课规则配�?curl http://localhost:3001/api/scheduling-rules
 
 # 验证教学计划配置
-curl http://localhost:5000/api/teaching-plans
+curl http://localhost:3001/api/teaching-plans
 
-# 调整算法配置，放宽限制
-{
+# 调整算法配置，放宽限�?{
   "algorithmConfig": {
     "maxIterations": 20000,
     "timeLimit": 600
@@ -258,8 +240,7 @@ curl http://localhost:5000/api/teaching-plans
 
 **解决方案**:
 ```bash
-# 使用快速模式
-{
+# 使用快速模�?{
   "algorithmConfig": {
     "maxIterations": 5000,
     "timeLimit": 120,
@@ -269,8 +250,7 @@ curl http://localhost:5000/api/teaching-plans
 
 # 分批处理班级
 {
-  "classIds": ["班级1", "班级2"],  // 只处理部分班级
-  "preserveExisting": true
+  "classIds": ["班级1", "班级2"],  // 只处理部分班�?  "preserveExisting": true
 }
 ```
 
@@ -279,8 +259,7 @@ curl http://localhost:5000/api/teaching-plans
 
 **解决方案**:
 ```bash
-# 运行验证检查详细冲突
-curl -X POST http://localhost:5000/api/scheduling/validate \
+# 运行验证检查详细冲�?curl -X POST http://localhost:3001/api/scheduling/validate \
   -H "Content-Type: application/json" \
   -d '{"academicYear": "2024-2025", "semester": 1}'
 
@@ -294,9 +273,7 @@ curl -X POST http://localhost:5000/api/scheduling/validate \
 
 ### 1. 数据准备优化
 - 确保教学计划数据完整且已审批
-- 检查教师和教室资源充足性
-- 避免设置相互冲突的排课规则
-
+- 检查教师和教室资源充足�?- 避免设置相互冲突的排课规�?
 ### 2. 算法调优
 ```javascript
 // 针对大规模排课的优化配置
@@ -312,24 +289,22 @@ curl -X POST http://localhost:5000/api/scheduling/validate \
 }
 ```
 
-### 3. 分阶段排课
-```javascript
+### 3. 分阶段排�?```javascript
 // 先排核心课程
 {
-  "classIds": ["高一1班", "高一2班"],
+  "classIds": ["高一1�?, "高一2�?],
   "coreSubjectsOnly": true
 }
 
 // 再排选修课程
 {
-  "classIds": ["高一1班", "高一2班"], 
+  "classIds": ["高一1�?, "高一2�?], 
   "preserveExisting": true,
   "electiveSubjectsOnly": true
 }
 ```
 
-## 📞 技术支持
-
+## 📞 技术支�?
 如有问题，请参考：
 - 📚 [技术文档](./backend/src/services/scheduling/README.md)
 - 🧪 [测试用例](./backend/src/scripts/test-scheduling-algorithm.ts)

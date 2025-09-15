@@ -1,5 +1,5 @@
 /**
- * 手动调课控制器
+ * 手动调课控制�?
  * 
  * 处理手动调课相关的HTTP请求，提供课程移动和交换的API接口
  */
@@ -22,7 +22,7 @@ import {
 interface MoveCourseRequest {
   scheduleId: string;                  // 课程安排ID
   targetTimeSlot: {                    // 目标时间段
-    dayOfWeek: number;                 // 星期几 (1-7)
+    dayOfWeek: number;                 // 星期(1-7)
     period: number;                    // 第几节课 (1-N)
   };
   targetRoomId?: string;               // 目标教室ID（可选）
@@ -205,7 +205,7 @@ export class ManualSchedulingController {
       if (schedule1.semester !== schedule2.semester || schedule1.academicYear !== schedule2.academicYear) {
         res.status(400).json({
           success: false,
-          error: '只能交换同一学期的课程'
+          error: '只能交换同一学期的课程安排'
         });
         return;
       }
@@ -310,12 +310,12 @@ export class ManualSchedulingController {
         conflictQueries.push({ semester, dayOfWeek, period, room: new mongoose.Types.ObjectId(roomId), status: 'active' });
       }
 
-      // 查找冲突的课程
+      // 查找冲突的课�?
       const conflicts = conflictQueries.length > 0 
         ? await Schedule.find({ $or: conflictQueries }).populate('class course teacher room')
         : [];
 
-      // 排除指定的课程安排
+      // 排除指定的课程安�?
       const filteredConflicts = conflicts.filter(
         (conflict: ISchedule) => !excludeScheduleIds.includes((conflict._id as mongoose.Types.ObjectId).toString())
       );
@@ -328,13 +328,13 @@ export class ManualSchedulingController {
           timeSlot: {
             dayOfWeek,
             period,
-            description: `星期${dayOfWeek}第${period}节`
+            description: `星期${dayOfWeek}�?{period}节`
           }
         }
       });
 
     } catch (error) {
-      console.error('检查冲突失败:', error);
+      console.error('检查冲突失�?', error);
       res.status(500).json({
         success: false,
         error: error instanceof Error ? error.message : '未知错误'
@@ -383,7 +383,7 @@ export class ManualSchedulingController {
         return;
       }
 
-      // 生成所有可能的时间段
+      // 生成所有可能的时间�?
       const availableSlots: Array<{
         dayOfWeek: number;
         period: number;
@@ -394,7 +394,7 @@ export class ManualSchedulingController {
 
       for (const dayOfWeek of rules.timeRules.workingDays) {
         for (let period = 1; period <= rules.timeRules.dailyPeriods; period++) {
-          // 检查当前时间段是否有冲突
+          // 检查当前时间段是否有冲�?
           const conflicts = await Schedule.find({
             $or: [
               { semester: schedule.semester, dayOfWeek, period, teacher: schedule.teacher, status: 'active' },
@@ -429,7 +429,7 @@ export class ManualSchedulingController {
       });
 
     } catch (error) {
-      console.error('获取可用时间段失败:', error);
+      console.error('获取可用时间段失�?', error);
       res.status(500).json({
         success: false,
         error: error instanceof Error ? error.message : '未知错误'
@@ -442,7 +442,7 @@ export class ManualSchedulingController {
    * 
    * Args:
    *   schedule: 要移动的课程安排
-   *   targetTimeSlot: 目标时间段
+   *   targetTimeSlot: 目标时间�?
    *   targetRoomId: 目标教室ID（可选）
    *   rules: 排课规则
    *   forceMove: 是否强制移动
@@ -500,21 +500,21 @@ export class ManualSchedulingController {
       });
     });
 
-    // 检测所有冲突
+    // 检测所有冲�?
     const conflicts = await detector.checkAllConflicts(newAssignment, existingAssignments);
     const hardConflicts = conflicts.filter(c => c.severity === 'critical');
 
-    // 如果有硬冲突且不强制移动，返回失败
+    // 如果有硬冲突且不强制移动，返回失�?
     if (hardConflicts.length > 0 && !forceMove) {
       return {
         success: false,
         conflicts: hardConflicts,
-        message: `移动失败：存在${hardConflicts.length}个硬约束冲突`,
+        message: `移动失败：存�?{hardConflicts.length}个硬约束冲突`,
         suggestions: hardConflicts.map(c => c.message)
       };
     }
 
-    // 执行数据库更新
+    // 执行数据库更�?
     try {
       await mongoose.connection.transaction(async (session) => {
         // 更新课程安排
@@ -538,13 +538,13 @@ export class ManualSchedulingController {
         message: '课程移动成功',
         affectedSchedules: [updatedSchedule!],
         conflicts: conflicts.filter(c => c.severity !== 'critical'),
-        violations: [] // TODO: 实现软约束检测
+        violations: [] // TODO: 实现软约束检�?
       };
 
     } catch (error) {
       return {
         success: false,
-        message: `数据库更新失败: ${error instanceof Error ? error.message : '未知错误'}`
+        message: `数据库更新失�? ${error instanceof Error ? error.message : '未知错误'}`
       };
     }
   }
@@ -553,8 +553,8 @@ export class ManualSchedulingController {
    * 执行课程交换操作
    * 
    * Args:
-   *   schedule1: 第一个课程安排
-   *   schedule2: 第二个课程安排
+   *   schedule1: 第一个课程安�?
+   *   schedule2: 第二个课程安�?
    *   rules: 排课规则
    *   swapRooms: 是否交换教室
    *   forceSwap: 是否强制交换
@@ -625,24 +625,24 @@ export class ManualSchedulingController {
       });
     });
 
-    // 检测交换后的冲突
+    // 检测交换后的冲�?
     const conflicts1 = await detector.checkAllConflicts(newAssignment1, existingAssignments);
     const conflicts2 = await detector.checkAllConflicts(newAssignment2, existingAssignments);
     
     const allConflicts = [...conflicts1, ...conflicts2];
     const hardConflicts = allConflicts.filter(c => c.severity === 'critical');
 
-    // 如果有硬冲突且不强制交换，返回失败
+    // 如果有硬冲突且不强制交换，返回失�?
     if (hardConflicts.length > 0 && !forceSwap) {
       return {
         success: false,
         conflicts: hardConflicts,
-        message: `交换失败：存在${hardConflicts.length}个硬约束冲突`,
+        message: `交换失败：存�?{hardConflicts.length}个硬约束冲突`,
         suggestions: hardConflicts.map(c => c.message)
       };
     }
 
-    // 执行数据库更新
+    // 执行数据库更�?
     try {
       await mongoose.connection.transaction(async (session) => {
         // 交换两个课程的时间和教室
@@ -681,13 +681,13 @@ export class ManualSchedulingController {
         message: '课程交换成功',
         affectedSchedules: [updatedSchedule1!, updatedSchedule2!],
         conflicts: allConflicts.filter(c => c.severity !== 'critical'),
-        violations: [] // TODO: 实现软约束检测
+        violations: [] // TODO: 实现软约束检�?
       };
 
     } catch (error) {
       return {
         success: false,
-        message: `数据库更新失败: ${error instanceof Error ? error.message : '未知错误'}`
+        message: `数据库更新失�? ${error instanceof Error ? error.message : '未知错误'}`
       };
     }
   }

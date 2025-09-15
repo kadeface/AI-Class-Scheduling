@@ -218,13 +218,13 @@ const transformTeacherToResponse = (teacher: ITeacher | any): TeacherResponse =>
  *   res: Express响应对象
  * 
  * Returns:
- *   Promise<void>: 返回更新后的教师信息或错误信息
+ *   Promise<void>: 返回更新后的教师信息或错误信�?
  */export const updateTeacher = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const updateData: UpdateTeacherRequest = req.body;
 
-    // 检查教师是否存在
+    // 检查教师是否存�?
     const existingTeacher = await Teacher.findById(id);
     if (!existingTeacher) {
       const response: ApiResponse = {
@@ -292,14 +292,14 @@ const transformTeacherToResponse = (teacher: ITeacher | any): TeacherResponse =>
 };
 
 /**
- * 删除教师（软删除）
+ * 删除教师（软删除�?
  * 
  * Args:
  *   req: Express请求对象，包含教师ID参数
  *   res: Express响应对象
  * 
  * Returns:
- *   Promise<void>: 返回删除结果或错误信息
+ *   Promise<void>: 返回删除结果或错误信�?
  */export const deleteTeacher = async (req: Request, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
@@ -354,7 +354,7 @@ const transformTeacherToResponse = (teacher: ITeacher | any): TeacherResponse =>
 };
 
 /**
- * 永久删除教师（硬删除）
+ * 永久删除教师（硬删除�?
  * 
  * Args:
  *   req: Express请求对象，包含教师ID参数

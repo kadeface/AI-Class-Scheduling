@@ -8,9 +8,9 @@
  * 时间段定义
  */
 export interface TimeSlot {
-  dayOfWeek: number;    // 星期几 (1-7, 1=周一)
+  dayOfWeek: number;    // 星期几(1-7, 1=周一)
   period: number;       // 第几节课 (1-8)
-  startTime: string;    // 开始时间 (HH:mm)
+  startTime: string;    // 开始时间(HH:mm)
   endTime: string;      // 结束时间 (HH:mm)
 }
 
@@ -58,7 +58,7 @@ export interface Room {
 }
 
 /**
- * 课程安排项
+ * 课程安排
  */
 export interface ScheduleItem {
   _id?: string;
@@ -89,7 +89,7 @@ export interface ScheduleItem {
 }
 
 /**
- * 课表网格单元格
+ * 课表网格单元
  */
 export interface ScheduleGridCell {
   dayOfWeek: number;
@@ -105,7 +105,7 @@ export interface ScheduleGridCell {
 export interface ScheduleGrid {
   rows: number;           // 行数（课时数）
   columns: number;        // 列数（工作日数）
-  cells: ScheduleGridCell[][]; // 网格单元格
+  cells: ScheduleGridCell[][]; // 网格单元
   timeSlots: TimeSlot[];  // 时间段定义
   weekdays: string[];     // 工作日名称
 }
@@ -147,7 +147,7 @@ export type ScheduleViewType = 'class' | 'teacher' | 'room' | 'overview';
 export interface ScheduleConfig {
   viewType: ScheduleViewType;
   targetId?: string;      // 查看目标ID（班级/教师/场室ID）
-  showTimeSlots: boolean; // 是否显示时间段
+  showTimeSlots: boolean; // 是否显示时间
   showWeekends: boolean;  // 是否显示周末
   enableDragDrop: boolean; // 是否启用拖拽
   compactMode: boolean;   // 是否启用紧凑模式

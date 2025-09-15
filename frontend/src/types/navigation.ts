@@ -1,14 +1,12 @@
 /**
  * 导航相关类型定义
  * 
- * 定义导航菜单项、面包屑、页面布局等相关类型
- */
+ * 定义导航菜单项、面包屑、页面布局等相关类�? */
 
 import { LucideIcon } from 'lucide-react';
 
 /**
- * 导航菜单项接口
- */
+ * 导航菜单项接�? */
 export interface NavigationItem {
   id: string;
   label: string;

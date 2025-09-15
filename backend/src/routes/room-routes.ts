@@ -1,7 +1,7 @@
 /**
  * 场室路由配置
  * 
- * 定义场室相关的API路由，包括CRUD操作和场室管理
+ * 定义场室相关的API路由，包括CRUD操作和场室管�?
  */
 
 import express from 'express';
@@ -11,6 +11,7 @@ import {
   getRoomById,
   updateRoom,
   deleteRoom,
+  getRoomTypes,
   permanentDeleteRoom
 } from '../controllers/room-controller';
 import {
@@ -36,6 +37,13 @@ router.post('/', validateCreateRoom, createRoom);
  * @query   page, limit, type, building, floor, minCapacity, maxCapacity, equipment, isActive, keyword, sortBy, sortOrder
  */
 router.get('/', getRooms);
+
+/**
+ * @route   GET /api/rooms/types
+ * @desc    获取所有场室类型列表
+ * @access  管理员、教务员、教师
+ */
+router.get('/types', getRoomTypes);
 
 /**
  * @route   GET /api/rooms/:id

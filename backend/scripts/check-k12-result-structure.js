@@ -1,5 +1,5 @@
 /**
- * 检查K12引擎返回结果的数据结构
+ * 检查K12引擎返回结果的数据结�?
  */
 
 const mongoose = require('mongoose');
@@ -9,7 +9,7 @@ const { K12SchedulingEngine } = require('../src/services/scheduling/k12-scheduli
 const mockTeachingPlans = [
   {
     _id: 'mock-plan-1',
-    class: { _id: 'mock-class-1', name: '一年级1班' },
+    class: { _id: 'mock-class-1', name: '一年级1�? },
     courseAssignments: [
       {
         course: { _id: 'mock-course-1', name: '语文', subject: '语文' },
@@ -36,7 +36,7 @@ const mockTimeSlots = [
 ];
 
 const mockRooms = [
-  { _id: 'mock-room-1', name: '一年级1班', assignedClass: 'mock-class-1' }
+  { _id: 'mock-room-1', name: '一年级1�?, assignedClass: 'mock-class-1' }
 ];
 
 async function checkK12ResultStructure() {
@@ -51,7 +51,7 @@ async function checkK12ResultStructure() {
     
     console.log('\n📊 K12引擎返回结果结构:');
     console.log('结果类型:', typeof result);
-    console.log('结果键:', Object.keys(result));
+    console.log('结果�?', Object.keys(result));
     
     console.log('\n🔍 详细结构:');
     Object.entries(result).forEach(([key, value]) => {
@@ -70,16 +70,16 @@ async function checkK12ResultStructure() {
       console.log('大小:', engine.currentAssignments.size);
       
       for (const [key, value] of engine.currentAssignments.entries()) {
-        console.log(`键: ${key}`);
-        console.log('值:', value);
+        console.log(`�? ${key}`);
+        console.log('�?', value);
         console.log('---');
       }
     }
     
   } catch (error) {
-    console.error('❌ 检查失败:', error);
+    console.error('�?检查失�?', error);
   }
 }
 
-// 运行检查
+// 运行检�?
 checkK12ResultStructure();

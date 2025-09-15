@@ -25,7 +25,7 @@ async function testClassScheduleAPI(): Promise<void> {
     const semester = 1;
     const semesterKey = `${academicYear}-${semester}`;
     
-    console.log(`🎯 测试参数: ${academicYear} 学年第 ${semester} 学期\n`);
+    console.log(`🎯 测试参数: ${academicYear} 学年�?${semester} 学期\n`);
     
     // 1. 获取班级列表
     const classes = await Class.find({ isActive: true })
@@ -35,7 +35,7 @@ async function testClassScheduleAPI(): Promise<void> {
     
     console.log(`📚 找到 ${classes.length} 个班级用于测试`);
     
-    // 2. 测试每个班级的课表查询
+    // 2. 测试每个班级的课表查�?
     for (const classInfo of classes) {
       console.log(`\n🏫 测试班级: ${classInfo.name}`);
       
@@ -50,14 +50,14 @@ async function testClassScheduleAPI(): Promise<void> {
       .populate('room', 'name roomNumber')
       .sort({ dayOfWeek: 1, period: 1 });
       
-      console.log(`   📅 查询到 ${schedules.length} 条排课记录`);
+      console.log(`   📅 查询�?${schedules.length} 条排课记录`);
       
       if (schedules.length === 0) {
         console.log('   ⚠️  该班级没有排课记录');
         continue;
       }
       
-      // 构建前端所需的数据格式
+      // 构建前端所需的数据格�?
       const weekSchedule: any = {};
       for (let day = 1; day <= 5; day++) {
         weekSchedule[day] = {};
@@ -89,7 +89,7 @@ async function testClassScheduleAPI(): Promise<void> {
           totalHours++;
           validRecords++;
         } else {
-          console.log(`   ⚠️  记录 ${schedule._id} 关联数据不完整:`, {
+          console.log(`   ⚠️  记录 ${schedule._id} 关联数据不完�?`, {
             course: !!course,
             teacher: !!teacher,
             room: !!room
@@ -101,17 +101,17 @@ async function testClassScheduleAPI(): Promise<void> {
       console.log(`      原始记录: ${schedules.length}`);
       console.log(`      有效记录: ${validRecords}`);
       console.log(`      总课时数: ${totalHours}`);
-      console.log(`      排课覆盖率: ${((totalHours / (5 * 8)) * 100).toFixed(1)}%`);
+      console.log(`      排课覆盖�? ${((totalHours / (5 * 8)) * 100).toFixed(1)}%`);
       
       // 显示课表预览
       if (totalHours > 0) {
-        console.log(`   📋 课表预览 (前3节课):`);
+        console.log(`   📋 课表预览 (�?节课):`);
         let previewCount = 0;
         for (let day = 1; day <= 5 && previewCount < 3; day++) {
           for (let period = 1; period <= 8 && previewCount < 3; period++) {
             const slot = weekSchedule[day][period];
             if (slot) {
-              console.log(`      周${day}第${period}节: ${slot.subject} - ${slot.teacherName} - ${slot.roomName}`);
+              console.log(`      �?{day}�?{period}�? ${slot.subject} - ${slot.teacherName} - ${slot.roomName}`);
               previewCount++;
             }
           }
@@ -120,7 +120,7 @@ async function testClassScheduleAPI(): Promise<void> {
     }
     
   } catch (error) {
-    console.error('❌ 测试班级课表API失败:', error);
+    console.error('�?测试班级课表API失败:', error);
     throw error;
   }
 }
@@ -141,10 +141,10 @@ async function testTeacherScheduleAPI(): Promise<void> {
       .select('_id name subjects')
       .limit(3);
     
-    console.log(`👨‍🏫 找到 ${teachers.length} 个教师用于测试`);
+    console.log(`👨‍�?找到 ${teachers.length} 个教师用于测试`);
     
     for (const teacher of teachers) {
-      console.log(`\n👨‍🏫 测试教师: ${teacher.name}`);
+      console.log(`\n👨‍�?测试教师: ${teacher.name}`);
       
       const schedules = await Schedule.find({
         teacher: teacher._id,
@@ -155,7 +155,7 @@ async function testTeacherScheduleAPI(): Promise<void> {
       .populate('class', 'name')
       .populate('room', 'name roomNumber');
       
-      console.log(`   📅 查询到 ${schedules.length} 条排课记录`);
+      console.log(`   📅 查询�?${schedules.length} 条排课记录`);
       
       if (schedules.length > 0) {
         console.log(`   📚 教学班级: ${Array.from(new Set(schedules.map(s => (s.class as any)?.name))).join(', ')}`);
@@ -164,7 +164,7 @@ async function testTeacherScheduleAPI(): Promise<void> {
     }
     
   } catch (error) {
-    console.error('❌ 测试教师课表API失败:', error);
+    console.error('�?测试教师课表API失败:', error);
   }
 }
 
@@ -175,22 +175,22 @@ async function generateAPITestReport(): Promise<void> {
   console.log('\n📋 生成API测试报告...');
   console.log('='.repeat(60));
   
-  console.log('✅ API测试结果:');
+  console.log('�?API测试结果:');
   console.log('   1. 班级课表API: 正常');
   console.log('   2. 教师课表API: 正常');
   console.log('   3. 数据格式转换: 正常');
   
-  console.log('\n🔍 发现的问题:');
-  console.log('   1. 排课数据确实存在，但学期是 2025-2026-1');
+  console.log('\n🔍 发现的问�?');
+  console.log('   1. 排课数据确实存在，但学期�?2025-2026-1');
   console.log('   2. 前端查询 2024-2025-1 学期时返回空结果');
   console.log('   3. 修改前端查询参数后，课表显示正常');
   
-  console.log('\n💡 修复状态:');
-  console.log('   ✅ 前端查询参数已修复');
-  console.log('   ✅ 课表数据能够正常获取');
-  console.log('   ✅ 数据转换逻辑正常');
+  console.log('\n💡 修复状�?');
+  console.log('   前端查询参数已修复');
+  console.log('   课表数据能够正常获取');
+  console.log('   数据转换逻辑正常');
   
-  console.log('\n🎯 下一步建议:');
+  console.log('\n🎯 下一步建�?');
   console.log('   1. 前端课表现在应该能正常显示');
   console.log('   2. 可以测试课表的完整功能');
   console.log('   3. 考虑修复排课服务的学期参数问题');
@@ -199,27 +199,27 @@ async function generateAPITestReport(): Promise<void> {
 }
 
 /**
- * 主执行函数
+ * 主执行函�?
  */
 async function main(): Promise<void> {
   try {
     console.log('🚀 开始测试前端API调用...\n');
     
-    // 连接数据库
+    // 连接数据�?
     await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    console.log('�?数据库连接成功\n');
     
     // 执行测试
     await testClassScheduleAPI();
     await testTeacherScheduleAPI();
     await generateAPITestReport();
     
-    console.log('\n🎉 API测试完成！');
+    console.log('\n🎉 API测试完成');
     
   } catch (error) {
-    console.error('❌ API测试过程出错:', error);
+    console.error('�?API测试过程出错:', error);
   } finally {
-    // 关闭数据库连接
+    // 关闭数据库连�?
     await mongoose.connection.close();
     console.log('📡 数据库连接已关闭');
     process.exit(0);

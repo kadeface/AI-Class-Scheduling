@@ -8,8 +8,8 @@ export interface IGradeTemplate extends Document {
   name: string;                     // 模板名称
   description: string;              // 模板描述
   courses: StandardCourse[];        // 标准课程配置
-  isDefault: boolean;               // 是否为默认模板
-  isActive: boolean;                // 是否激活
+  isDefault: boolean;               // 是否为默认模�?
+  isActive: boolean;                // 是否激�?
   createdBy: string;                // 创建者ID
   createdAt: Date;                  // 创建时间
   updatedAt: Date;                  // 更新时间
@@ -22,19 +22,19 @@ export interface StandardCourse {
   courseId: string;                 // 课程ID
   courseName: string;               // 课程名称
   weeklyHours: number;              // 周课时数
-  priority: 'core' | 'elective' | 'activity';  // 课程优先级
-  requiresContinuous: boolean;      // 是否需要连续排课
-  continuousHours?: number;         // 连续课时数
-  preferredTimeSlots: TimeSlot[];   // 偏好时间段
-  avoidTimeSlots: TimeSlot[];       // 避免时间段
+  priority: 'core' | 'elective' | 'activity';  // 课程优先�?
+  requiresContinuous: boolean;      // 是否需要连续排�?
+  continuousHours?: number;         // 连续课时�?
+  preferredTimeSlots: TimeSlot[];   // 偏好时间�?
+  avoidTimeSlots: TimeSlot[];       // 避免时间�?
   notes?: string;                   // 备注
 }
 
 /**
- * 时间段接口
+ * 时间段接�?
  */
 export interface TimeSlot {
-  dayOfWeek: number;                // 星期几 (1-7, 1=周一)
+  dayOfWeek: number;                // 星期�?(1-7, 1=周一)
   period: number;                   // 第几节课 (1-8)
 }
 
@@ -138,10 +138,10 @@ const GradeTemplateSchema = new Schema<IGradeTemplate>({
 GradeTemplateSchema.index({ grade: 1, isDefault: 1 });
 GradeTemplateSchema.index({ grade: 1, isActive: 1 });
 
-// 确保每个年级只有一个默认模板
+// 确保每个年级只有一个默认模�?
 GradeTemplateSchema.pre('save', async function(next) {
   if (this.isDefault) {
-    // 如果当前模板设为默认，则取消同年级其他模板的默认状态
+    // 如果当前模板设为默认，则取消同年级其他模板的默认状�?
     const GradeTemplateModel = this.constructor as any;
     await GradeTemplateModel.updateMany(
       { grade: this.grade, _id: { $ne: this._id } },

@@ -55,20 +55,20 @@ export class SchedulingController {
    */
   static async startScheduling(req: Request, res: Response): Promise<void> {
     try {
-      console.log('🔍 后端接收到的请求体:', JSON.stringify(req.body, null, 2));
+      console.log('🔍 后端接收到的请求', JSON.stringify(req.body, null, 2));
       
       const {
-        academicYear,        // 学年 (如: "2024-2025")
+        academicYear,        // 学年 (如 "2024-2025")
         semester,            // 学期 (1 或 2)
         classIds,            // 指定班级ID数组 (可选)
         rulesId,             // 排课规则ID (可选)
-        algorithmConfig,     // 算法配置参数 (可选)
+        algorithmConfig,     // 算法配置参数 (可�?
         preserveExisting = false,  // 是否保留现有排课 (默认false)
         useK12 = false      // 是否使用K12排课引擎 (新增，默认false)
       } = req.body;
 
-      console.log('🔍 排课规则参数检查:');
-      console.log('   rulesId原始值:', rulesId);
+      console.log('🔍 排课规则参数检查');
+      console.log('   rulesId原始�?', rulesId);
       console.log('   rulesId类型:', typeof rulesId);
       console.log('   rulesId是否为空:', !rulesId);
       console.log('   rulesId是否为有效ObjectId:', rulesId ? mongoose.Types.ObjectId.isValid(rulesId) : 'N/A');
@@ -77,7 +77,7 @@ export class SchedulingController {
 
       // 验证必需参数
       if (!academicYear || !semester) {
-        console.error('❌ 参数验证失败: 学年或学期为空');
+        console.error('参数验证失败: 学年或学期为空');
         console.error('   academicYear:', academicYear);
         console.error('   semester:', semester);
         res.status(400).json({
@@ -89,7 +89,7 @@ export class SchedulingController {
 
       // 验证排课规则ID格式（如果提供）
       if (rulesId && !mongoose.Types.ObjectId.isValid(rulesId)) {
-        console.error('❌ 排课规则ID格式无效:', rulesId);
+        console.error('无效的排课规则ID格式:', rulesId);
         res.status(400).json({
           success: false,
           error: `无效的排课规则ID格式: ${rulesId}`
@@ -99,7 +99,7 @@ export class SchedulingController {
 
       // 生成任务ID
       const taskId = new mongoose.Types.ObjectId().toString();
-      console.log('✅ 生成任务ID:', taskId);
+      console.log('生成任务ID:', taskId);
 
       // 创建排课请求
       const schedulingRequest: SchedulingRequest = {
@@ -112,8 +112,8 @@ export class SchedulingController {
         useK12
       };
 
-      console.log('🔍 构建的排课请求:');
-      console.log('   rulesId转换后:', schedulingRequest.rulesId);
+      console.log('🔍 构建的排课请求');
+      console.log('   rulesId转换�?', schedulingRequest.rulesId);
       console.log('   rulesId类型:', typeof schedulingRequest.rulesId);
       console.log('   rulesId是否为ObjectId:', schedulingRequest.rulesId instanceof mongoose.Types.ObjectId);
       console.log('   完整请求对象:', JSON.stringify(schedulingRequest, null, 2));
@@ -133,7 +133,7 @@ export class SchedulingController {
       };
 
       SchedulingController.schedulingTasks.set(taskId, task);
-      console.log('✅ 任务状态已创建并存储');
+      console.log('任务状态已创建并存入内存');
 
       // 创建进度回调
       const progressCallback: ProgressCallback = (progress) => {
@@ -149,13 +149,13 @@ export class SchedulingController {
       // 异步执行排课
       SchedulingController.schedulingService.executeScheduling(schedulingRequest, progressCallback)
         .then(result => {
-          console.log('✅ 排课任务执行成功');
+          console.log('排课任务执行成功');
           task.status = 'completed';
           task.result = result;
           task.endTime = new Date();
         })
         .catch(error => {
-          console.error('❌ 排课任务执行失败:', error);
+          console.error('排课任务执行失败:', error);
           task.status = 'failed';
           task.error = error.message;
           task.endTime = new Date();
@@ -175,7 +175,7 @@ export class SchedulingController {
       });
 
     } catch (error) {
-      console.error('❌ 启动排课任务失败:', error);
+      console.error('启动排课任务失败:', error);
       res.status(500).json({
         success: false,
         error: error instanceof Error ? error.message : '未知错误'
@@ -297,7 +297,7 @@ export class SchedulingController {
 
       res.json({
         success: true,
-        message: '任务已停止'
+        message: '任务已停止',
       });
 
     } catch (error) {
@@ -347,7 +347,7 @@ export class SchedulingController {
 
       res.json({
         success: true,
-        message: '任务记录已删除'
+        message: '任务记录已删除',
       });
 
     } catch (error) {
@@ -378,7 +378,7 @@ export class SchedulingController {
       if (!academicYear || !semester) {
         res.status(400).json({
           success: false,
-          error: '学年和学期不能为空'
+          error: '学年和学期不能为空',
         });
         return;
       }
@@ -426,7 +426,7 @@ export class SchedulingController {
       if (!academicYear || !semester) {
         res.status(400).json({
           success: false,
-          error: '学年和学期参数不能为空'
+          error: '学年和学期参数不能为空',
         });
         return;
       }

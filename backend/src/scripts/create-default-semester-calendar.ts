@@ -16,7 +16,7 @@ const DEFAULT_CALENDAR = {
   semester: '1',
   startDate: '2025-09-01',
   endDate: '2026-01-15',
-  weekDays: [1, 2, 3, 4, 5], // 周一到周五
+  weekDays: [1, 2, 3, 4, 5], // 周一到周�?
   holidays: [
     '2025-10-01',  // 国庆节
     '2025-10-02',  // 国庆节
@@ -76,18 +76,18 @@ async function createDefaultSemesterCalendar() {
 
     await semesterCalendar.save();
 
-    console.log(`✅ 成功创建学期日历配置`);
+    console.log(`成功创建学期日历配置`);
     console.log(`   学年: ${academicYear}`);
     console.log(`   学期: ${semester}`);
-    console.log(`   开始日期: ${semesterCalendar.startDate.toLocaleDateString()}`);
+    console.log(`   开始日�? ${semesterCalendar.startDate.toLocaleDateString()}`);
     console.log(`   结束日期: ${semesterCalendar.endDate.toLocaleDateString()}`);
-    console.log(`   上课日: ${semesterCalendar.weekDays.map(d => ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'][d]).join(', ')}`);
+    console.log(`   上课天数: ${semesterCalendar.weekDays.map(d => ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'][d]).join(', ')}`);
     console.log(`   节假日数量: ${semesterCalendar.holidays.length}`);
     console.log(`   特殊日期数量: ${semesterCalendar.specialDays.length}`);
     console.log(`   总周数: ${Math.ceil((semesterCalendar.endDate.getTime() - semesterCalendar.startDate.getTime()) / (1000 * 60 * 60 * 24 * 7))}`);
 
   } catch (error) {
-    console.error('❌ 创建默认学期日历失败:', error);
+    console.error('创建默认学期日历失败:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.disconnect();
@@ -95,7 +95,7 @@ async function createDefaultSemesterCalendar() {
   }
 }
 
-// 如果直接运行此脚本
+// 如果直接运行此脚�?
 if (require.main === module) {
   createDefaultSemesterCalendar();
 }

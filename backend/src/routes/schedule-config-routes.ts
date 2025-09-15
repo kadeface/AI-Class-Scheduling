@@ -21,11 +21,11 @@ const router = Router();
  * 课程时间配置路由
  */
 
-// 获取指定学年学期的课程时间配置
+// 获取指定学年学期的课程时间配�?
 // GET /api/schedule-config/period-times?academicYear=2025-2026&semester=1
 router.get('/period-times', getPeriodTimes);
 
-// 创建或更新课程时间配置
+// 创建或更新课程时间配�?
 // POST /api/schedule-config/period-times
 router.post('/period-times', upsertPeriodTime);
 
@@ -37,11 +37,11 @@ router.delete('/period-times/:id', deletePeriodTime);
  * 学期日历路由
  */
 
-// 获取指定学年学期的学期日历
+// 获取指定学年学期的学期日�?
 // GET /api/schedule-config/semester-calendar?academicYear=2025-2026&semester=1
 router.get('/semester-calendar', getSemesterCalendar);
 
-// 创建或更新学期日历
+// 创建或更新学期日�?
 // POST /api/schedule-config/semester-calendar
 router.post('/semester-calendar', upsertSemesterCalendar);
 

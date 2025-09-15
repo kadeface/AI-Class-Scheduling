@@ -23,7 +23,7 @@ router.post('/swap', ManualSchedulingController.swapCourses);
  * 冲突检测和辅助功能路由
  */
 
-// 检查指定时间段的冲突
+// 检查指定时间段的冲�?
 router.post('/check-conflicts', ManualSchedulingController.checkConflicts);
 
 // 获取课程可用的时间段

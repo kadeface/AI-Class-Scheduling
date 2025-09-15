@@ -15,7 +15,7 @@ export interface SubjectTimeConstraint {
     startDay: number;                 // 开始星期（1=周一，2=周二，...）
     endDay: number;                   // 结束星期（4=周四，5=周五，...）
   };
-  period: number;                     // 节次（7=第7节，8=第8节，...）
+  period: number;                     // 节次（1=第一节，8=第八节，...）
   weekType: 'all' | 'odd' | 'even';  // 周次类型：全周、单周、双周
   priority: number;                   // 优先级（数字越小优先级越高）
   description?: string;               // 约束描述（可选）
@@ -95,7 +95,7 @@ export interface UpdateUserRequest {
  */
 export interface UserQueryOptions extends PaginationQuery {
   role?: 'admin' | 'staff' | 'teacher';
-  isActive?: string | boolean; // 查询参数为字符串，内部转换为boolean
+  isActive?: string | boolean; // 查询参数为字符串，内部转换为布尔值
   department?: string;
   keyword?: string; // 搜索用户名或姓名
 }
@@ -349,7 +349,7 @@ export interface CreateRoomRequest {
   capacity: number;
   building?: string;
   floor?: number;
-  equipment?: string[];
+  equipment?: string;
   assignedClass?: string; // Class ID
   unavailableSlots?: UnavailableSlot[];
 }
@@ -364,7 +364,7 @@ export interface UpdateRoomRequest {
   capacity?: number;
   building?: string;
   floor?: number;
-  equipment?: string[];
+  equipment?: string;
   assignedClass?: string;
   unavailableSlots?: UnavailableSlot[];
   isActive?: boolean;
@@ -381,7 +381,7 @@ export interface RoomQueryOptions extends PaginationQuery {
   maxCapacity?: number;
   equipment?: string; // 支持单个设备筛选
   isActive?: string | boolean;
-  keyword?: string; // 搜索教室名称或编号
+  keyword?: string; // 搜索教室名称或编码
 }
 
 /**
@@ -395,7 +395,7 @@ export interface RoomResponse {
   capacity: number;
   building?: string;
   floor?: number;
-  equipment: string[];
+  equipment: string;
   assignedClass?: {
     _id: string;
     name: string;
@@ -409,16 +409,16 @@ export interface RoomResponse {
 // ==================== 教学计划相关API类型 ====================
 
 /**
- * 课程安排接口定义 (API层)
+ * 课程安排接口定义 (API)
  */
 export interface CourseAssignmentRequest {
   course: string;                      // 课程ID
   teacher: string;                     // 教师ID
-  weeklyHours: number;                 // 每周课时数
+  weeklyHours: number;                 // 每周课时
   requiresContinuous?: boolean;        // 是否需要连排
-  continuousHours?: number;            // 连排课时数
-  preferredTimeSlots?: TimeSlot[];     // 偏好时间段
-  avoidTimeSlots?: TimeSlot[];         // 避免时间段
+  continuousHours?: number;            // 连排课时
+  preferredTimeSlots?: TimeSlot[];     // 偏好时间
+  avoidTimeSlots?: TimeSlot[];         // 避免时间
   notes?: string;                      // 备注信息
 }
 
@@ -450,8 +450,8 @@ export interface TeachingPlanQueryOptions extends PaginationQuery {
   academicYear?: string;               // 学年筛选
   semester?: number;                   // 学期筛选
   status?: string;                     // 状态筛选
-  teacher?: string;                    // 教师筛选 (查找包含该教师的计划)
-  course?: string;                     // 课程筛选 (查找包含该课程的计划)
+  teacher?: string;                    // 教师筛选(查找包含该教师的计划)
+  course?: string;                     // 课程筛选(查找包含该课程的计划)
   isActive?: string | boolean;         // 有效性筛选
   keyword?: string;                    // 搜索班级名称或备注
 }
@@ -524,34 +524,34 @@ export interface ApproveTeachingPlanRequest {
 // ==================== 排课规则相关API类型 ====================
 
 /**
- * 时间规则接口定义 (API层)
+ * 时间规则接口定义 (API)
  */
 export interface TimeRulesRequest {
-  dailyPeriods: number;                // 每日课时数
-  workingDays: number[];               // 工作日
-  periodDuration: number;              // 单节课时长(分钟)
+  dailyPeriods: number;                // 每日课时
+  workingDays: number[];               // 工作天
+  periodDuration: number;              // 单节课时(分钟)
   breakDuration: number;               // 课间休息时长(分钟)
   lunchBreakStart: number;             // 午休开始节次
   lunchBreakDuration: number;          // 午休时长(分钟)
   morningPeriods: number[];            // 上午节次
   afternoonPeriods: number[];          // 下午节次
-  forbiddenSlots?: TimeSlot[];         // 禁用时间段
+  forbiddenSlots?: TimeSlot[];         // 禁用时间
 }
 
 /**
- * 教师约束规则接口定义 (API层)
+ * 教师约束规则接口定义 (API)
  */
 export interface TeacherConstraintsRequest {
   maxDailyHours: number;               // 教师每日最大课时数
   maxContinuousHours: number;          // 教师最大连续课时数
-  minRestBetweenCourses: number;       // 课程间最小休息时间(分钟)
+  minRestBetweenCourses: number;       // 课程间最小休息时长(分钟)
   avoidFridayAfternoon: boolean;       // 是否避免周五下午排课
   respectTeacherPreferences: boolean;  // 是否尊重教师时间偏好
   allowCrossGradeTeaching: boolean;    // 是否允许跨年级教学
 }
 
 /**
- * 教室约束规则接口定义 (API层)
+ * 教室约束规则接口定义 (API)
  */
 export interface RoomConstraintsRequest {
   respectCapacityLimits: boolean;      // 是否严格遵守教室容量限制
@@ -561,21 +561,21 @@ export interface RoomConstraintsRequest {
 }
 
 /**
- * 固定时间课程接口定义 (API层)
+ * 固定时间课程接口定义 (API)
  */
 export interface FixedTimeCourseRequest {
   type: string;                        // 🆕 支持动态科目和固定时间课程类型
   courseId: string;                     // 🆕 新增：课程ID，用于关联具体的课程信息
-  dayOfWeek: number;                    // 星期几 (1-7)
+  dayOfWeek: number;                    // 星期几(1-7)
   period: number;                        // 第几节课 (1-12)
   weekType: 'all' | 'odd' | 'even';    // 周次类型
   startWeek: number;                    // 开始周次
-  endWeek: number;                      // 结束周次
+  endWeek: number;                      // 结束周次(可选)
   notes?: string;                       // 备注信息
 }
 
 /**
- * 固定时间课程全局配置接口 (API层)
+ * 固定时间课程全局配置接口 (API)
  */
 export interface FixedTimeCoursesConfigRequest {
   enabled: boolean;                     // 是否启用固定时间课程
@@ -586,7 +586,7 @@ export interface FixedTimeCoursesConfigRequest {
 }
 
 /**
- * 课程排列规则接口定义 (API层)
+ * 课程排列规则接口定义 (API�?
  */
 export interface CourseArrangementRulesRequest {
   allowContinuousCourses: boolean;     // 是否允许连排课程
@@ -604,8 +604,8 @@ export interface CourseArrangementRulesRequest {
     maxDailyOccurrences: number;               // 每日最大出现次数
     minDaysPerWeek: number;                    // 每周最少出现天数
     avoidConsecutiveDays: boolean;             // 是否避免连续天安排
-    preferredTimeSlots: number[];              // 偏好时间段
-    avoidTimeSlots: number[];                  // 避免时间段
+    preferredTimeSlots: number[];              // 偏好时间
+    avoidTimeSlots: number[];                  // 避免时间
     maxConcentration: number;                  // 最大集中度
     balanceWeight: number;                     // 平衡权重
     enforceEvenDistribution: boolean;          // 是否强制均匀分布
@@ -622,7 +622,7 @@ export interface CourseArrangementRulesRequest {
 }
 
 /**
- * 冲突处理规则接口定义 (API层)
+ * 冲突处理规则接口定义 (API)
  */
 export interface ConflictResolutionRulesRequest {
   teacherConflictResolution: 'strict' | 'warn' | 'ignore'; // 教师冲突处理

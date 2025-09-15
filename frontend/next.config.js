@@ -9,7 +9,7 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  // 跳过ESLint检查
+  // 跳过ESLint检�?
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -17,7 +17,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://localhost:3001/api/:path*', // 代理到后端
+        destination: 'http://localhost:3001/api/:path*', // 代理到后�?
       },
     ];
   },

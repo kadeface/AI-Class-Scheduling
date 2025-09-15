@@ -1,12 +1,12 @@
 /**
- * 课表展示相关的类型定义
+ * 课表展示相关的类型定�?
  */
 
 /**
  * 课程时段接口定义
  */
 export interface CourseSlot {
-  scheduleId?: string;  // 添加课程安排记录ID，用于调课操作
+  scheduleId?: string;  // 添加课程安排记录ID，用于调课操�?
   courseId: string;
   courseName: string;
   subject: string;
@@ -22,7 +22,7 @@ export interface CourseSlot {
 }
 
 /**
- * 周课表接口定义
+ * 周课表接口定�?
  */
 export interface WeekSchedule {
   [dayOfWeek: number]: {
@@ -55,7 +55,7 @@ export interface ScheduleViewData {
 export type ViewMode = 'class' | 'teacher' | 'room';
 
 /**
- * 筛选条件接口
+ * 筛选条件接�?
  */
 export interface ScheduleFilters {
   academicYear: string;  // 改为必需字段
@@ -93,11 +93,11 @@ export const SUBJECT_COLORS: Record<string, string> = {
   '体育': '#ff6348',
   '音乐': '#ff9f43',
   '美术': '#ee5a24',
-  '信息技术': '#10ac84'
+  '信息技�?: '#10ac84'
 };
 
 /**
- * 时间段配置接口
+ * 时间段配置接�?
  */
 export interface PeriodTimeConfig {
   _id: string;
@@ -117,21 +117,21 @@ export interface PeriodTimeConfig {
 export const TIME_CONFIG = {
   DAYS: [
     { value: 1, label: '周一', short: '一' },
-    { value: 2, label: '周二', short: '二' },
-    { value: 3, label: '周三', short: '三' },
-    { value: 4, label: '周四', short: '四' },
-    { value: 5, label: '周五', short: '五' }
+    { value: 2, label: '周二', short: '�? },
+    { value: 3, label: '周三', short: '�? },
+    { value: 4, label: '周四', short: '�? },
+    { value: 5, label: '周五', short: '�? }
   ],
   // 默认时间段配置，当无法获取动态配置时使用
   DEFAULT_PERIODS: [
-    { value: 1, label: '第1节', time: '08:00-08:45' },
-    { value: 2, label: '第2节', time: '08:55-09:40' },
-    { value: 3, label: '第3节', time: '10:00-10:45' },
-    { value: 4, label: '第4节', time: '10:55-11:40' },
-    { value: 5, label: '第5节', time: '14:00-14:45' },
-    { value: 6, label: '第6节', time: '14:55-15:40' },
-    { value: 7, label: '第7节', time: '16:00-16:45' },
-    { value: 8, label: '第8节', time: '16:55-17:40' }
+    { value: 1, label: '�?�?, time: '08:00-08:45' },
+    { value: 2, label: '�?�?, time: '08:55-09:40' },
+    { value: 3, label: '�?�?, time: '10:00-10:45' },
+    { value: 4, label: '�?�?, time: '10:55-11:40' },
+    { value: 5, label: '�?�?, time: '14:00-14:45' },
+    { value: 6, label: '�?�?, time: '14:55-15:40' },
+    { value: 7, label: '�?�?, time: '16:00-16:45' },
+    { value: 8, label: '�?�?, time: '16:55-17:40' }
   ]
 };
 

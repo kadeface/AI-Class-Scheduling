@@ -1,7 +1,7 @@
 /**
  * 测试API响应过程中的数据格式
  * 
- * 这个测试文件用于检查数据从数据库查询到API响应的完整流程
+ * 这个测试文件用于检查数据从数据库查询到API响应的完整流�?
  */
 
 const mongoose = require('mongoose');
@@ -11,12 +11,12 @@ async function testApiResponse() {
   console.log('🧪 开始测试API响应过程中的数据格式...\n');
   
   try {
-    // 连接数据库
+    // 连接数据�?
     await mongoose.connect('mongodb://localhost:27017/ai-class-scheduling');
-    console.log('✅ 数据库连接成功\n');
+    console.log('�?数据库连接成功\n');
     
-    // 1. 查找包含固定时间课程的规则
-    console.log('🔍 查找包含固定时间课程的规则...');
+    // 1. 查找包含固定时间课程的规�?
+    console.log('🔍 查找包含固定时间课程的规�?..');
     
     const rules = await SchedulingRules.find({
       'courseArrangementRules.fixedTimeCourses': { $exists: true }
@@ -32,24 +32,24 @@ async function testApiResponse() {
       console.log(`   学期: ${rule.semester}\n`);
       
       // 2. 检查数据库查询后的数据格式
-      console.log('📊 数据库查询后的数据格式:');
+      console.log('📊 数据库查询后的数据格�?');
       if (rule.courseArrangementRules && rule.courseArrangementRules.fixedTimeCourses) {
         const ftc = rule.courseArrangementRules.fixedTimeCourses;
         
         console.log(`   fixedTimeCourses 类型: ${typeof ftc}`);
-        console.log(`   fixedTimeCourses 值: ${JSON.stringify(ftc, null, 2)}`);
+        console.log(`   fixedTimeCourses �? ${JSON.stringify(ftc, null, 2)}`);
         
         if (ftc.courses) {
           console.log(`   courses 类型: ${typeof ftc.courses}`);
-          console.log(`   courses 是否为数组: ${Array.isArray(ftc.courses)}`);
+          console.log(`   courses 是否为数�? ${Array.isArray(ftc.courses)}`);
           console.log(`   courses 长度: ${ftc.courses ? ftc.courses.length : 'undefined'}`);
           
           if (Array.isArray(ftc.courses)) {
             ftc.courses.forEach((course, index) => {
-              console.log(`     课程 ${index + 1}: ${course.type} 周${course.dayOfWeek}第${course.period}节`);
+              console.log(`     课程 ${index + 1}: ${course.type} �?{course.dayOfWeek}�?{course.period}节`);
             });
           } else {
-            console.log(`   ❌ courses 不是数组，值: ${ftc.courses}`);
+            console.log(`   �?courses 不是数组，�? ${ftc.courses}`);
           }
         }
       }
@@ -76,11 +76,11 @@ async function testApiResponse() {
         if (car.fixedTimeCourses) {
           const ftc = car.fixedTimeCourses;
           console.log(`   fixedTimeCourses 类型: ${typeof ftc}`);
-          console.log(`   fixedTimeCourses 值: ${JSON.stringify(ftc, null, 2)}`);
+          console.log(`   fixedTimeCourses �? ${JSON.stringify(ftc, null, 2)}`);
           
           if (ftc.courses) {
             console.log(`   courses 类型: ${typeof ftc.courses}`);
-            console.log(`   courses 是否为数组: ${Array.isArray(ftc.courses)}`);
+            console.log(`   courses 是否为数�? ${Array.isArray(ftc.courses)}`);
             console.log(`   courses 长度: ${ftc.courses ? ftc.courses.length : 'undefined'}`);
           }
         }
@@ -92,7 +92,7 @@ async function testApiResponse() {
       
       try {
         const jsonString = JSON.stringify(apiResponse, null, 2);
-        console.log('✅ JSON序列化成功');
+        console.log('JSON序列化成功');
         console.log(`   序列化后长度: ${jsonString.length} 字符`);
         
         // 检查序列化后的字符串中是否包含转义字符
@@ -103,23 +103,23 @@ async function testApiResponse() {
           console.log('⚠️ 发现转义字符，可能存在序列化问题');
         }
         
-        // 解析回对象
+        // 解析回对�?
         const parsedResponse = JSON.parse(jsonString);
-        console.log('✅ JSON解析成功');
+        console.log('�?JSON解析成功');
         
-        // 检查解析后的数据
+        // 检查解析后的数�?
         if (parsedResponse.data && parsedResponse.data.courseArrangementRules) {
           const car = parsedResponse.data.courseArrangementRules;
           if (car.fixedTimeCourses && car.fixedTimeCourses.courses) {
             const courses = car.fixedTimeCourses.courses;
-            console.log(`   解析后 courses 类型: ${typeof courses}`);
-            console.log(`   解析后 courses 是否为数组: ${Array.isArray(courses)}`);
-            console.log(`   解析后 courses 长度: ${courses ? courses.length : 'undefined'}`);
+            console.log(`   解析�?courses 类型: ${typeof courses}`);
+            console.log(`   解析�?courses 是否为数�? ${Array.isArray(courses)}`);
+            console.log(`   解析�?courses 长度: ${courses ? courses.length : 'undefined'}`);
           }
         }
         
       } catch (error) {
-        console.log(`❌ JSON序列化/解析失败: ${error.message}`);
+        console.log(`�?JSON序列�?解析失败: ${error.message}`);
       }
       console.log('');
       
@@ -135,7 +135,7 @@ async function testApiResponse() {
         const ftc = docRule.courseArrangementRules.fixedTimeCourses;
         console.log(`   fixedTimeCourses 类型: ${typeof ftc}`);
         console.log(`   courses 类型: ${typeof ftc.courses}`);
-        console.log(`   courses 是否为数组: ${Array.isArray(ftc.courses)}`);
+        console.log(`   courses 是否为数组 ${Array.isArray(ftc.courses)}`);
         
         // 转换为普通对象
         const plainRule = docRule.toObject();
@@ -144,18 +144,18 @@ async function testApiResponse() {
           const plainFtc = plainRule.courseArrangementRules.fixedTimeCourses;
           console.log(`   fixedTimeCourses 类型: ${typeof plainFtc}`);
           console.log(`   courses 类型: ${typeof plainFtc.courses}`);
-          console.log(`   courses 是否为数组: ${Array.isArray(plainFtc.courses)}`);
+          console.log(`   courses 是否为数组 ${Array.isArray(plainFtc.courses)}`);
         }
       }
       
     } else {
-      console.log('❌ 没有找到包含固定时间课程的规则');
+      console.log('没有找到包含固定时间课程的规则');
     }
     
-    console.log('\n✅ 测试完成！');
+    console.log('\n测试完成');
     
   } catch (error) {
-    console.error('❌ 测试失败:', error);
+    console.error('测试失败:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.disconnect();

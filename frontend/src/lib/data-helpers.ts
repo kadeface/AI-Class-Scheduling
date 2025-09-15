@@ -2,7 +2,7 @@
  * 数据访问安全包装函数
  * 
  * 用于安全地访问可能为null/undefined的对象属性，
- * 避免运行时错误，提供默认值。
+ * 避免运行时错误，提供默认值�?
  */
 
 import { ScheduleItem } from '@/types/schedule';
@@ -16,7 +16,7 @@ import { ImportTemplate } from './import-templates';
  *   classObj: 班级对象，可能为null
  * 
  * Returns:
- *   string: 班级名称或默认值
+ *   string: 班级名称或默认�?
  */
 export function getClassName(classObj: any): string {
   return classObj?.name || '未知班级';
@@ -29,7 +29,7 @@ export function getClassName(classObj: any): string {
  *   teacher: 教师对象，可能为null
  * 
  * Returns:
- *   string: 教师名称或默认值
+ *   string: 教师名称或默认�?
  */
 export function getTeacherName(teacher: any): string {
   return teacher?.name || '未知教师';
@@ -42,7 +42,7 @@ export function getTeacherName(teacher: any): string {
  *   course: 课程对象，可能为null
  * 
  * Returns:
- *   string: 课程名称或默认值
+ *   string: 课程名称或默认�?
  */
 export function getCourseName(course: any): string {
   return course?.name || '未知课程';
@@ -55,7 +55,7 @@ export function getCourseName(course: any): string {
  *   room: 教室对象，可能为null
  * 
  * Returns:
- *   string: 教室名称或默认值
+ *   string: 教室名称或默认�?
  */
 export function getRoomName(room: any): string {
   return room?.name || '未知教室';
@@ -76,15 +76,15 @@ export function getScheduleDisplayInfo(schedule: ScheduleItem) {
     teacherName: getTeacherName(schedule.teacher),
     courseName: getCourseName(schedule.course),
     roomName: getRoomName(schedule.room),
-    timeSlot: `周${schedule.dayOfWeek || '?'} 第${schedule.period || '?'}节`,
+    timeSlot: `�?{schedule.dayOfWeek || '?'} �?{schedule.period || '?'}节`,
     statusText: schedule.status === 'active' ? '生效' : 
                 schedule.status === 'suspended' ? '暂停' :
-                schedule.status === 'replaced' ? '已调课' : '草稿'
+                schedule.status === 'replaced' ? '已调�? : '草稿'
   };
 }
 
 /**
- * 检查课程安排数据完整性
+ * 检查课程安排数据完整�?
  * 
  * Args:
  *   schedule: 课程安排对象
@@ -109,8 +109,8 @@ export function isValidSchedule(schedule: any): boolean {
  * 
  * Args:
  *   items: 数据项数组，可能为null/undefined
- *   valueKey: 作为value的字段名，默认'_id'
- *   labelKey: 作为label的字段名，默认'name'
+ *   valueKey: 作为value的字段名，默�?_id'
+ *   labelKey: 作为label的字段名，默�?name'
  * 
  * Returns:
  *   Array: 格式化的选项数组
@@ -133,11 +133,11 @@ export function safeMapToOptions(
 }
 
 /**
- * 安全的搜索过滤函数
+ * 安全的搜索过滤函�?
  * 
  * Args:
  *   items: 要搜索的数组
- *   searchTerm: 搜索词
+ *   searchTerm: 搜索�?
  *   searchFields: 要搜索的字段路径数组
  * 
  * Returns:
@@ -164,11 +164,11 @@ export function safeSearch<T>(
 }
 
 /**
- * 安全获取嵌套对象属性
+ * 安全获取嵌套对象属�?
  * 
  * Args:
- *   obj: 源对象
- *   path: 属性路径，如 'class.name'
+ *   obj: 源对�?
+ *   path: 属性路径，�?'class.name'
  * 
  * Returns:
  *   any: 属性值或undefined

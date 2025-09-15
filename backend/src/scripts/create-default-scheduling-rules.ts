@@ -18,9 +18,9 @@ async function connectDatabase(): Promise<void> {
   try {
     const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-class-scheduling';
     await mongoose.connect(mongoUri);
-    console.log('✅ 数据库连接成功');
+    console.log('数据库连接成功');
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('数据库连接失败', error);
     throw error;
   }
 }
@@ -36,7 +36,7 @@ async function createDefaultSchedulingRules(): Promise<void> {
     // 检查是否已存在默认规则
     const existingDefault = await SchedulingRules.findOne({ isDefault: true });
     if (existingDefault) {
-      console.log('✅ 已存在默认排课规则:', existingDefault.name);
+      console.log('已存在默认排课规则', existingDefault.name);
       return;
     }
 
@@ -54,7 +54,7 @@ async function createDefaultSchedulingRules(): Promise<void> {
         }
       });
       await adminUser.save();
-      console.log('✅ 创建系统管理员用户');
+      console.log('创建系统管理员用户');
     }
 
     // 创建默认排课规则
@@ -70,7 +70,7 @@ async function createDefaultSchedulingRules(): Promise<void> {
         workingDays: [1, 2, 3, 4, 5], // 周一到周五
         periodDuration: 45, // 45分钟/节
         breakDuration: 10,  // 10分钟课间休息
-        lunchBreakStart: 4, // 第4节后午休
+        lunchBreakStart: 4, // 第四节课后午休
         lunchBreakDuration: 90, // 90分钟午休
         morningPeriods: [1, 2, 3, 4],
         afternoonPeriods: [5, 6, 7, 8],
@@ -117,10 +117,10 @@ async function createDefaultSchedulingRules(): Promise<void> {
     });
 
     await defaultRules.save();
-    console.log('✅ 成功创建默认排课规则:', defaultRules.name);
+    console.log('成功创建默认排课规则:', defaultRules.name);
     
   } catch (error) {
-    console.error('❌ 创建默认排课规则失败:', error);
+    console.error('创建默认排课规则失败:', error);
     throw error;
   }
 }
@@ -138,10 +138,10 @@ async function main(): Promise<void> {
     await connectDatabase();
     await createDefaultSchedulingRules();
     
-    console.log('✅ 默认排课规则创建完成');
+    console.log('默认排课规则创建完成');
     
   } catch (error) {
-    console.error('❌ 执行失败:', error);
+    console.error('执行失败:', error);
     process.exit(1);
   } finally {
     await mongoose.disconnect();

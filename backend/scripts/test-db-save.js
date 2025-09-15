@@ -1,17 +1,17 @@
 /**
- * 测试数据库保存功能
+ * 测试数据库保存功�?
  */
 
 const mongoose = require('mongoose');
 const Schedule = require('../src/models/Schedule');
 
-// 连接数据库
+// 连接数据�?
 async function connectDB() {
   try {
     await mongoose.connect('mongodb://localhost:27017/ai-class-scheduling');
-    console.log('✅ 数据库连接成功');
+    console.log('�?数据库连接成�?);
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('�?数据库连接失�?', error);
     process.exit(1);
   }
 }
@@ -19,11 +19,11 @@ async function connectDB() {
 // 测试保存数据
 async function testDBSave() {
   try {
-    console.log('🧪 测试数据库保存功能...');
+    console.log('🧪 测试数据库保存功�?..');
     
     // 清理现有数据
     await Schedule.deleteMany({});
-    console.log('🗑️ 已清理现有数据');
+    console.log('🗑�?已清理现有数�?);
     
     // 创建测试数据
     const testSchedule = new Schedule({
@@ -42,21 +42,21 @@ async function testDBSave() {
     
     // 保存数据
     const savedSchedule = await testSchedule.save();
-    console.log('✅ 数据保存成功:', savedSchedule._id);
+    console.log('�?数据保存成功:', savedSchedule._id);
     
     // 查询验证
     const foundSchedule = await Schedule.findById(savedSchedule._id);
     console.log('🔍 查询验证:', foundSchedule ? '成功' : '失败');
     
     if (foundSchedule) {
-      console.log('📋 保存的数据详情:');
+      console.log('📋 保存的数据详�?');
       console.log(`   学年: ${foundSchedule.academicYear}`);
       console.log(`   学期: ${foundSchedule.semester}`);
       console.log(`   班级: ${foundSchedule.class}`);
       console.log(`   课程: ${foundSchedule.course}`);
       console.log(`   教师: ${foundSchedule.teacher}`);
       console.log(`   教室: ${foundSchedule.room}`);
-      console.log(`   时间: 周${foundSchedule.dayOfWeek}第${foundSchedule.period}节`);
+      console.log(`   时间: �?{foundSchedule.dayOfWeek}�?{foundSchedule.period}节`);
     }
     
     // 检查总数
@@ -64,17 +64,17 @@ async function testDBSave() {
     console.log(`📊 数据库中共有 ${totalCount} 条记录`);
     
   } catch (error) {
-    console.error('❌ 测试失败:', error);
+    console.error('�?测试失败:', error);
   }
 }
 
-// 主函数
+// 主函�?
 async function main() {
   try {
     await connectDB();
     await testDBSave();
   } catch (error) {
-    console.error('❌ 脚本执行失败:', error);
+    console.error('�?脚本执行失败:', error);
   } finally {
     await mongoose.disconnect();
     console.log('\n🔌 数据库连接已关闭');

@@ -83,7 +83,7 @@ export async function parseCsv<T>(
       if (parseResult.errors.length > 0) {
         parseResult.errors.forEach(error => {
           result.errors.push({
-            row: i + 1, // 显示行号从1开始
+            row: i + 1, // 显示行号（从1开始）
             message: error,
           });
         });

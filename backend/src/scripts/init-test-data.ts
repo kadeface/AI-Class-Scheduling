@@ -23,15 +23,15 @@ import { TeachingPlan } from '../models/TeachingPlan';
 dotenv.config();
 
 /**
- * 连接数据库
+ * 连接数据�?
  */
 async function connectDatabase() {
   try {
     const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-class-scheduling';
     await mongoose.connect(mongoUri);
-    console.log('✅ 数据库连接成功');
+    console.log('数据库连接成功');
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('数据库连接失败', error);
     throw error;
   }
 }
@@ -49,14 +49,14 @@ async function cleanupData() {
   await Class.deleteMany({});
   await Teacher.deleteMany({});
   
-  console.log('✅ 数据清理完成');
+  console.log('�?数据清理完成');
 }
 
 /**
  * 创建教师数据
  */
 async function createTeachers() {
-  console.log('👨‍🏫 创建教师数据...');
+  console.log('👨‍�?创建教师数据...');
   
   const teachers = [
     {
@@ -151,7 +151,7 @@ async function createTeachers() {
   ];
 
   const createdTeachers = await Teacher.insertMany(teachers);
-  console.log(`✅ 创建了 ${createdTeachers.length} 个教师`);
+  console.log(`�?创建�?${createdTeachers.length} 个教师`);
   return createdTeachers;
 }
 
@@ -163,7 +163,7 @@ async function createClasses() {
   
   const classes = [
     {
-      name: '高一(1)班',
+      name: '高一(1)',
       grade: 10, // 高一对应10年级
       studentCount: 45,
       academicYear: '2024-2025',
@@ -171,7 +171,7 @@ async function createClasses() {
       isActive: true
     },
     {
-      name: '高一(2)班',
+      name: '高一(2)',
       grade: 10, // 高一对应10年级
       studentCount: 42,
       academicYear: '2024-2025',
@@ -179,7 +179,7 @@ async function createClasses() {
       isActive: true
     },
     {
-      name: '高二(1)班',
+      name: '高二(1)',
       grade: 11, // 高二对应11年级
       studentCount: 38,
       academicYear: '2024-2025',
@@ -189,7 +189,7 @@ async function createClasses() {
   ];
 
   const createdClasses = await Class.insertMany(classes);
-  console.log(`✅ 创建了 ${createdClasses.length} 个班级`);
+  console.log(`创建了 ${createdClasses.length} 个班级`);
   return createdClasses;
 }
 
@@ -236,7 +236,7 @@ async function createCourses() {
       weeklyHours: 4,
       requiresContinuous: false,
       roomRequirements: {
-        types: ['普通教室', '语音室'],
+        types: ['普通教室', '语音教室'],
         equipment: ['语音设备', '投影仪']
       },
       isActive: true
@@ -249,7 +249,7 @@ async function createCourses() {
       weeklyHours: 4,
       requiresContinuous: false,
       roomRequirements: {
-        types: ['实验室'],
+        types: ['实验教室'],
         equipment: ['实验器材', '投影仪']
       },
       isActive: true
@@ -262,7 +262,7 @@ async function createCourses() {
       weeklyHours: 3,
       requiresContinuous: false,
       roomRequirements: {
-        types: ['实验室'],
+        types: ['实验教室'],
         equipment: ['实验器材', '通风设备']
       },
       isActive: true
@@ -270,7 +270,7 @@ async function createCourses() {
   ];
 
   const createdCourses = await Course.insertMany(courses);
-  console.log(`✅ 创建了 ${createdCourses.length} 门课程`);
+  console.log(`创建了 ${createdCourses.length} 门课程`);
   return createdCourses;
 }
 
@@ -284,7 +284,7 @@ async function createRooms() {
     {
       name: '101教室',
       roomNumber: '101',
-      building: 'A栋',
+      building: 'A',
       floor: 1,
       capacity: 50,
       type: '普通教室',
@@ -294,7 +294,7 @@ async function createRooms() {
     {
       name: '102教室',
       roomNumber: '102',
-      building: 'A栋',
+      building: 'A',
       floor: 1,
       capacity: 50,
       type: '普通教室',
@@ -304,37 +304,37 @@ async function createRooms() {
     {
       name: '201语音教室',
       roomNumber: '201',
-      building: 'A栋',
+      building: 'A',
       floor: 2,
       capacity: 45,
-      type: '语音室',
+      type: '语音教室',
       equipment: ['音响设备', '投影仪', '网络设备', '空调'],
       isActive: true
     },
     {
-      name: '301物理实验室',
+      name: '301物理实验教室',
       roomNumber: '301',
-      building: 'B栋',
+      building: 'B',
       floor: 3,
       capacity: 40,
-      type: '实验室',
-      equipment: ['实验台', '投影仪', '网络设备'],
+      type: '实验教室',
+      equipment: ['实验器材', '投影仪', '网络设备'],
       isActive: true
     },
     {
-      name: '302化学实验室',
+      name: '302化学实验教室',
       roomNumber: '302',
-      building: 'B栋',
+      building: 'B',
       floor: 3,
       capacity: 35,
-      type: '实验室',
-      equipment: ['实验台', '投影仪', '网络设备'],
+      type: '实验教室',
+      equipment: ['实验器材', '投影仪', '网络设备'],
       isActive: true
     }
   ];
 
   const createdRooms = await Room.insertMany(rooms);
-  console.log(`✅ 创建了 ${createdRooms.length} 间教室`);
+  console.log(`创建了 ${createdRooms.length} 间教室`);
   return createdRooms;
 }
 
@@ -359,13 +359,13 @@ async function createSchedulingRules() {
       workingDays: [1, 2, 3, 4, 5], // 周一到周五
       periodDuration: 45, // 45分钟一节课
       breakDuration: 10, // 10分钟课间休息
-      lunchBreakStart: 4, // 第4节后开始午休
+      lunchBreakStart: 4, // 第四节课后开始午休
       lunchBreakDuration: 90, // 90分钟午休
       morningPeriods: [1, 2, 3, 4], // 上午1-4节
       afternoonPeriods: [5, 6, 7, 8], // 下午5-8节
       forbiddenSlots: [
-        { dayOfWeek: 1, periods: [8] }, // 周一第8节禁止
-        { dayOfWeek: 5, periods: [7, 8] } // 周五第7、8节禁止
+        { dayOfWeek: 1, periods: [8] }, // 周一第八节禁课
+        { dayOfWeek: 5, periods: [7, 8] } // 周五第七、八节禁课
       ]
     },
     
@@ -404,7 +404,7 @@ async function createSchedulingRules() {
   };
 
   const createdRules = await SchedulingRules.create(rules);
-  console.log('✅ 创建了排课规则');
+  console.log('创建了排课规则');
   return createdRules;
 }
 
@@ -449,7 +449,7 @@ async function createTeachingPlans(teachers: any[], classes: any[], courses: any
           course: course._id,
           teacher: teacherId,
           weeklyHours: course.weeklyHours,
-          requiresContinuous: subject === '数学' || subject === '语文', // 数学和语文需要连排
+          requiresContinuous: subject === '数学' || subject === '语文', // 数学和语文需要连课
           continuousHours: (subject === '数学' || subject === '语文') ? 2 : undefined,
           preferredTimeSlots: subject === '数学' ? [
             { dayOfWeek: 1, periods: [1, 2] }, // 数学偏好周一上午
@@ -478,7 +478,7 @@ async function createTeachingPlans(teachers: any[], classes: any[], courses: any
   }
 
   const createdPlans = await TeachingPlan.insertMany(plans);
-  console.log(`✅ 创建了 ${createdPlans.length} 个教学计划`);
+  console.log(`创建了 ${createdPlans.length} 个教学计划`);
   return createdPlans;
 }
 
@@ -516,7 +516,7 @@ async function initializeTestData() {
     console.log(`   📋 排课规则: 1 套`);
     console.log(`   📊 教学计划: ${plans.length} 个`);
 
-    console.log('\n✅ 现在可以进行排课测试了！');
+    console.log('\n现在可以进行排课测试了！');
 
     return {
       teachers,
@@ -528,7 +528,7 @@ async function initializeTestData() {
     };
 
   } catch (error) {
-    console.error('❌ 测试数据初始化失败:', error);
+    console.error('测试数据初始化失败', error);
     throw error;
   }
 }
@@ -537,7 +537,7 @@ async function initializeTestData() {
 if (require.main === module) {
   initializeTestData()
     .then(() => {
-      console.log('✅ 脚本执行完成，正在关闭数据库连接...');
+      console.log('脚本执行完成，正在关闭数据库连接...');
       process.exit(0);
     })
     .catch((error) => {

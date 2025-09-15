@@ -11,32 +11,32 @@ const Course = require('../src/models/Course');
 const Teacher = require('../src/models/Teacher');
 const Room = require('../src/models/Room');
 
-// 连接数据库
+// 连接数据�?
 async function connectDB() {
   try {
     await mongoose.connect('mongodb://localhost:27017/ai-class-scheduling');
-    console.log('✅ 数据库连接成功');
+    console.log('�?数据库连接成�?);
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('�?数据库连接失�?', error);
     process.exit(1);
   }
 }
 
-// 检查排课结果
+// 检查排课结�?
 async function checkSchedulingResults() {
-  console.log('\n🔍 检查排课结果...');
+  console.log('\n🔍 检查排课结�?..');
   
   try {
-    // 1. 检查Schedule表中的数据
+    // 1. 检查Schedule表中的数�?
     const schedules = await Schedule.find({}).populate('class course teacher room');
     console.log(`📊 Schedule表中共有 ${schedules.length} 条记录`);
     
     if (schedules.length === 0) {
-      console.log('❌ 没有找到任何排课记录！');
+      console.log('�?没有找到任何排课记录�?);
       return;
     }
     
-    // 2. 按学期分组显示
+    // 2. 按学期分组显�?
     const semesterGroups = {};
     schedules.forEach(schedule => {
       const key = `${schedule.academicYear}-${schedule.semester}`;
@@ -50,7 +50,7 @@ async function checkSchedulingResults() {
     Object.entries(semesterGroups).forEach(([semester, semesterSchedules]) => {
       console.log(`\n   📚 ${semester} 学期: ${semesterSchedules.length} 条记录`);
       
-      // 按班级分组显示
+      // 按班级分组显�?
       const classGroups = {};
       semesterSchedules.forEach(schedule => {
         const className = schedule.class?.name || '未知班级';
@@ -63,20 +63,20 @@ async function checkSchedulingResults() {
       Object.entries(classGroups).forEach(([className, classSchedules]) => {
         console.log(`      🏫 ${className}: ${classSchedules.length} 门课程`);
         
-        // 显示具体的课程安排
+        // 显示具体的课程安�?
         classSchedules.forEach(schedule => {
           const courseName = schedule.course?.name || '未知课程';
           const teacherName = schedule.teacher?.name || '未知教师';
           const roomName = schedule.room?.name || '未知教室';
           const dayName = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][schedule.dayOfWeek - 1] || '未知';
           
-          console.log(`         📖 ${courseName} | ${teacherName} | ${roomName} | ${dayName}第${schedule.period}节`);
+          console.log(`         📖 ${courseName} | ${teacherName} | ${roomName} | ${dayName}�?{schedule.period}节`);
         });
       });
     });
     
-    // 3. 检查数据完整性
-    console.log('\n🔍 检查数据完整性...');
+    // 3. 检查数据完整�?
+    console.log('\n🔍 检查数据完整�?..');
     let validSchedules = 0;
     let invalidSchedules = 0;
     
@@ -85,7 +85,7 @@ async function checkSchedulingResults() {
         validSchedules++;
       } else {
         invalidSchedules++;
-        console.log(`   ⚠️ 数据不完整:`, {
+        console.log(`   ⚠️ 数据不完�?`, {
           id: schedule._id,
           hasClass: !!schedule.class,
           hasCourse: !!schedule.course,
@@ -95,8 +95,8 @@ async function checkSchedulingResults() {
       }
     });
     
-    console.log(`   ✅ 有效记录: ${validSchedules}`);
-    console.log(`   ❌ 无效记录: ${invalidSchedules}`);
+    console.log(`   �?有效记录: ${validSchedules}`);
+    console.log(`   �?无效记录: ${invalidSchedules}`);
     
     // 4. 检查特定学期的数据（用于前端显示）
     const targetSemester = '2025-2026-1';
@@ -105,7 +105,7 @@ async function checkSchedulingResults() {
     );
     
     if (targetSchedules.length > 0) {
-      console.log(`\n🎯 目标学期 ${targetSemester} 的排课数据:`);
+      console.log(`\n🎯 目标学期 ${targetSemester} 的排课数�?`);
       console.log(`   总课程数: ${targetSchedules.length}`);
       
       // 转换为前端期望的格式
@@ -140,24 +140,24 @@ async function checkSchedulingResults() {
         console.log(`      ${dayName}:`);
         Object.entries(periods).forEach(([period, course]) => {
           if (course) {
-            console.log(`        第${period}节: ${course.courseName} (${course.subject}) | ${course.teacherName} | ${course.roomName}`);
+            console.log(`        �?{period}�? ${course.courseName} (${course.subject}) | ${course.teacherName} | ${course.roomName}`);
           }
         });
       });
     }
     
   } catch (error) {
-    console.error('❌ 检查排课结果失败:', error);
+    console.error('�?检查排课结果失�?', error);
   }
 }
 
-// 主函数
+// 主函�?
 async function main() {
   try {
     await connectDB();
     await checkSchedulingResults();
   } catch (error) {
-    console.error('❌ 脚本执行失败:', error);
+    console.error('�?脚本执行失败:', error);
   } finally {
     await mongoose.disconnect();
     console.log('\n🔌 数据库连接已关闭');

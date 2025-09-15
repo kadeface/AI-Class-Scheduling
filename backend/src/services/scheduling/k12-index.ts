@@ -10,10 +10,10 @@ export { K12SchedulingEngine } from './k12-scheduling-engine';
 // 约束检测器
 export { K12ConstraintChecker } from './k12-constraint-checker';
 
-// 评分优化器
+// 评分优化�?
 export { K12ScoreOptimizer } from './k12-score-optimizer';
 
-// 教室分配器
+// 教室分配�?
 export { K12RoomAllocator } from './k12-room-allocator';
 
 // 排课服务
@@ -72,4 +72,4 @@ export const DEFAULT_K12_CONFIG = {
 
 // 版本信息
 export const K12_VERSION = '1.0.0';
-export const K12_DESCRIPTION = 'K12智能排课系统 - 专门为K12阶段设计的智能排课解决方案';
+export const K12_DESCRIPTION = 'K12智能排课系统 - 专门为K12阶段设计的智能排课解决方法';

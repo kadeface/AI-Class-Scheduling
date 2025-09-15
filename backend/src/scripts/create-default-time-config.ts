@@ -104,7 +104,7 @@ async function createDefaultTimeConfigs() {
 
     const createdConfigs = await PeriodTimeConfig.insertMany(configs);
 
-    console.log(`✅ 成功创建 ${createdConfigs.length} 个时间配置`);
+    console.log(`成功创建 ${createdConfigs.length} 个时间配置`);
     console.log(`   学年: ${academicYear}`);
     console.log(`   学期: ${semester}`);
     
@@ -114,7 +114,7 @@ async function createDefaultTimeConfigs() {
     });
 
   } catch (error) {
-    console.error('❌ 创建默认时间配置失败:', error);
+    console.error('创建默认时间配置失败:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.disconnect();
@@ -122,7 +122,7 @@ async function createDefaultTimeConfigs() {
   }
 }
 
-// 如果直接运行此脚本
+// 如果直接运行此脚�?
 if (require.main === module) {
   createDefaultTimeConfigs();
 }

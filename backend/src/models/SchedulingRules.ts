@@ -12,14 +12,14 @@ import mongoose, { Document, Schema, Model } from 'mongoose';
  * 定义排课时间相关的约束规则
  */
 export interface ITimeRules {
-  dailyPeriods: number;                // 每日课时数 (如: 8)
-  workingDays: number[];               // 工作日 (如: [1,2,3,4,5] 表示周一到周五)
+  dailyPeriods: number;                // 每日课时数(如 8)
+  workingDays: number[];               // 工作日(如 [1,2,3,4,5] 表示周一到周五)
   periodDuration: number;              // 单节课时长(分钟)
   breakDuration: number;               // 课间休息时长(分钟)
   lunchBreakStart: number;             // 午休开始节次
   lunchBreakDuration: number;          // 午休时长(分钟)
-  morningPeriods: number[];            // 上午节次 (如: [1,2,3,4])
-  afternoonPeriods: number[];          // 下午节次 (如: [5,6,7,8])
+  morningPeriods: number[];            // 上午节次 (如 [1,2,3,4])
+  afternoonPeriods: number[];          // 下午节次 (如 [5,6,7,8])
   forbiddenSlots?: {                   // 禁用时间段
     dayOfWeek: number;
     periods: number[];
@@ -133,8 +133,8 @@ export interface ICoreSubjectStrategy {
   enableCoreSubjectStrategy: boolean;        // 是否启用核心课程策略
   coreSubjects: string[];                    // 核心课程列表（如：语文、数学、英语等）
   distributionMode: 'daily' | 'balanced' | 'concentrated'; // 分布模式
-  maxDailyOccurrences: number;               // 每日最大出现次数（建议：1-2次）
-  minDaysPerWeek: number;                    // 每周最少出现天数（建议：4-5天）
+  maxDailyOccurrences: number;               // 每日最大出现次数（建议1-2次）
+  minDaysPerWeek: number;                    // 每周最少出现天数（建议3-5天）
   avoidConsecutiveDays: boolean;             // 是否避免连续天安排
   preferredTimeSlots: number[];              // 偏好时间段（节次数组）
   avoidTimeSlots: number[];                  // 避免时间段（节次数组）
@@ -148,8 +148,8 @@ export interface ICoreSubjectStrategy {
  */
 export interface IFixedTimeCourse {
   type: string;                        // 🆕 支持动态科目和固定时间课程类型
-  name: string;                         // 🆕 新增：课程名称，直接存储显示名称
-  dayOfWeek: number;                    // 星期几 (1-7)
+  name: string;                         //  新增：课程名称，直接存储显示名称
+  dayOfWeek: number;                    // 星期几(1-7)
   period: number;                        // 第几节课 (1-12)
   weekType: 'all' | 'odd' | 'even';    // 周次类型
   startWeek: number;                    // 开始周次
@@ -178,7 +178,7 @@ export interface ICourseArrangementRules {
   maxContinuousHours: number;          // 最大连排课时数
   distributionPolicy: 'balanced' | 'concentrated' | 'flexible'; // 课程分布策略
   avoidFirstLastPeriod: string[];      // 避免第一节或最后一节的科目
-  coreSubjectPriority: boolean;        // 核心科目优先安排在黄金时段
+  coreSubjectPriority: boolean;        // 核心科目优先安排在黄金时间
   labCoursePreference: 'morning' | 'afternoon' | 'flexible'; // 实验课时间偏好
   
   // 新增：科目特定约束
@@ -306,7 +306,7 @@ const TimeRulesSchema = new Schema<ITimeRules>({
     },
     periods: [{
       type: Number,
-      min: [1, '节次必须从1开始']
+      min: [1, '节次必须大于0']
     }]
   }]
 }, { _id: false });
@@ -404,7 +404,8 @@ const TeacherConstraintsSchema = new Schema<ITeacherConstraints>({
 
 /**
  * 教室约束Schema定义
- */const RoomConstraintsSchema = new Schema<IRoomConstraints>({
+ */
+const RoomConstraintsSchema = new Schema<IRoomConstraints>({
   respectCapacityLimits: {
     type: Boolean,
     default: true
@@ -643,7 +644,7 @@ const CourseArrangementRulesSchema = new Schema<ICourseArrangementRules>({
           period: {
             type: Number,
             required: [true, '节次不能为空'],
-            min: [1, '节次必须从1开始'],
+            min: [1, '节次必须大于0'],
             max: [12, '节次不能超过12']
           },
           weekType: {
@@ -651,7 +652,7 @@ const CourseArrangementRulesSchema = new Schema<ICourseArrangementRules>({
             required: [true, '周次类型不能为空'],
             enum: {
               values: ['all', 'odd', 'even'],
-              message: '周次类型必须是: all(全周), odd(单周), even(双周) 中的一个'
+              message: '周次类型必须是 all(全周), odd(单周), even(双周) 中的一个'
             },
             default: 'all'
           },
@@ -689,7 +690,7 @@ const CourseArrangementRulesSchema = new Schema<ICourseArrangementRules>({
         required: [true, '冲突处理策略不能为空'],
         enum: {
           values: ['strict', 'flexible', 'warning'],
-          message: '冲突处理策略必须是: strict(严格), flexible(灵活), warning(警告) 中的一个'
+          message: '冲突处理策略必须是 strict(严格), flexible(灵活), warning(警告) 中的一个'
         },
         default: 'strict'
       }
@@ -740,7 +741,7 @@ const CourseArrangementRulesSchema = new Schema<ICourseArrangementRules>({
           period: {
             type: Number,
             required: [true, '节次不能为空'],
-            min: [1, '节次必须从1开始'],
+            min: [1, '节次必须大于0'],
             max: [12, '节次不能超过12']
           },
           weekType: {

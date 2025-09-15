@@ -1,5 +1,5 @@
 /**
- * 课表查看控制器
+ * 课表查看控制�?
  * 
  * 提供课表展示相关的API接口，支持班级、教师、教室等多种视图
  */
@@ -30,7 +30,7 @@ interface CourseSlot {
 }
 
 /**
- * 周课表接口定义
+ * 周课表接口定�?
  */
 interface WeekSchedule {
   [dayOfWeek: number]: {
@@ -95,7 +95,7 @@ export async function getClassSchedule(req: Request, res: Response): Promise<voi
     // 转换为前端所需的数据格式
     const weekSchedule: WeekSchedule = {};
     
-    // 初始化5天×8节的空课表
+    // 初始化每天每节的空课程
     for (let day = 1; day <= 5; day++) {
       weekSchedule[day] = {};
       for (let period = 1; period <= 8; period++) {
@@ -121,7 +121,7 @@ export async function getClassSchedule(req: Request, res: Response): Promise<voi
         className: classInfo.name, // 使用班级名称
         roomId: room?._id?.toString() || '',
         roomName: room?.name || '未知教室',
-        duration: 1, // 基础时长，后续处理连排
+        duration: 1, // 基础时长，后续处理连排课程
         notes: schedule.notes
       };
 
@@ -144,7 +144,7 @@ export async function getClassSchedule(req: Request, res: Response): Promise<voi
       metadata: {
         totalCourses: schedules.length,
         totalHours,
-        conflicts: 0, // TODO: 实现冲突检测
+        conflicts: 0, // TODO: 实现冲突检查
         lastUpdated: new Date()
       }
     };
@@ -202,7 +202,7 @@ export async function getTeacherSchedule(req: Request, res: Response): Promise<v
     // 转换为前端所需的数据格式
     const weekSchedule: WeekSchedule = {};
     
-    // 初始化5天×8节的空课表
+    // 初始化每天每节的空课程
     for (let day = 1; day <= 5; day++) {
       weekSchedule[day] = {};
       for (let period = 1; period <= 8; period++) {
@@ -309,7 +309,7 @@ export async function getRoomSchedule(req: Request, res: Response): Promise<void
     // 转换为前端所需的数据格式
     const weekSchedule: WeekSchedule = {};
     
-    // 初始化5天×8节的空课表
+    // 初始化每天每节的空课程
     for (let day = 1; day <= 5; day++) {
       weekSchedule[day] = {};
       for (let period = 1; period <= 8; period++) {
@@ -412,7 +412,7 @@ export async function getScheduleOptions(req: Request, res: Response): Promise<v
       default:
         res.status(400).json({
           success: false,
-          message: '无效的选项类型，支持: classes, teachers, rooms'
+          message: '无效的选项类型，支持 classes, teachers, rooms'
         });
         return;
     }
@@ -433,9 +433,9 @@ export async function getScheduleOptions(req: Request, res: Response): Promise<v
 }
 
 /**
- * 处理连排课程的持续时长
+ * 处理连排课程的持续时�?
  * 
- * @param weekSchedule 周课表数据
+ * @param weekSchedule 周课表数�?
  */
 function processConsecutiveCourses(weekSchedule: WeekSchedule): void {
   for (let day = 1; day <= 5; day++) {
@@ -443,20 +443,20 @@ function processConsecutiveCourses(weekSchedule: WeekSchedule): void {
       const currentSlot = weekSchedule[day][period];
       const nextSlot = weekSchedule[day][period + 1];
 
-      // 如果当前节次和下一节次是同一门课程（同一教师、同一班级）
+      // 如果当前节次和下一节次是同一门课程（同一教师、同一班级�?
       if (currentSlot && nextSlot &&
           currentSlot.courseId === nextSlot.courseId &&
           currentSlot.teacherId === nextSlot.teacherId &&
-          currentSlot.classId === nextSlot.classId) { // 添加班级检查
+          currentSlot.classId === nextSlot.classId) { // 添加班级检�?
         
-        // 合并为连排课程
+        // 合并为连排课�?
         currentSlot.duration = 2;
         
-        // 在第二节课位置创建连排延续标识
+        // 在第二节课位置创建连排延续标�?
         weekSchedule[day][period + 1] = {
           ...currentSlot,
-          isConsecutiveContinuation: true, // 标记为连排延续
-          duration: 0 // 延续部分不计算时长
+          isConsecutiveContinuation: true, // 标记为连排延�?
+          duration: 0 // 延续部分不计算时�?
         };
       }
     }
@@ -475,7 +475,7 @@ export async function getTeachersWithSchedules(req: Request, res: Response): Pro
     const { academicYear = '2025-2026', semester = '1' } = req.query;
     const semesterKey = `${academicYear}-${semester}`;
 
-    console.log(`开始查询学期 ${semesterKey} 有课表的教师...`);
+    console.log(`开始查询学年${semesterKey} 有课表的教师...`);
 
     // 直接从schedules表查询有课的教师ID
     const teacherIds = await Schedule.distinct('teacher', {
@@ -501,7 +501,7 @@ export async function getTeachersWithSchedules(req: Request, res: Response): Pro
 
     console.log(`成功获取 ${teachers.length} 个教师信息`);
 
-    // 统计每个教师的课程数量
+    // 统计每个教师的课程数
     const teacherCourseCounts = await Schedule.aggregate([
       {
         $match: {
@@ -517,9 +517,9 @@ export async function getTeachersWithSchedules(req: Request, res: Response): Pro
       }
     ]);
 
-    console.log(`统计完成，教师课程数量:`, teacherCourseCounts);
+    console.log(`统计完成，教师课程数`, teacherCourseCounts);
 
-    // 合并教师信息和课程数量
+    // 合并教师信息和课程数�?
     const teachersWithCounts = teachers.map((teacher: any) => {
       const countInfo = teacherCourseCounts.find((t: any) => t._id.toString() === teacher._id.toString());
       return {
@@ -530,7 +530,7 @@ export async function getTeachersWithSchedules(req: Request, res: Response): Pro
       };
     });
 
-    // 按课程数量排序（课程多的排在前面）
+        // 按课程数量排序（课程多的排在前面）
     teachersWithCounts.sort((a, b) => b.courseCount - a.courseCount);
 
     console.log(`返回 ${teachersWithCounts.length} 个有课教师，按课程数量排序`);
@@ -574,7 +574,7 @@ export async function getAvailableAcademicPeriods(req: Request, res: Response): 
       res.json({
         success: true,
         data: [],
-        message: '没有找到可用的学年学期数据'
+        message: '没有找到可用的学年学期列表'
       });
       return;
     }
@@ -594,7 +594,7 @@ export async function getAvailableAcademicPeriods(req: Request, res: Response): 
         academicYear = parts[0];
         semesterNumber = parts[1];
       } else {
-        // 其他格式，使用原始值
+        // 其他格式，使用原始格式
         academicYear = semester;
         semesterNumber = '1';
       }
@@ -603,7 +603,7 @@ export async function getAvailableAcademicPeriods(req: Request, res: Response): 
         semester: semester,
         academicYear: academicYear,
         semesterNumber: semesterNumber,
-        displayName: `${academicYear}学年第${semesterNumber}学期`
+        displayName: `${academicYear}学年${semesterNumber}学期`
       };
     });
 

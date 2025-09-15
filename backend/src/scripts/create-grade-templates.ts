@@ -1,7 +1,7 @@
 /**
  * 创建年级课程模板脚本
  * 
- * 为各个年级创建默认的课程配置模板，解决"未找到年级课程模板"的问题
+ * 为各个年级创建默认的课程配置模板，解决未找到年级课程模板的问�?
  * 这些模板将用于教学计划管理中的课程筛选和配置
  */
 
@@ -20,9 +20,9 @@ async function connectDatabase() {
   try {
     const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-class-scheduling';
     await mongoose.connect(mongoUri);
-    console.log('✅ 数据库连接成功');
+    console.log('数据库连接成功');
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('数据库连接失败', error);
     throw error;
   }
 }
@@ -36,7 +36,7 @@ async function getAllCourses() {
     console.log(`📚 找到 ${courses.length} 门可用课程`);
     return courses;
   } catch (error) {
-    console.error('❌ 获取课程失败:', error);
+    console.error('获取课程失败:', error);
     throw error;
   }
 }
@@ -92,7 +92,7 @@ async function createPrimarySchoolTemplates(courses: any[]) {
       existingTemplate.updatedAt = new Date();
       await existingTemplate.save();
     } else {
-      console.log(`✨ 创建${grade}的默认模板`);
+      console.log(`创建${grade}的默认模板`);
       const template = new GradeTemplate({
         name: `${grade}标准课程模板`,
         grade,
@@ -156,7 +156,7 @@ async function createJuniorHighTemplates(courses: any[]) {
       existingTemplate.updatedAt = new Date();
       await existingTemplate.save();
     } else {
-      console.log(`✨ 创建${grade}的默认模板`);
+      console.log(`创建${grade}的默认模板`);
       const template = new GradeTemplate({
         name: `${grade}标准课程模板`,
         grade,
@@ -220,7 +220,7 @@ async function createSeniorHighTemplates(courses: any[]) {
       existingTemplate.updatedAt = new Date();
       await existingTemplate.save();
     } else {
-      console.log(`✨ 创建${grade}的默认模板`);
+      console.log(`创建${grade}的默认模板`);
       const template = new GradeTemplate({
         name: `${grade}标准课程模板`,
         grade,
@@ -238,7 +238,7 @@ async function createSeniorHighTemplates(courses: any[]) {
 }
 
 /**
- * 主函数
+    * 主函数
  */
 async function main() {
   try {
@@ -251,7 +251,7 @@ async function main() {
     const courses = await getAllCourses();
     
     if (courses.length === 0) {
-      console.log('❌ 没有找到任何课程，请先创建课程数据');
+      console.log('没有找到任何课程，请先创建课程');
       return;
     }
     
@@ -265,19 +265,19 @@ async function main() {
     console.log('\n📚 创建高中年级模板...');
     await createSeniorHighTemplates(courses);
     
-    console.log('\n✅ 年级课程模板创建完成！');
+    console.log('\n年级课程模板创建完成');
     
     // 验证结果
     const templates = await GradeTemplate.find({ isDefault: true });
-    console.log(`\n📊 创建的默认模板数量: ${templates.length}`);
+    console.log(`\n📊 创建的默认模板数�? ${templates.length}`);
     templates.forEach(template => {
-      console.log(`   - ${template.grade}: ${template.name} (${template.courses.length}门课程)`);
+      console.log(`   - ${template.grade}: ${template.name} (${template.courses.length}门课�?`);
     });
     
   } catch (error) {
-    console.error('❌ 创建年级模板失败:', error);
+    console.error('�?创建年级模板失败:', error);
   } finally {
-    // 关闭数据库连接
+    // 关闭数据库连�?
     await mongoose.disconnect();
     console.log('🔌 数据库连接已关闭');
   }

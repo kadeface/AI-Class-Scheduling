@@ -195,9 +195,9 @@ export default function Home() {
 
         {/* 欢迎信息 */}
         <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-white">
-          <h2 className="text-xl font-bold mb-2">欢迎使用长师附小智能排课系统</h2>
+          <h2 className="text-xl font-bold mb-2">欢迎使用开平教育智能排课系统</h2>
           <p className="text-blue-100 mb-4">
-            这是一个面向K-12阶段的智能排课与场室管理系统，提供完整的教务管理解决方案。
+            这是一个面向K-12阶段的智能排课与场室管理系统，提供完整的排课与场室管理解决方案。
           </p>
           <Button variant="secondary" size="sm">
             查看使用指南

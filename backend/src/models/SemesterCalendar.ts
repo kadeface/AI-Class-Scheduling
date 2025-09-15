@@ -18,7 +18,7 @@ export interface ISemesterCalendar extends Document {
   semester: string;         // 学期
   startDate: Date;          // 学期开始日期
   endDate: Date;            // 学期结束日期
-  weekDays: number[];       // 上课日 [1,2,3,4,5] (周一到周五)
+  weekDays: number[];       // 上课日[1,2,3,4,5] (周一到周五)
   holidays: Date[];         // 节假日列表
   specialDays: ISpecialDay[]; // 特殊日期
   isActive: boolean;        // 是否启用

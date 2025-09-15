@@ -29,7 +29,7 @@
                 if (data.success) {
                     resultDiv.innerHTML = `
                         <div class="result success">
-                            <h3>✅ 成功</h3>
+                            <h3>�?成功</h3>
                             <p><strong>消息:</strong> ${data.message}</p>
                             <p><strong>可用学年:</strong> ${data.data.academicYears.join(', ')}</p>
                             <p><strong>学年数量:</strong> ${data.data.academicYears.length}</p>
@@ -38,7 +38,7 @@
                 } else {
                     resultDiv.innerHTML = `
                         <div class="result error">
-                            <h3>❌ 失败</h3>
+                            <h3>�?失败</h3>
                             <p><strong>消息:</strong> ${data.message}</p>
                             <p><strong>错误:</strong> ${data.error}</p>
                         </div>
@@ -47,7 +47,7 @@
             } catch (error) {
                 resultDiv.innerHTML = `
                     <div class="result error">
-                        <h3>❌ 网络错误</h3>
+                        <h3>�?网络错误</h3>
                         <p><strong>错误:</strong> ${error.message}</p>
                     </div>
                 `;

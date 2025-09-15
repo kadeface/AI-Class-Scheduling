@@ -32,10 +32,14 @@
   "author": "kadeface@gmail.com",
   "license": "MIT",
   "devDependencies": {
+    "@types/mongoose": "^5.11.96",
     "concurrently": "^8.2.2"
   },
   "engines": {
     "node": ">=18.0.0",
     "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "mongoose": "^8.18.1"
   }
 }

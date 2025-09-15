@@ -236,7 +236,7 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
     const { id } = req.params;
     const updateData: UpdateUserRequest = req.body;
 
-    // 检查用户是否存在
+    // 检查用户是否存�?
     const existingUser = await User.findById(id);
     if (!existingUser) {
       const response: ApiResponse = {
@@ -248,7 +248,7 @@ export const updateUser = async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    // 检查用户名是否被其他用户使用
+    // 检查用户名是否被其他用户使�?
     if (updateData.username && updateData.username !== existingUser.username) {
       const userWithSameUsername = await User.findOne({ 
         username: updateData.username,
@@ -409,7 +409,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<void> => 
  *   res: Express响应对象
  * 
  * Returns:
- *   Promise<void>: 返回删除结果或错误信息
+ *   Promise<void>: 返回删除结果或错误信�?
  */
 export const permanentDeleteUser = async (req: Request, res: Response): Promise<void> => {
   try {

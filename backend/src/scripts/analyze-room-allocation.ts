@@ -2,7 +2,7 @@
  * 分析教室分配算法脚本
  * 
  * 用于分析排课服务中教室分配算法的问题
- * 找出产生教室冲突的根本原因
+ * 找出产生教室冲突的根本原�?
  */
 
 import * as dotenv from 'dotenv';
@@ -23,7 +23,7 @@ async function analyzeRoomAllocation(): Promise<void> {
   try {
     const semesterKey = '2025-2026-1';
     
-    // 1. 检查排课记录中的教室使用情况
+    // 1. 检查排课记录中的教室使用情�?
     const schedules = await Schedule.find({
       semester: semesterKey,
       status: 'active'
@@ -68,7 +68,7 @@ async function analyzeRoomAllocation(): Promise<void> {
       classInfo.roomDistribution.set(roomId, roomCount + 1);
     });
     
-    // 显示每个班级的教室使用情况
+    // 显示每个班级的教室使用情�?
     console.log('\n📚 班级教室使用情况:');
     console.log('='.repeat(80));
     
@@ -76,8 +76,8 @@ async function analyzeRoomAllocation(): Promise<void> {
       .sort((a, b) => a[1].className.localeCompare(b[1].className))
       .forEach(([className, info]) => {
         console.log(`\n🏫 ${info.className}:`);
-        console.log(`   总课时: ${info.totalSchedules}`);
-        console.log(`   使用教室数: ${info.uniqueRooms.size}`);
+        console.log(`   总课�? ${info.totalSchedules}`);
+        console.log(`   使用教室�? ${info.uniqueRooms.size}`);
         
         if (info.uniqueRooms.size === 1) {
           const roomId = Array.from(info.uniqueRooms)[0];
@@ -86,7 +86,7 @@ async function analyzeRoomAllocation(): Promise<void> {
             (s.room as any)?._id?.toString() === roomId
           )?.room as any)?.name || '未知教室';
           
-          console.log(`   ✅ 固定教室: ${roomName} (${roomId})`);
+          console.log(`   �?固定教室: ${roomName} (${roomId})`);
         } else {
           console.log(`   ⚠️  使用多个教室:`);
           Array.from(info.uniqueRooms).forEach(roomId => {
@@ -103,7 +103,7 @@ async function analyzeRoomAllocation(): Promise<void> {
     // 3. 分析教室冲突详情
     console.log('\n🔍 分析教室冲突详情...');
     
-    // 按时间段分组，检查每个时间段的教室使用情况
+    // 按时间段分组，检查每个时间段的教室使用情�?
     const timeSlotRoomUsage = new Map<string, {
       dayOfWeek: number;
       period: number;
@@ -149,7 +149,7 @@ async function analyzeRoomAllocation(): Promise<void> {
           .filter(([roomId, classes]) => classes.length > 1);
         
         if (conflicts.length > 0) {
-          console.log(`\n📅 周${timeSlot.dayOfWeek}第${timeSlot.period}节:`);
+          console.log(`\n📅 �?{timeSlot.dayOfWeek}�?{timeSlot.period}�?`);
           conflicts.forEach(([roomId, classes]) => {
             const roomName = (schedules.find(s => 
               (s.room as any)?._id?.toString() === roomId
@@ -159,14 +159,14 @@ async function analyzeRoomAllocation(): Promise<void> {
             classes.forEach(className => {
               console.log(`      - ${className}`);
             });
-            totalConflicts += classes.length - 1; // 每个冲突班级算一次冲突
+            totalConflicts += classes.length - 1; // 每个冲突班级算一次冲�?
           });
         }
       });
     
     console.log(`\n📊 冲突统计:`);
-    console.log(`   总冲突次数: ${totalConflicts}`);
-    console.log(`   冲突时间段: ${Array.from(timeSlotRoomUsage.values()).filter(ts => 
+    console.log(`   总冲突次�? ${totalConflicts}`);
+    console.log(`   冲突时间�? ${Array.from(timeSlotRoomUsage.values()).filter(ts => 
       Array.from(ts.roomConflicts.values()).some(classes => classes.length > 1)
     ).length}`);
     
@@ -175,7 +175,7 @@ async function analyzeRoomAllocation(): Promise<void> {
     console.log('='.repeat(80));
     
     console.log('🎯 问题分析:');
-    console.log('   1. 每个班级应该使用固定教室进行常规课');
+    console.log('   1. 每个班级应该使用固定教室进行常规排课');
     console.log('   2. 但算法为每个课程都分配了不同的教室');
     console.log('   3. 导致同一时间段多个班级使用同一教室');
     
@@ -185,24 +185,24 @@ async function analyzeRoomAllocation(): Promise<void> {
     console.log('   3. 缺少教室分配的业务规则验证');
     
     console.log('\n💡 修复建议:');
-    console.log('   1. 修改教室分配算法，实现班级固定教室');
+    console.log('   1. 修改教室分配算法，实现班级固定教室的约束');
     console.log('   2. 在排课前建立班级-教室的绑定关系');
-    console.log('   3. 添加教室分配的业务规则检查');
+    console.log('   3. 添加教室分配的业务规则验证');
     console.log('   4. 重新执行排课，确保每个班级使用固定教室');
     
     console.log('='.repeat(80));
     
   } catch (error) {
-    console.error('❌ 分析教室分配算法失败:', error);
+    console.error('�?分析教室分配算法失败:', error);
     throw error;
   }
 }
 
 /**
- * 检查班级-教室绑定关系
+ * 检查班�?教室绑定关系
  */
 async function checkClassRoomBinding(): Promise<void> {
-  console.log('\n🔍 检查班级-教室绑定关系...');
+  console.log('\n🔍 检查班�?教室绑定关系...');
   
   try {
     // 检查班级模型是否有教室字段
@@ -216,7 +216,7 @@ async function checkClassRoomBinding(): Promise<void> {
       if ((sampleClass as any).room) {
         console.log(`   分配教室: ${(sampleClass as any).room}`);
       } else {
-        console.log('   ⚠️  班级模型没有教室字段，这是问题的根源！');
+        console.log('   ⚠️  班级模型没有教室字段，这是问题的根源');
         console.log('   💡 建议: 在班级模型中添加教室字段，建立班级-教室绑定关系');
       }
     }
@@ -232,7 +232,7 @@ async function checkClassRoomBinding(): Promise<void> {
     }
     
   } catch (error) {
-    console.error('❌ 检查班级-教室绑定关系失败:', error);
+    console.error('检查班级-教室绑定关系失败:', error);
   }
 }
 
@@ -245,16 +245,16 @@ async function main(): Promise<void> {
     
     // 连接数据库
     await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    console.log('数据库连接成功\n');
     
     // 执行分析
     await analyzeRoomAllocation();
     await checkClassRoomBinding();
     
-    console.log('\n🎉 分析完成！');
+    console.log('\n🎉 分析完成');
     
   } catch (error) {
-    console.error('❌ 分析过程出错:', error);
+    console.error('分析过程出错:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.connection.close();
@@ -263,7 +263,7 @@ async function main(): Promise<void> {
   }
 }
 
-// 如果直接运行此脚本
+// 如果直接运行此脚�?
 if (require.main === module) {
   main();
 }

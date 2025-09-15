@@ -24,8 +24,8 @@
     </div>
     
     <div class="debug-section">
-        <h2>2. 检查数组内容</h2>
-        <button class="debug-button" onclick="checkArrayContent()">检查数组内容</button>
+        <h2>2. 检查数组内�?/h2>
+        <button class="debug-button" onclick="checkArrayContent()">检查数组内�?/button>
         <div id="arrayResult" class="result"></div>
     </div>
     
@@ -65,7 +65,7 @@
                                 weekType: 'all',
                                 startWeek: 1,
                                 endWeek: 20,
-                                notes: '班主任主持班会'
+                                notes: '班主任主持班�?
                             }
                         ], 
                         priority: true, 
@@ -78,8 +78,8 @@
                 }
             };
             
-            let resultHtml = '<div class="success">✅ 数据结构模拟完成</div>';
-            resultHtml += '<div class="warning">⚠️ 注意：在控制台中，courses字段可能显示为 "Array" 而不是具体内容</div>';
+            let resultHtml = '<div class="success">�?数据结构模拟完成</div>';
+            resultHtml += '<div class="warning">⚠️ 注意：在控制台中，courses字段可能显示�?"Array" 而不是具体内�?/div>';
             resultHtml += '<strong>数据结构:</strong><br>';
             resultHtml += '<pre>' + JSON.stringify(mockData, null, 2) + '</pre>';
             
@@ -88,14 +88,14 @@
         
         function checkArrayContent() {
             if (!mockData) {
-                document.getElementById('arrayResult').innerHTML = '<div class="error">❌ 请先模拟数据结构</div>';
+                document.getElementById('arrayResult').innerHTML = '<div class="error">�?请先模拟数据结构</div>';
                 return;
             }
             
             const ftc = mockData.courseArrangementRules.fixedTimeCourses;
             const courses = ftc.courses;
             
-            let resultHtml = '<div class="success">✅ 数组内容检查完成</div>';
+            let resultHtml = '<div class="success">�?数组内容检查完�?/div>';
             resultHtml += '<strong>fixedTimeCourses 详情:</strong><br>';
             resultHtml += 'enabled: ' + ftc.enabled + '<br>';
             resultHtml += 'priority: ' + ftc.priority + '<br>';
@@ -105,7 +105,7 @@
             
             resultHtml += '<strong>courses 数组详情:</strong><br>';
             resultHtml += '类型: ' + typeof courses + '<br>';
-            resultHtml += '是否为数组: ' + Array.isArray(courses) + '<br>';
+            resultHtml += '是否为数�? ' + Array.isArray(courses) + '<br>';
             resultHtml += '长度: ' + courses.length + '<br>';
             resultHtml += '<br>';
             
@@ -113,10 +113,10 @@
             courses.forEach((course, index) => {
                 resultHtml += `课程 ${index + 1}:<br>`;
                 resultHtml += `  类型: ${course.type}<br>`;
-                resultHtml += `  星期: 周${course.dayOfWeek}<br>`;
-                resultHtml += `  节次: 第${course.period}节<br>`;
+                resultHtml += `  星期: �?{course.dayOfWeek}<br>`;
+                resultHtml += `  节次: �?{course.period}�?br>`;
                 resultHtml += `  周次类型: ${course.weekType}<br>`;
-                resultHtml += `  开始周次: ${course.startWeek}<br>`;
+                resultHtml += `  开始周�? ${course.startWeek}<br>`;
                 resultHtml += `  结束周次: ${course.endWeek}<br>`;
                 if (course.notes) {
                     resultHtml += `  备注: ${course.notes}<br>`;
@@ -129,40 +129,40 @@
         
         function logToConsole() {
             if (!mockData) {
-                document.getElementById('consoleResult').innerHTML = '<div class="error">❌ 请先模拟数据结构</div>';
+                document.getElementById('consoleResult').innerHTML = '<div class="error">�?请先模拟数据结构</div>';
                 return;
             }
             
             console.log('🔍 固定时间课程详细调试信息 ====================');
             
             const ftc = mockData.courseArrangementRules.fixedTimeCourses;
-            console.log('完整的 fixedTimeCourses 对象:', ftc);
+            console.log('完整�?fixedTimeCourses 对象:', ftc);
             
             console.log('courses 字段类型:', typeof ftc.courses);
-            console.log('courses 是否为数组:', Array.isArray(ftc.courses));
+            console.log('courses 是否为数�?', Array.isArray(ftc.courses));
             console.log('courses 长度:', ftc.courses.length);
             
             console.log('courses 数组内容:');
             ftc.courses.forEach((course, index) => {
                 console.log(`  课程 ${index + 1}:`, course);
                 console.log(`    类型: ${course.type}`);
-                console.log(`    星期: 周${course.dayOfWeek}`);
-                console.log(`    节次: 第${course.period}节`);
+                console.log(`    星期: �?{course.dayOfWeek}`);
+                console.log(`    节次: �?{course.period}节`);
                 console.log(`    周次类型: ${course.weekType}`);
-                console.log(`    开始周次: ${course.startWeek}`);
+                console.log(`    开始周�? ${course.startWeek}`);
                 console.log(`    结束周次: ${course.endWeek}`);
                 if (course.notes) {
                     console.log(`    备注: ${course.notes}`);
                 }
             });
             
-            // 检查JSON序列化
-            console.log('JSON序列化测试:');
+            // 检查JSON序列�?
+            console.log('JSON序列化测�?');
             const jsonString = JSON.stringify(ftc);
-            console.log('JSON字符串:', jsonString);
-            console.log('JSON字符串长度:', jsonString.length);
+            console.log('JSON字符�?', jsonString);
+            console.log('JSON字符串长�?', jsonString.length);
             
-            // 检查转义字符
+            // 检查转义字�?
             const escapeCount = (jsonString.match(/\\/g) || []).length;
             console.log('转义字符数量:', escapeCount);
             
@@ -173,7 +173,7 @@
             
             console.log('🔍 调试信息结束 ====================');
             
-            document.getElementById('consoleResult').innerHTML = '<div class="success">✅ 详细信息已输出到控制台，请查看浏览器开发者工具</div>';
+            document.getElementById('consoleResult').innerHTML = '<div class="success">�?详细信息已输出到控制台，请查看浏览器开发者工�?/div>';
         }
     </script>
 </body>

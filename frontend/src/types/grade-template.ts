@@ -8,7 +8,7 @@
  * 时间段定义
  */
 export interface TimeSlot {
-  dayOfWeek: number;    // 星期几 (1-7, 1=周一)
+  dayOfWeek: number;    // 星期(1-7, 1=周一)
   period: number;       // 第几节课 (1-8)
 }
 
@@ -22,8 +22,8 @@ export interface StandardCourse {
   priority: 'core' | 'elective' | 'activity';  // 课程优先级
   requiresContinuous: boolean;      // 是否需要连续排课
   continuousHours?: number;         // 连续课时数
-  preferredTimeSlots: TimeSlot[];   // 偏好时间段
-  avoidTimeSlots: TimeSlot[];       // 避免时间段
+  preferredTimeSlots: TimeSlot[];   // 偏好时间
+  avoidTimeSlots: TimeSlot[];       // 避免时间
   notes?: string;                   // 备注
 }
 

@@ -1,0 +1,508 @@
+{
+  "project": "PostgreSQL 统一数据库迁移项目",
+  "version": "1.0.0",
+  "createdAt": "2024-01-15T10:00:00Z",
+  "description": "将智能排课系统从 MongoDB 迁移到 PostgreSQL，实现与成绩管理系统的数据库统一",
+  "phases": [
+    {
+      "id": "phase-1",
+      "name": "数据库配置和实体创建",
+      "description": "创建 PostgreSQL 数据库配置和 TypeORM 实体",
+      "status": "pending",
+      "tasks": [
+        {
+          "id": "task-1-1",
+          "name": "创建 PostgreSQL 数据库配置",
+          "description": "创建 database.ts 配置文件，设置 TypeORM 数据源",
+          "status": "pending",
+          "priority": "high",
+          "estimatedTime": "2h",
+          "dependencies": [],
+          "files": [
+            "backend/src/config/database.ts"
+          ],
+          "acceptanceCriteria": [
+            "数据库配置正确设置",
+            "环境变量支持",
+            "连接池配置",
+            "实体自动加载"
+          ],
+          "notes": "需要替换现有的 MongoDB 配置"
+        },
+        {
+          "id": "task-1-2",
+          "name": "设计数据库表结构",
+          "description": "设计 PostgreSQL 数据库表结构，包括索引和约束",
+          "status": "pending",
+          "priority": "high",
+          "estimatedTime": "4h",
+          "dependencies": ["task-1-1"],
+          "files": [
+            "docs/database-schema.sql"
+          ],
+          "acceptanceCriteria": [
+            "所有表结构设计完成",
+            "外键关系正确",
+            "索引优化",
+            "约束条件完整"
+          ],
+          "notes": "需要参考现有 MongoDB 集合结构"
+        },
+        {
+          "id": "task-1-3",
+          "name": "创建 TypeORM 实体",
+          "description": "将 Mongoose 模型转换为 TypeORM 实体",
+          "status": "pending",
+          "priority": "high",
+          "estimatedTime": "6h",
+          "dependencies": ["task-1-2"],
+          "files": [
+            "backend/src/entities/User.ts",
+            "backend/src/entities/School.ts",
+            "backend/src/entities/Class.ts",
+            "backend/src/entities/Course.ts",
+            "backend/src/entities/Teacher.ts",
+            "backend/src/entities/Room.ts",
+            "backend/src/entities/Schedule.ts",
+            "backend/src/entities/Student.ts",
+            "backend/src/entities/Grade.ts"
+          ],
+          "acceptanceCriteria": [
+            "所有实体创建完成",
+            "装饰器正确使用",
+            "关联关系正确",
+            "数据类型匹配"
+          ],
+          "notes": "需要保持与现有 API 的兼容性"
+        },
+        {
+          "id": "task-1-4",
+          "name": "配置数据库连接",
+          "description": "更新应用启动配置，使用 PostgreSQL 连接",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "1h",
+          "dependencies": ["task-1-1", "task-1-3"],
+          "files": [
+            "backend/src/index.ts",
+            "backend/src/index-postgres.ts"
+          ],
+          "acceptanceCriteria": [
+            "应用启动时连接 PostgreSQL",
+            "连接错误处理",
+            "环境变量配置",
+            "日志记录"
+          ],
+          "notes": "需要更新启动脚本"
+        },
+        {
+          "id": "task-1-5",
+          "name": "测试数据库连接",
+          "description": "创建数据库连接测试脚本",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "1h",
+          "dependencies": ["task-1-4"],
+          "files": [
+            "backend/src/scripts/test-postgres-connection.ts"
+          ],
+          "acceptanceCriteria": [
+            "连接测试通过",
+            "实体同步成功",
+            "查询测试通过",
+            "错误处理正确"
+          ],
+          "notes": "需要验证所有实体都能正常工作"
+        }
+      ]
+    },
+    {
+      "id": "phase-2",
+      "name": "排课算法代码迁移",
+      "description": "将排课算法中的 MongoDB 操作迁移到 PostgreSQL",
+      "status": "pending",
+      "tasks": [
+        {
+          "id": "task-2-1",
+          "name": "迁移排课服务类",
+          "description": "更新 SchedulingService 类，使用 TypeORM 替代 Mongoose",
+          "status": "pending",
+          "priority": "high",
+          "estimatedTime": "4h",
+          "dependencies": ["task-1-5"],
+          "files": [
+            "backend/src/services/scheduling/scheduling-service.ts"
+          ],
+          "acceptanceCriteria": [
+            "所有方法使用 TypeORM",
+            "查询语句正确",
+            "事务处理正确",
+            "错误处理完整"
+          ],
+          "notes": "需要保持现有 API 接口不变"
+        },
+        {
+          "id": "task-2-2",
+          "name": "更新排课引擎",
+          "description": "更新 SchedulingEngine 类，适配 PostgreSQL 查询",
+          "status": "pending",
+          "priority": "high",
+          "estimatedTime": "6h",
+          "dependencies": ["task-2-1"],
+          "files": [
+            "backend/src/services/scheduling/scheduling-engine.ts"
+          ],
+          "acceptanceCriteria": [
+            "排课算法正常工作",
+            "查询性能优化",
+            "内存使用合理",
+            "错误处理完善"
+          ],
+          "notes": "这是核心算法，需要仔细测试"
+        },
+        {
+          "id": "task-2-3",
+          "name": "迁移约束检查器",
+          "description": "更新约束检查器，使用 PostgreSQL 查询",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "3h",
+          "dependencies": ["task-2-1"],
+          "files": [
+            "backend/src/services/scheduling/k12-constraint-checker.ts"
+          ],
+          "acceptanceCriteria": [
+            "约束检查正确",
+            "查询性能良好",
+            "错误处理完善",
+            "日志记录清晰"
+          ],
+          "notes": "需要保持约束逻辑不变"
+        },
+        {
+          "id": "task-2-4",
+          "name": "更新评分优化器",
+          "description": "更新评分优化器，适配 PostgreSQL 数据操作",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "3h",
+          "dependencies": ["task-2-1"],
+          "files": [
+            "backend/src/services/scheduling/k12-score-optimizer.ts"
+          ],
+          "acceptanceCriteria": [
+            "评分计算正确",
+            "性能优化到位",
+            "内存使用合理",
+            "错误处理完善"
+          ],
+          "notes": "需要保持评分算法逻辑"
+        },
+        {
+          "id": "task-2-5",
+          "name": "测试排课算法",
+          "description": "创建排课算法测试脚本，验证功能正确性",
+          "status": "pending",
+          "priority": "high",
+          "estimatedTime": "4h",
+          "dependencies": ["task-2-2", "task-2-3", "task-2-4"],
+          "files": [
+            "backend/src/scripts/test-scheduling-algorithm.ts"
+          ],
+          "acceptanceCriteria": [
+            "排课算法测试通过",
+            "性能指标达标",
+            "结果正确性验证",
+            "错误场景处理"
+          ],
+          "notes": "需要与原有结果对比验证"
+        }
+      ]
+    },
+    {
+      "id": "phase-3",
+      "name": "API 控制器迁移",
+      "description": "更新所有 API 控制器，使用 TypeORM 替代 Mongoose",
+      "status": "pending",
+      "tasks": [
+        {
+          "id": "task-3-1",
+          "name": "迁移用户管理 API",
+          "description": "更新用户管理相关的 API 控制器",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "2h",
+          "dependencies": ["task-1-5"],
+          "files": [
+            "backend/src/controllers/user-controller.ts",
+            "backend/src/routes/user-routes.ts"
+          ],
+          "acceptanceCriteria": [
+            "所有 API 接口正常",
+            "数据验证正确",
+            "错误处理完善",
+            "响应格式一致"
+          ],
+          "notes": "需要保持 API 接口兼容性"
+        },
+        {
+          "id": "task-3-2",
+          "name": "迁移班级管理 API",
+          "description": "更新班级管理相关的 API 控制器",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "2h",
+          "dependencies": ["task-1-5"],
+          "files": [
+            "backend/src/controllers/class-controller.ts",
+            "backend/src/routes/class-routes.ts"
+          ],
+          "acceptanceCriteria": [
+            "班级 CRUD 操作正常",
+            "关联查询正确",
+            "数据验证完善",
+            "错误处理正确"
+          ],
+          "notes": "需要处理班级与学生的关联"
+        },
+        {
+          "id": "task-3-3",
+          "name": "迁移课程管理 API",
+          "description": "更新课程管理相关的 API 控制器",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "2h",
+          "dependencies": ["task-1-5"],
+          "files": [
+            "backend/src/controllers/course-controller.ts",
+            "backend/src/routes/course-routes.ts"
+          ],
+          "acceptanceCriteria": [
+            "课程 CRUD 操作正常",
+            "查询功能完善",
+            "数据验证正确",
+            "错误处理完善"
+          ],
+          "notes": "需要处理课程与排课的关联"
+        },
+        {
+          "id": "task-3-4",
+          "name": "迁移排课管理 API",
+          "description": "更新排课管理相关的 API 控制器",
+          "status": "pending",
+          "priority": "high",
+          "estimatedTime": "4h",
+          "dependencies": ["task-2-5"],
+          "files": [
+            "backend/src/controllers/scheduling-controller.ts",
+            "backend/src/routes/scheduling-routes.ts",
+            "backend/src/routes/schedule-view-routes.ts",
+            "backend/src/routes/manual-scheduling-routes.ts"
+          ],
+          "acceptanceCriteria": [
+            "排课 API 功能正常",
+            "查询性能良好",
+            "数据验证完善",
+            "错误处理正确"
+          ],
+          "notes": "这是核心功能，需要重点测试"
+        },
+        {
+          "id": "task-3-5",
+          "name": "迁移统计查询 API",
+          "description": "更新统计查询相关的 API 控制器",
+          "status": "pending",
+          "priority": "low",
+          "estimatedTime": "2h",
+          "dependencies": ["task-3-4"],
+          "files": [
+            "backend/src/controllers/statistics-controller.ts",
+            "backend/src/routes/statistics-routes.ts"
+          ],
+          "acceptanceCriteria": [
+            "统计查询正常",
+            "聚合查询正确",
+            "性能指标达标",
+            "数据格式正确"
+          ],
+          "notes": "需要优化复杂查询性能"
+        }
+      ]
+    },
+    {
+      "id": "phase-4",
+      "name": "代码清理和优化",
+      "description": "清理 MongoDB 相关代码，优化系统性能",
+      "status": "pending",
+      "tasks": [
+        {
+          "id": "task-4-1",
+          "name": "移除 MongoDB 依赖",
+          "description": "从 package.json 中移除 MongoDB 相关依赖",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "1h",
+          "dependencies": ["task-3-5"],
+          "files": [
+            "backend/package.json",
+            "package.json"
+          ],
+          "acceptanceCriteria": [
+            "MongoDB 依赖已移除",
+            "PostgreSQL 依赖已添加",
+            "依赖版本正确",
+            "安装测试通过"
+          ],
+          "notes": "需要更新所有相关依赖"
+        },
+        {
+          "id": "task-4-2",
+          "name": "清理 Mongoose 相关代码",
+          "description": "删除所有 Mongoose 模型和引用",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "2h",
+          "dependencies": ["task-4-1"],
+          "files": [
+            "backend/src/models/",
+            "backend/src/config/database.ts"
+          ],
+          "acceptanceCriteria": [
+            "Mongoose 代码已清理",
+            "import 语句已更新",
+            "类型定义已更新",
+            "编译错误已修复"
+          ],
+          "notes": "需要仔细检查所有文件"
+        },
+        {
+          "id": "task-4-3",
+          "name": "更新 package.json",
+          "description": "更新 package.json 脚本和依赖",
+          "status": "pending",
+          "priority": "low",
+          "estimatedTime": "1h",
+          "dependencies": ["task-4-2"],
+          "files": [
+            "package.json",
+            "backend/package.json"
+          ],
+          "acceptanceCriteria": [
+            "脚本命令已更新",
+            "依赖版本正确",
+            "开发依赖已配置",
+            "构建脚本正常"
+          ],
+          "notes": "需要更新所有相关脚本"
+        },
+        {
+          "id": "task-4-4",
+          "name": "优化数据库查询",
+          "description": "优化数据库查询性能和索引",
+          "status": "pending",
+          "priority": "medium",
+          "estimatedTime": "3h",
+          "dependencies": ["task-4-3"],
+          "files": [
+            "docs/database-optimization.sql"
+          ],
+          "acceptanceCriteria": [
+            "查询性能优化",
+            "索引配置合理",
+            "连接池优化",
+            "内存使用合理"
+          ],
+          "notes": "需要性能测试验证"
+        },
+        {
+          "id": "task-4-5",
+          "name": "更新文档和注释",
+          "description": "更新代码注释和项目文档",
+          "status": "pending",
+          "priority": "low",
+          "estimatedTime": "2h",
+          "dependencies": ["task-4-4"],
+          "files": [
+            "README.md",
+            "docs/",
+            "backend/src/**/*.ts"
+          ],
+          "acceptanceCriteria": [
+            "文档已更新",
+            "注释清晰完整",
+            "API 文档已更新",
+            "部署指南已更新"
+          ],
+          "notes": "需要保持文档与代码同步"
+        }
+      ]
+    }
+  ],
+  "status": "pending",
+  "progress": {
+    "totalTasks": 20,
+    "completedTasks": 0,
+    "inProgressTasks": 0,
+    "pendingTasks": 20
+  },
+  "timeline": {
+    "startDate": "2024-01-15",
+    "estimatedEndDate": "2024-02-15",
+    "phases": [
+      {
+        "phase": "phase-1",
+        "startDate": "2024-01-15",
+        "endDate": "2024-01-22",
+        "duration": "1 week"
+      },
+      {
+        "phase": "phase-2",
+        "startDate": "2024-01-22",
+        "endDate": "2024-01-29",
+        "duration": "1 week"
+      },
+      {
+        "phase": "phase-3",
+        "startDate": "2024-01-29",
+        "endDate": "2024-02-05",
+        "duration": "1 week"
+      },
+      {
+        "phase": "phase-4",
+        "startDate": "2024-02-05",
+        "endDate": "2024-02-15",
+        "duration": "1 week"
+      }
+    ]
+  },
+  "risks": [
+    {
+      "id": "risk-1",
+      "description": "排课算法迁移后性能下降",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "提前进行性能测试，优化查询语句"
+    },
+    {
+      "id": "risk-2",
+      "description": "数据模型不匹配导致功能异常",
+      "probability": "low",
+      "impact": "high",
+      "mitigation": "详细对比数据模型，充分测试"
+    },
+    {
+      "id": "risk-3",
+      "description": "API 接口兼容性问题",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "保持 API 接口不变，内部实现迁移"
+    }
+  ],
+  "successCriteria": [
+    "所有排课功能正常工作",
+    "数据库查询性能达标",
+    "API 接口完全兼容",
+    "代码质量符合标准",
+    "文档完整清晰"
+  ]
+}

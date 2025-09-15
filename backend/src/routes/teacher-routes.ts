@@ -1,7 +1,7 @@
 /**
  * 教师路由配置
  * 
- * 定义教师相关的API路由，包括CRUD操作和教师管理
+ * 定义教师相关的API路由，包括CRUD操作和教师管�?
  */
 
 import express from 'express';
@@ -23,7 +23,7 @@ const router = express.Router();
 
 /**
  * @route   POST /api/teachers
- * @desc    创建新教师
+ * @desc    创建新教�?
  * @access  管理员、教务员
  * @body    CreateTeacherRequest
  */
@@ -57,15 +57,15 @@ router.put('/:id', validateObjectId, validateUpdateTeacher, updateTeacher);
 /**
  * @route   DELETE /api/teachers/:id
  * @desc    删除教师（软删除，设为不活跃状态）
- * @access  管理员
+ * @access  管理�?
  * @params  id - 教师ID
  */
 router.delete('/:id', validateObjectId, deleteTeacher);
 
 /**
  * @route   DELETE /api/teachers/:id/permanent
- * @desc    永久删除教师（硬删除）
- * @access  超级管理员
+ * @desc    永久删除教师（硬删除�?
+ * @access  超级管理�?
  * @params  id - 教师ID
  */
 router.delete('/:id/permanent', validateObjectId, permanentDeleteTeacher);

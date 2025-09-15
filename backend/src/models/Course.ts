@@ -6,6 +6,7 @@
 
 import mongoose, { Document, Schema } from 'mongoose';
 import { SUBJECTS } from '../constants/subjects';
+import { VALIDATION_LIMITS } from '../constants/validation';
 
 /**
  * 场地要求接口定义
@@ -44,7 +45,7 @@ const RoomRequirementSchema = new Schema<IRoomRequirement>({
     required: true,
     trim: true,
     enum: {
-      values: ['普通教室', '多媒体教室', '实验室', '计算机房', '语音室', '美术室', '音乐室', '体育馆', '操场'],
+      values: ['普通教室', '多媒体教室', '实验室', '计算机房', '语音室', '美术室', '音乐室', '体育室','体育馆' ,'操场'],
       message: '教室类型不在允许的范围内'
     }
   }],
@@ -76,7 +77,7 @@ const CourseSchema = new Schema<ICourse>({
     type: String,
     required: [true, '课程名称不能为空'],
     trim: true,
-    maxlength: [100, '课程名称不能超过100个字符']
+    maxlength: [VALIDATION_LIMITS.COURSE.NAME_MAX_LENGTH, '课程名称不能超过100个字符']
   },
   
   subject: {
@@ -101,8 +102,8 @@ const CourseSchema = new Schema<ICourse>({
   weeklyHours: {
     type: Number,
     required: [true, '周课时不能为空'],
-    min: [1, '周课时不能小于1'],
-    max: [20, '周课时不能超过20']
+    min: [VALIDATION_LIMITS.COURSE.WEEKLY_HOURS.MIN, `周课时不能小于${VALIDATION_LIMITS.COURSE.WEEKLY_HOURS.MIN}`],
+    max: [VALIDATION_LIMITS.COURSE.WEEKLY_HOURS.MAX, `周课时不能超过${VALIDATION_LIMITS.COURSE.WEEKLY_HOURS.MAX}`]
   },
   
   requiresContinuous: {
@@ -135,7 +136,7 @@ const CourseSchema = new Schema<ICourse>({
   description: {
     type: String,
     trim: true,
-    maxlength: [500, '课程描述不能超过500个字符']
+    maxlength: [VALIDATION_LIMITS.COURSE.DESCRIPTION_MAX_LENGTH, '课程描述不能超过500个字符']
   },
   
   isActive: {

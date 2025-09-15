@@ -1,5 +1,5 @@
 /**
- * 测试脚本：验证排课规则修复是否有效
+ * 测试脚本：验证排课规则修复是否有�?
  */
 
 const fetch = require('node-fetch');
@@ -14,32 +14,32 @@ async function testGetSchedulingRules() {
     const result = await response.json();
     
     if (result.success) {
-      console.log('✅ 获取排课规则列表成功');
-      console.log(`   返回记录数: ${result.data.items.length}`);
+      console.log('�?获取排课规则列表成功');
+      console.log(`   返回记录�? ${result.data.items.length}`);
       console.log(`   总记录数: ${result.data.total}`);
       
       // 检查返回的数据结构
       if (result.data.items.length > 0) {
         const firstRule = result.data.items[0];
         console.log(`   第一条记录ID: ${firstRule._id}`);
-        console.log(`   创建人: ${firstRule.createdBy.username} (${firstRule.createdBy.profile.name})`);
+        console.log(`   创建�? ${firstRule.createdBy.username} (${firstRule.createdBy.profile.name})`);
       }
     } else {
-      console.log('❌ 获取排课规则列表失败');
+      console.log('�?获取排课规则列表失败');
       console.log(`   错误: ${result.error}`);
     }
   } catch (error) {
-    console.log('❌ 请求失败:', error.message);
+    console.log('�?请求失败:', error.message);
   }
 }
 
 async function testCreateSchedulingRules() {
-  console.log('\n🧪 测试2: 创建排课规则（无createdBy字段）');
+  console.log('\n🧪 测试2: 创建排课规则（无createdBy字段�?);
   
   try {
     const testData = {
       name: "测试排课规则-" + Date.now(),
-      description: "用于测试的排课规则",
+      description: "用于测试的排课规�?,
       schoolType: "middle",
       academicYear: "2024-2025",
       semester: 1,
@@ -96,20 +96,20 @@ async function testCreateSchedulingRules() {
     const result = await response.json();
     
     if (result.success) {
-      console.log('✅ 创建排课规则成功');
+      console.log('�?创建排课规则成功');
       console.log(`   规则ID: ${result.data._id}`);
-      console.log(`   创建人: ${result.data.createdBy.username} (${result.data.createdBy.profile.name})`);
+      console.log(`   创建�? ${result.data.createdBy.username} (${result.data.createdBy.profile.name})`);
     } else {
-      console.log('❌ 创建排课规则失败');
+      console.log('�?创建排课规则失败');
       console.log(`   错误: ${result.error}`);
     }
   } catch (error) {
-    console.log('❌ 请求失败:', error.message);
+    console.log('�?请求失败:', error.message);
   }
 }
 
 async function runAllTests() {
-  console.log('🚀 开始运行排课规则修复验证测试...\n');
+  console.log('🚀 开始运行排课规则修复验证测�?..\n');
   
   try {
     await testGetSchedulingRules();
@@ -119,10 +119,10 @@ async function runAllTests() {
     console.log('\n📋 测试结果说明:');
     console.log('   - 如果测试1成功，说明获取列表的修复有效');
     console.log('   - 如果测试2成功，说明创建功能的修复有效');
-    console.log('   - 如果两个测试都成功，说明问题已完全解决');
+    console.log('   - 如果两个测试都成功，说明问题已完全解�?);
     
   } catch (error) {
-    console.error('❌ 测试执行失败:', error);
+    console.error('�?测试执行失败:', error);
   }
 }
 

@@ -25,7 +25,7 @@ async function createHighSchoolDefaultRules(): Promise<void> {
       workingDays: [1, 2, 3, 4, 5], // 周一到周五
       periodDuration: 45, // 每节课45分钟
       breakDuration: 10,  // 课间休息10分钟
-      lunchBreakStart: 4, // 第4节课后开始午休
+      lunchBreakStart: 4, // 第四节课后开始午休
       lunchBreakDuration: 90, // 午休90分钟
       morningPeriods: [1, 2, 3, 4],
       afternoonPeriods: [5, 6, 7, 8],
@@ -33,9 +33,8 @@ async function createHighSchoolDefaultRules(): Promise<void> {
     },
     teacherConstraints: {
       maxDailyHours: 6,     // 教师每天最多6节课
-      maxContinuousHours: 3, // 最多连续3节课
-      minRestBetweenCourses: 1, // 课程间至少休息1个时段
-      avoidFridayAfternoon: true, // 避免周五下午排课
+      maxContinuousHours: 3, // 最多连3节课
+      minRestBetweenCourses: 1, // 课程间至少休息1个时�?      avoidFridayAfternoon: true, // 避免周五下午排课
       respectTeacherPreferences: true, // 尊重教师偏好
       allowCrossGradeTeaching: true    // 允许跨年级教学
     },
@@ -43,11 +42,11 @@ async function createHighSchoolDefaultRules(): Promise<void> {
       respectCapacityLimits: true,     // 尊重教室容量限制
       allowRoomSharing: false,         // 不允许教室共用
       preferFixedClassrooms: true,     // 优先使用固定教室
-      specialRoomPriority: 'preferred' // 特殊教室优先级
+      specialRoomPriority: 'preferred' // 特殊教室优先
     },
     courseArrangementRules: {
       allowContinuousCourses: true,    // 允许连排课程
-      maxContinuousHours: 2,           // 最多连排2节
+      maxContinuousHours: 2,           // 最多连2节课
       distributionPolicy: 'balanced',   // 均衡分布策略
       avoidFirstLastPeriod: ['体育'], // 避免在第一节和最后一节排体育
       coreSubjectPriority: true,       // 核心学科优先
@@ -76,17 +75,17 @@ async function createHighSchoolDefaultRules(): Promise<void> {
     });
 
     if (existingDefault) {
-      console.log('⚠️  默认排课规则已存在:', existingDefault.name);
+      console.log('⚠️  默认排课规则已存�?', existingDefault.name);
       return;
     }
 
     const savedRules = await defaultRules.save();
-    console.log('✅ 高中默认排课规则创建成功');
+    console.log('�?高中默认排课规则创建成功');
     console.log('   规则ID:', savedRules._id);
     console.log('   规则名称:', savedRules.name);
     
   } catch (error) {
-    console.error('❌ 创建默认排课规则失败:', error);
+    console.error('�?创建默认排课规则失败:', error);
     throw error;
   }
 }
@@ -115,8 +114,8 @@ async function createMiddleSchoolDefaultRules(): Promise<void> {
       forbiddenSlots: []
     },
     teacherConstraints: {
-      maxDailyHours: 5,     // 初中教师每天最多5节课
-      maxContinuousHours: 2, // 最多连续2节课
+      maxDailyHours: 5,     // 初中教师每天最�?节课
+      maxContinuousHours: 2, // 最多连�?节课
       minRestBetweenCourses: 1,
       avoidFridayAfternoon: true,
       respectTeacherPreferences: true,
@@ -150,36 +149,34 @@ async function createMiddleSchoolDefaultRules(): Promise<void> {
 
   try {
     const savedRules = await defaultRules.save();
-    console.log('✅ 初中默认排课规则创建成功');
+    console.log('�?初中默认排课规则创建成功');
     console.log('   规则ID:', savedRules._id);
     console.log('   规则名称:', savedRules.name);
     
   } catch (error) {
-    console.error('❌ 创建初中排课规则失败:', error);
+    console.error('�?创建初中排课规则失败:', error);
     throw error;
   }
 }
 
 /**
- * 主执行函数
- */
+ * 主执行函�? */
 async function main(): Promise<void> {
   try {
-    console.log('🚀 开始创建默认排课规则...\n');
+    console.log('🚀 开始创建默认排课规�?..\n');
     
-    // 连接数据库
-    await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    // 连接数据�?    await connectDatabase();
+    console.log('�?数据库连接成功\n');
     
     // 创建默认规则
     await createHighSchoolDefaultRules();
     await createMiddleSchoolDefaultRules();
     
-    console.log('\n🎉 默认排课规则创建完成！');
-    console.log('💡 现在可以在前端页面中查看和使用这些规则了。');
+    console.log('\n🎉 默认排课规则创建完成');
+    console.log('💡 现在可以在前端页面中查看和使用这些规则了');
     
   } catch (error) {
-    console.error('❌ 创建默认规则失败:', error);
+    console.error('创建默认规则失败:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.connection.close();

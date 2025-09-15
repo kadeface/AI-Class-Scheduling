@@ -1,6 +1,6 @@
 /**
  * 测试约束传播增强效果
- * 验证课室约束传播和完整约束检测
+ * 验证课室约束传播和完整约束检�?
  */
 
 const { K12SchedulingEngine } = require('./dist/services/scheduling/k12-scheduling-engine');
@@ -11,7 +11,7 @@ const mockTeachingPlans = [
     _id: 'plan1',
     class: {
       _id: 'class1',
-      name: '一年级1班',
+      name: '一年级1�?,
       grade: 1,
       studentCount: 50
     },
@@ -65,25 +65,25 @@ const mockTeachingPlans = [
 const mockRooms = [
   {
     _id: 'room1',
-    name: '一年级1班',
+    name: '一年级1�?,
     roomNumber: '101',
-    type: '多媒体教室',
+    type: '多媒体教�?,
     capacity: 60,
-    building: '第一教学楼',
+    building: '第一教学�?,
     floor: 1,
-    equipment: ['投影仪', '电脑', '音响设备', '空调'],
+    equipment: ['投影�?, '电脑', '音响设备', '空调'],
     isActive: true,
     assignedClass: 'class1'
   },
   {
     _id: 'room2',
-    name: '物理实验室',
+    name: '物理实验�?,
     roomNumber: '301',
-    type: '实验室',
+    type: '实验�?,
     capacity: 30,
-    building: '实验楼',
+    building: '实验�?,
     floor: 3,
-    equipment: ['实验台', '物理仪器', '投影仪'],
+    equipment: ['实验�?, '物理仪器', '投影�?],
     isActive: true,
     assignedClass: null
   }
@@ -121,7 +121,7 @@ async function testConstraintPropagationEnhancement() {
     console.log('📋 测试数据准备:');
     console.log(`   - 教学计划: ${mockTeachingPlans.length} 个`);
     console.log(`   - 课室: ${mockRooms.length} 个`);
-    console.log(`   - 时间槽: ${mockTimeSlots.length} 个`);
+    console.log(`   - 时间�? ${mockTimeSlots.length} 个`);
     console.log(`   - 排课规则: ${mockSchedulingRules.length} 个`);
     
     // 设置测试数据
@@ -129,27 +129,27 @@ async function testConstraintPropagationEnhancement() {
     engine['rooms'] = mockRooms;
     engine['schedulingRules'] = mockSchedulingRules;
     
-    console.log('\n🔍 测试1: 基本约束检测');
+    console.log('\n🔍 测试1: 基本约束检�?);
     await testBasicConstraintDetection(engine);
     
     console.log('\n🔍 测试2: 课室约束传播');
     await testRoomConstraintPropagation(engine);
     
-    console.log('\n🔍 测试3: 完整约束检测');
+    console.log('\n🔍 测试3: 完整约束检�?);
     await testCompleteConstraintDetection(engine);
     
     console.log('\n🎉 所有测试完成！');
     
   } catch (error) {
-    console.error('❌ 测试过程中发生错误:', error);
+    console.error('�?测试过程中发生错�?', error);
   }
 }
 
 /**
- * 测试基本约束检测
+ * 测试基本约束检�?
  */
 async function testBasicConstraintDetection(engine) {
-  console.log('   📚 测试基本约束检测...');
+  console.log('   📚 测试基本约束检�?..');
   
   try {
     // 创建测试变量
@@ -164,17 +164,17 @@ async function testBasicConstraintDetection(engine) {
     const testTimeSlot = { dayOfWeek: 1, period: 1 };
     const testAssignments = new Map();
     
-    // 测试基本冲突检测
+    // 测试基本冲突检�?
     const isFeasible = engine['isTimeSlotFeasible'](testVariable, testTimeSlot, testAssignments);
     
     if (isFeasible) {
-      console.log('      ✅ 基本约束检测通过');
+      console.log('      �?基本约束检测通过');
     } else {
-      console.log('      ❌ 基本约束检测失败');
+      console.log('      �?基本约束检测失�?);
     }
     
   } catch (error) {
-    console.error('      ❌ 基本约束检测测试失败:', error);
+    console.error('      �?基本约束检测测试失�?', error);
   }
 }
 
@@ -201,21 +201,21 @@ async function testRoomConstraintPropagation(engine) {
     const isFeasible = engine['isTimeSlotFeasible'](testVariable, testTimeSlot, testAssignments);
     
     if (isFeasible) {
-      console.log('      ✅ 课室约束传播通过');
+      console.log('      �?课室约束传播通过');
     } else {
-      console.log('      ❌ 课室约束传播失败');
+      console.log('      �?课室约束传播失败');
     }
     
   } catch (error) {
-    console.error('      ❌ 课室约束传播测试失败:', error);
+    console.error('      �?课室约束传播测试失败:', error);
   }
 }
 
 /**
- * 测试完整约束检测
+ * 测试完整约束检�?
  */
 async function testCompleteConstraintDetection(engine) {
-  console.log('   🔍 测试完整约束检测...');
+  console.log('   🔍 测试完整约束检�?..');
   
   try {
     // 创建测试变量
@@ -230,17 +230,17 @@ async function testCompleteConstraintDetection(engine) {
     const testTimeSlot = { dayOfWeek: 1, period: 1 };
     const testAssignments = new Map();
     
-    // 测试完整约束检测
+    // 测试完整约束检�?
     const isFeasible = engine['isTimeSlotFeasible'](testVariable, testTimeSlot, testAssignments);
     
     if (isFeasible) {
-      console.log('      ✅ 完整约束检测通过');
+      console.log('      �?完整约束检测通过');
     } else {
-      console.log('      ❌ 完整约束检测失败');
+      console.log('      �?完整约束检测失�?);
     }
     
   } catch (error) {
-    console.error('      ❌ 完整约束检测测试失败:', error);
+    console.error('      �?完整约束检测测试失�?', error);
   }
 }
 
@@ -251,7 +251,7 @@ async function testConstraintPropagation() {
   console.log('   🔄 测试约束传播机制...');
   
   try {
-    // 创建测试状态
+    // 创建测试状�?
     const testState = {
       assignments: new Map(),
       unassigned: ['var1', 'var2', 'var3'],
@@ -280,19 +280,19 @@ async function testConstraintPropagation() {
       }
     ];
     
-    // 设置班级时间段
+    // 设置班级时间�?
     engine['classTimeSlots'] = [
       {
         baseTimeSlot: { dayOfWeek: 1, period: 1 },
         classId: 'class1',
         isAvailable: true,
-        className: '一年级1班'
+        className: '一年级1�?
       },
       {
         baseTimeSlot: { dayOfWeek: 1, period: 2 },
         classId: 'class1',
         isAvailable: true,
-        className: '一年级1班'
+        className: '一年级1�?
       }
     ];
     
@@ -300,13 +300,13 @@ async function testConstraintPropagation() {
     engine['propagateConstraints'](testState, testVariables);
     
     console.log(`      📊 约束传播结果:`);
-    console.log(`         - 状态可行: ${testState.isFeasible}`);
+    console.log(`         - 状态可�? ${testState.isFeasible}`);
     console.log(`         - 冲突数量: ${testState.conflicts.length}`);
-    console.log(`         - 变量1可行时间槽: ${testVariables[0].domain?.length || 0}`);
-    console.log(`         - 变量2可行时间槽: ${testVariables[1].domain?.length || 0}`);
+    console.log(`         - 变量1可行时间�? ${testVariables[0].domain?.length || 0}`);
+    console.log(`         - 变量2可行时间�? ${testVariables[1].domain?.length || 0}`);
     
   } catch (error) {
-    console.error('      ❌ 约束传播机制测试失败:', error);
+    console.error('      �?约束传播机制测试失败:', error);
   }
 }
 

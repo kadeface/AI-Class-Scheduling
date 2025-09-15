@@ -6,7 +6,7 @@
 
 const axios = require('axios');
 
-const API_BASE = 'http://localhost:5000';
+const API_BASE = 'http://localhost:3001';
 
 /**
  * 测试创建排课规则
@@ -16,7 +16,7 @@ async function testCreateRule() {
   
   const testRuleData = {
     name: `测试排课规则_${new Date().toISOString().slice(0, 16)}`,
-    description: '调试脚本创建的测试规则',
+    description: '调试脚本创建的测试规�?,
     schoolType: 'high',
     academicYear: '2024-2025',
     semester: 1,
@@ -70,12 +70,12 @@ async function testCreateRule() {
       },
     });
     
-    console.log('✅ 创建成功，响应状态:', response.status);
+    console.log('�?创建成功，响应状�?', response.status);
     console.log('📄 响应数据:', JSON.stringify(response.data, null, 2));
     
     return response.data.data;
   } catch (error) {
-    console.error('❌ 创建失败:', error.response?.data || error.message);
+    console.error('�?创建失败:', error.response?.data || error.message);
     return null;
   }
 }
@@ -89,9 +89,9 @@ async function testGetRulesList() {
   try {
     const response = await axios.get(`${API_BASE}/api/scheduling-rules`);
     
-    console.log('✅ 查询成功，响应状态:', response.status);
+    console.log('�?查询成功，响应状�?', response.status);
     console.log('📊 总数据量:', response.data.data?.total || 0);
-    console.log('📝 当前页数据:');
+    console.log('📝 当前页数�?');
     
     if (response.data.data?.items?.length > 0) {
       response.data.data.items.forEach((rule, index) => {
@@ -103,54 +103,49 @@ async function testGetRulesList() {
     
     return response.data.data;
   } catch (error) {
-    console.error('❌ 查询失败:', error.response?.data || error.message);
+    console.error('�?查询失败:', error.response?.data || error.message);
     return null;
   }
 }
 
 /**
- * 测试数据库连接
- */
+ * 测试数据库连�? */
 async function testDatabaseConnection() {
-  console.log('🔌 测试数据库连接...');
+  console.log('🔌 测试数据库连�?..');
   
   try {
     const response = await axios.get(`${API_BASE}/api/health`);
-    console.log('✅ 健康检查成功:', response.data);
+    console.log('�?健康检查成�?', response.data);
     return true;
   } catch (error) {
-    console.error('❌ 健康检查失败:', error.message);
+    console.error('�?健康检查失�?', error.message);
     return false;
   }
 }
 
 /**
- * 主测试函数
- */
+ * 主测试函�? */
 async function runTests() {
   console.log('🧪 排课规则API调试测试');
   console.log('='.repeat(50));
   
-  // 1. 测试数据库连接
-  const dbConnected = await testDatabaseConnection();
+  // 1. 测试数据库连�?  const dbConnected = await testDatabaseConnection();
   if (!dbConnected) {
-    console.log('\n❌ 数据库连接失败，请检查后端服务');
+    console.log('\n�?数据库连接失败，请检查后端服�?);
     return;
   }
   
-  // 2. 测试创建前的列表状态
-  console.log('\n📋 创建前的规则列表:');
+  // 2. 测试创建前的列表状�?  console.log('\n📋 创建前的规则列表:');
   const beforeList = await testGetRulesList();
   
   // 3. 测试创建规则
   const createdRule = await testCreateRule();
   
   if (createdRule) {
-    console.log('\n⏳ 等待1秒后查询列表...');
+    console.log('\n�?等待1秒后查询列表...');
     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    // 4. 测试创建后的列表状态
-    console.log('\n📋 创建后的规则列表:');
+    // 4. 测试创建后的列表状�?    console.log('\n📋 创建后的规则列表:');
     const afterList = await testGetRulesList();
     
     // 5. 比较结果
@@ -159,9 +154,9 @@ async function runTests() {
     const afterCount = afterList?.total || 0;
     
     if (afterCount > beforeCount) {
-      console.log(`✅ 成功！规则数量从 ${beforeCount} 增加到 ${afterCount}`);
+      console.log(`�?成功！规则数量从 ${beforeCount} 增加�?${afterCount}`);
     } else {
-      console.log(`❌ 问题！规则数量没有增加 (创建前:${beforeCount}, 创建后:${afterCount})`);
+      console.log(`�?问题！规则数量没有增�?(创建�?${beforeCount}, 创建�?${afterCount})`);
     }
   }
   

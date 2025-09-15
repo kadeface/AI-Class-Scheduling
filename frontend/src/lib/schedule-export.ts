@@ -1,5 +1,5 @@
 /**
- * 课表导出工具库
+ * 课表导出工具�?
  * 
  * 提供课表数据的多种导出格式和打印功能
  */
@@ -42,7 +42,7 @@ export interface ExportStyles {
 }
 
 /**
- * 课表导出主函数
+ * 课表导出主函�?
  * 
  * @param scheduleData 课表数据
  * @param viewMode 视图模式
@@ -106,7 +106,7 @@ async function exportToPDF(
   printWindow.document.close();
   printWindow.focus();
   
-  // 延迟执行，确保内容渲染完成
+  // 延迟执行，确保内容渲染完�?
   setTimeout(() => {
     printWindow.print();
   }, 500);
@@ -124,11 +124,11 @@ async function exportToExcel(
   viewMode: ViewMode,
   options: ExportOptions
 ): Promise<void> {
-  // 动态导入ExcelJS库
+  // 动态导入ExcelJS�?
   const ExcelJS = await import('exceljs');
   const workbook = new ExcelJS.Workbook();
   
-  // 创建工作表
+  // 创建工作�?
   const worksheet = workbook.addWorksheet('课表');
   
   // 设置列宽
@@ -141,17 +141,17 @@ async function exportToExcel(
     { header: '周五', key: 'friday', width: 20 }
   ];
   
-  // 添加标题行
+  // 添加标题�?
   worksheet.addRow({
     time: `${scheduleData.targetName} 课表`,
-    monday: `${scheduleData.academicYear} 学年第${scheduleData.semester}学期`,
+    monday: `${scheduleData.academicYear} 学年�?{scheduleData.semester}学期`,
     tuesday: '',
     wednesday: '',
     thursday: '',
     friday: ''
   });
   
-  // 动态获取时间配置
+  // 动态获取时间配�?
   let timeSlots: string[] = [];
   
   try {
@@ -160,25 +160,25 @@ async function exportToExcel(
       const data = await response.json();
       if (data.success && data.data.length > 0) {
         timeSlots = data.data.map((config: any) => 
-          `第${config.period}节 (${config.startTime}-${config.endTime})`
+          `�?{config.period}�?(${config.startTime}-${config.endTime})`
         );
       }
     }
   } catch (error) {
-    console.warn('获取时间配置失败，使用默认时间:', error);
+    console.warn('获取时间配置失败，使用默认时�?', error);
   }
   
-  // 如果获取失败，使用默认时间
+  // 如果获取失败，使用默认时�?
   if (timeSlots.length === 0) {
     timeSlots = [
-      '第1节 (08:00-08:45)',
-      '第2节 (08:55-09:40)',
-      '第3节 (10:00-10:45)',
-      '第4节 (10:55-11:40)',
-      '第5节 (14:00-14:45)',
-      '第6节 (14:55-15:40)',
-      '第7节 (16:00-16:45)',
-      '第8节 (16:55-17:40)'
+      '�?�?(08:00-08:45)',
+      '�?�?(08:55-09:40)',
+      '�?�?(10:00-10:45)',
+      '�?�?(10:55-11:40)',
+      '�?�?(14:00-14:45)',
+      '�?�?(14:55-15:40)',
+      '�?�?(16:00-16:45)',
+      '�?�?(16:55-17:40)'
     ];
   }
   
@@ -198,13 +198,13 @@ async function exportToExcel(
     worksheet.addRow(rowData);
   }
   
-  // 移除统计信息行
+  // 移除统计信息�?
   
   // 设置样式
   worksheet.getRow(1).font = { bold: true, size: 14 };
   worksheet.getRow(2).font = { bold: true, size: 12 };
   
-  // 生成文件名
+  // 生成文件�?
   const fileName = options.fileName || generateFileName(scheduleData, viewMode, 'xlsx');
   
   // 导出文件
@@ -227,11 +227,11 @@ async function exportToCSV(
 ): Promise<void> {
   const csvData = [];
   
-  // 添加标题行
+  // 添加标题�?
   csvData.push(['时间', '周一', '周二', '周三', '周四', '周五']);
-  csvData.push([`${scheduleData.targetName} 课表`, `${scheduleData.academicYear} 学年第${scheduleData.semester}学期`, '', '', '', '']);
+  csvData.push([`${scheduleData.targetName} 课表`, `${scheduleData.academicYear} 学年�?{scheduleData.semester}学期`, '', '', '', '']);
   
-  // 动态获取时间配置
+  // 动态获取时间配�?
   let timeSlots: string[] = [];
   
   try {
@@ -240,25 +240,25 @@ async function exportToCSV(
       const data = await response.json();
       if (data.success && data.data.length > 0) {
         timeSlots = data.data.map((config: any) => 
-          `第${config.period}节 (${config.startTime}-${config.endTime})`
+          `�?{config.period}�?(${config.startTime}-${config.endTime})`
         );
       }
     }
   } catch (error) {
-    console.warn('获取时间配置失败，使用默认时间:', error);
+    console.warn('获取时间配置失败，使用默认时�?', error);
   }
   
-  // 如果获取失败，使用默认时间
+  // 如果获取失败，使用默认时�?
   if (timeSlots.length === 0) {
     timeSlots = [
-      '第1节 (08:00-08:45)',
-      '第2节 (08:55-09:40)',
-      '第3节 (10:00-10:45)',
-      '第4节 (10:55-11:40)',
-      '第5节 (14:00-14:45)',
-      '第6节 (14:55-15:40)',
-      '第7节 (16:00-16:45)',
-      '第8节 (16:55-17:40)'
+      '�?�?(08:00-08:45)',
+      '�?�?(08:55-09:40)',
+      '�?�?(10:00-10:45)',
+      '�?�?(10:55-11:40)',
+      '�?�?(14:00-14:45)',
+      '�?�?(14:55-15:40)',
+      '�?�?(16:00-16:45)',
+      '�?�?(16:55-17:40)'
     ];
   }
   
@@ -278,14 +278,14 @@ async function exportToCSV(
     csvData.push(rowData);
   }
   
-  // 移除统计信息行
+  // 移除统计信息�?
   
-  // 转换为CSV字符串
+  // 转换为CSV字符�?
   const csvContent = csvData.map(row => 
     row.map(cell => `"${cell}"`).join(',')
   ).join('\n');
   
-  // 生成文件名
+  // 生成文件�?
   const fileName = options.fileName || generateFileName(scheduleData, viewMode, 'csv');
   
   // 导出文件
@@ -316,7 +316,7 @@ function printSchedule(
   printWindow.document.close();
   printWindow.focus();
   
-  // 延迟打印，确保内容渲染完成
+  // 延迟打印，确保内容渲染完�?
   setTimeout(() => {
     printWindow.print();
     printWindow.close();
@@ -329,7 +329,7 @@ function printSchedule(
  * @param scheduleData 课表数据
  * @param viewMode 视图模式
  * @param options 导出选项
- * @returns HTML字符串
+ * @returns HTML字符�?
  */
 function generatePrintHtml(
   scheduleData: ScheduleViewData,
@@ -424,7 +424,7 @@ function generatePrintHtml(
     <body>
       <div class="header">
         <div class="title">${scheduleData.targetName} 课表</div>
-        <div class="subtitle">${scheduleData.academicYear} 学年第${scheduleData.semester}学期</div>
+        <div class="subtitle">${scheduleData.academicYear} 学年�?{scheduleData.semester}学期</div>
       </div>
       
       <table class="schedule-table">
@@ -461,18 +461,18 @@ function generatePrintHtml(
  * 
  * @param scheduleData 课表数据
  * @param viewMode 视图模式
- * @returns HTML字符串
+ * @returns HTML字符�?
  */
 function generateTableRows(scheduleData: ScheduleViewData, viewMode: ViewMode): string {
   const timeSlots = [
-    '第1节<br>08:00-08:45',
-    '第2节<br>08:55-09:40',
-    '第3节<br>10:00-10:45',
-    '第4节<br>10:55-11:40',
-    '第5节<br>14:00-14:45',
-    '第6节<br>14:55-15:40',
-    '第7节<br>16:00-16:45',
-    '第8节<br>16:55-17:40'
+    '�?�?br>08:00-08:45',
+    '�?�?br>08:55-09:40',
+    '�?�?br>10:00-10:45',
+    '�?�?br>10:55-11:40',
+    '�?�?br>14:00-14:45',
+    '�?�?br>14:55-15:40',
+    '�?�?br>16:00-16:45',
+    '�?�?br>16:55-17:40'
   ];
   
   let rows = '';
@@ -501,17 +501,17 @@ function generateTableRows(scheduleData: ScheduleViewData, viewMode: ViewMode): 
  * 
  * @param courseSlot 课程时段
  * @param viewMode 视图模式
- * @returns HTML字符串
+ * @returns HTML字符�?
  */
 function formatCourseHtml(courseSlot: CourseSlot, viewMode: ViewMode): string {
   let details = '';
   
   if (viewMode === 'class') {
-    details = `👨‍🏫 ${courseSlot.teacherName}<br>🏢 ${courseSlot.roomName}`;
+    details = `👨‍�?${courseSlot.teacherName}<br>🏢 ${courseSlot.roomName}`;
   } else if (viewMode === 'teacher') {
     details = `👥 ${courseSlot.className}<br>🏢 ${courseSlot.roomName}`;
   } else if (viewMode === 'room') {
-    details = `👥 ${courseSlot.className}<br>👨‍🏫 ${courseSlot.teacherName}`;
+    details = `👥 ${courseSlot.className}<br>👨‍�?${courseSlot.teacherName}`;
   }
   
   return `
@@ -521,7 +521,7 @@ function formatCourseHtml(courseSlot: CourseSlot, viewMode: ViewMode): string {
 }
 
 /**
- * 格式化课程信息（用于Excel/CSV）
+ * 格式化课程信息（用于Excel/CSV�?
  * 
  * @param courseSlot 课程时段
  * @param viewMode 视图模式
@@ -578,7 +578,7 @@ function removeGradeFromCourseName(courseName: string): string {
 /**
  * 获取星期几的键名
  * 
- * @param day 星期几 (1-5)
+ * @param day 星期�?(1-5)
  * @returns 键名
  */
 function getDayKey(day: number): string {
@@ -587,12 +587,12 @@ function getDayKey(day: number): string {
 }
 
 /**
- * 生成文件名
+ * 生成文件�?
  * 
  * @param scheduleData 课表数据
  * @param viewMode 视图模式
- * @param extension 文件扩展名
- * @returns 文件名
+ * @param extension 文件扩展�?
+ * @returns 文件�?
  */
 function generateFileName(scheduleData: ScheduleViewData, viewMode: ViewMode, extension: string): string {
   const viewModeText = {
@@ -602,7 +602,7 @@ function generateFileName(scheduleData: ScheduleViewData, viewMode: ViewMode, ex
   }[viewMode];
   
   const timestamp = new Date().toISOString().slice(0, 10);
-  return `${scheduleData.targetName}_${viewModeText}课表_${scheduleData.academicYear}学年第${scheduleData.semester}学期_${timestamp}.${extension}`;
+  return `${scheduleData.targetName}_${viewModeText}课表_${scheduleData.academicYear}学年${scheduleData.semester}学期_${timestamp}.${extension}`;
 }
 
 /**
@@ -623,7 +623,7 @@ async function batchPrintSchedules(batchOptions: ExportOptions['batchPrint'], ex
       // 批量打印：生成合并的HTML
       await batchPrintToHtml(batchOptions);
     } else {
-      // 批量导出：为每个目标生成单独的文件
+      // 批量导出：为每个目标生成单独的文�?
       await batchExportToFiles(batchOptions, exportFormat);
     }
   } catch (error) {
@@ -636,14 +636,14 @@ async function batchPrintSchedules(batchOptions: ExportOptions['batchPrint'], ex
  * 批量打印到HTML（合并显示）
  */
 async function batchPrintToHtml(batchOptions: ExportOptions['batchPrint']): Promise<void> {
-  // 为每个目标单独生成打印HTML，然后合并
+  // 为每个目标单独生成打印HTML，然后合�?
   let allSchedulesHtml = '';
   
   for (const target of batchOptions.targets) {
     console.log(`正在处理目标: ${target.name}`);
     
     try {
-      // 直接获取单个目标的课表数据
+      // 直接获取单个目标的课表数�?
       const apiUrl = `/api/schedule-view/${target.type}/${target.id}`;
       const response = await fetch(apiUrl);
       
@@ -682,7 +682,7 @@ async function batchPrintToHtml(batchOptions: ExportOptions['batchPrint']): Prom
         console.warn(`获取 ${target.name} 课表失败:`, response.status);
       }
     } catch (error) {
-      console.error(`处理目标 ${target.name} 时出错:`, error);
+      console.error(`处理目标 ${target.name} 时出�?`, error);
     }
   }
   
@@ -809,7 +809,7 @@ async function batchPrintToHtml(batchOptions: ExportOptions['batchPrint']): Prom
       printWindow.document.close();
       printWindow.focus();
     } else {
-      // 在当前窗口显示内容
+      // 在当前窗口显示内�?
       document.body.innerHTML = batchHtml;
     }
     
@@ -822,17 +822,17 @@ async function batchPrintToHtml(batchOptions: ExportOptions['batchPrint']): Prom
             printWindow?.close();
           }, 1000);
         } else {
-          // 在当前窗口打印
+          // 在当前窗口打�?
           window.print();
         }
       } catch (e) {
-        console.warn('自动打印失败，用户可能需要手动打印:', e);
+        console.warn('自动打印失败，用户可能需要手动打�?', e);
         // 显示手动打印提示
         if (printWindow && printWindow !== window) {
           printWindow.document.body.innerHTML += `
             <div style="text-align: center; margin-top: 20px; padding: 20px; background: #f0f0f0; border: 1px solid #ccc;">
               <h3>打印提示</h3>
-              <p>自动打印失败，请手动按 Ctrl+P (Windows) 或 Cmd+P (Mac) 进行打印</p>
+              <p>自动打印失败，请手动�?Ctrl+P (Windows) �?Cmd+P (Mac) 进行打印</p>
               <p>或者选择"另存为PDF"选项保存文件</p>
             </div>
           `;
@@ -855,12 +855,12 @@ async function batchExportToFiles(batchOptions: ExportOptions['batchPrint'], exp
   console.log(`开始批量导出到${exportFormat}文件...`);
   
   if (exportFormat === 'pdf') {
-    // PDF格式：生成合并的HTML，只打开一个打印窗口
+    // PDF格式：生成合并的HTML，只打开一个打印窗�?
     await batchExportToMergedPDF(batchOptions);
     return;
   }
   
-  // Excel和CSV格式：为每个目标生成单独的文件
+  // Excel和CSV格式：为每个目标生成单独的文�?
   for (const target of batchOptions.targets) {
     console.log(`正在导出目标: ${target.name}`);
     
@@ -874,7 +874,7 @@ async function batchExportToFiles(batchOptions: ExportOptions['batchPrint'], exp
         const scheduleData = data.data;
         
         if (scheduleData) {
-          // 根据格式调用相应的导出函数
+          // 根据格式调用相应的导出函�?
           switch (exportFormat) {
             case 'excel':
               await exportToExcel(scheduleData, target.type as ViewMode, {
@@ -898,7 +898,7 @@ async function batchExportToFiles(batchOptions: ExportOptions['batchPrint'], exp
         console.warn(`获取 ${target.name} 课表失败:`, response.status);
       }
     } catch (error) {
-      console.error(`导出目标 ${target.name} 时出错:`, error);
+      console.error(`导出目标 ${target.name} 时出�?`, error);
     }
   }
   
@@ -913,11 +913,11 @@ async function batchExportToFiles(batchOptions: ExportOptions['batchPrint'], exp
 async function batchExportToMergedPDF(batchOptions: ExportOptions['batchPrint']): Promise<void> {
   console.log('开始生成合并的PDF HTML...');
   
-  // 收集所有课表数据
+  // 收集所有课表数�?
   const allScheduleData = [];
   
   for (const target of batchOptions.targets) {
-    console.log(`正在获取 ${target.name} 的课表数据...`);
+    console.log(`正在获取 ${target.name} 的课表数�?..`);
     
     try {
       const apiUrl = `/api/schedule-view/${target.type}/${target.id}`;
@@ -964,13 +964,13 @@ async function batchExportToMergedPDF(batchOptions: ExportOptions['batchPrint'])
   printWindow.document.close();
   printWindow.focus();
   
-  // 延迟打印，确保内容渲染完成
+  // 延迟打印，确保内容渲染完�?
   setTimeout(() => {
     try {
       printWindow.print();
       console.log('合并PDF打印窗口已打开，用户可以选择"另存为PDF"');
     } catch (e) {
-      console.warn('自动打印失败，用户可能需要手动打印:', e);
+      console.warn('自动打印失败，用户可能需要手动打�?', e);
     }
   }, 500);
 }
@@ -1000,7 +1000,7 @@ function generateMergedPDFHtml(allScheduleData: Array<{
         <div class="header">
           <div class="title">${target.name} 课表</div>
           <div class="subtitle">${target.type === 'class' ? '班级' : target.type === 'teacher' ? '教师' : '教室'}课表</div>
-          <div class="academic-info">${scheduleData.academicYear} 学年第${scheduleData.semester}学期</div>
+          <div class="academic-info">${scheduleData.academicYear} 学年�?{scheduleData.semester}学期</div>
         </div>
         
         <table class="schedule-table">
@@ -1034,7 +1034,7 @@ function generateMergedPDFHtml(allScheduleData: Array<{
     <html>
     <head>
       <meta charset="utf-8">
-      <title>批量课表导出 - ${allScheduleData.length}个课表</title>
+      <title>批量课表导出 - ${allScheduleData.length}个课�?/title>
       <style>
         @page {
           size: A4 portrait;
@@ -1128,7 +1128,7 @@ function generateMergedPDFHtml(allScheduleData: Array<{
       ${allSchedulesHtml}
       
       <div class="no-print" style="text-align: center; margin-top: 20px;">
-        <button onclick="window.print()">打印所有课表</button>
+        <button onclick="window.print()">打印所有课�?/button>
         <button onclick="window.close()">关闭窗口</button>
         <p style="margin-top: 10px; color: #666; font-size: 14px;">
           提示：在打印对话框中选择"另存为PDF"可以保存为PDF文件
@@ -1155,7 +1155,7 @@ async function fetchAllScheduleData(targets: Array<{ id: string; name: string; t
     let apiUrl = '';
     let viewMode: ViewMode = 'class';
     
-    // 根据目标类型确定API地址和视图模式
+    // 根据目标类型确定API地址和视图模�?
     if (target.type === 'class') {
       apiUrl = `/api/schedule-view/class/${target.id}`;
       viewMode = 'class';
@@ -1206,7 +1206,7 @@ async function fetchAllScheduleData(targets: Array<{ id: string; name: string; t
  * 
  * @param batchOptions 批量打印选项
  * @param allScheduleData 所有目标的课表数据
- * @returns HTML字符串
+ * @returns HTML字符�?
  */
 function generateBatchPrintHtmlWithData(
   batchOptions: ExportOptions['batchPrint'],
@@ -1358,18 +1358,18 @@ function generateBatchPrintHtmlWithData(
  * 
  * @param scheduleData 课表数据
  * @param viewMode 视图模式
- * @returns HTML字符串
+ * @returns HTML字符�?
  */
 function generateTableRowsWithData(scheduleData: any, viewMode: ViewMode): string {
   const timeSlots = [
-    '第1节<br>08:00-08:45',
-    '第2节<br>08:55-09:40',
-    '第3节<br>10:00-10:45',
-    '第4节<br>10:55-11:40',
-    '第5节<br>14:00-14:45',
-    '第6节<br>14:55-15:40',
-    '第7节<br>16:00-16:45',
-    '第8节<br>16:55-17:40'
+    '�?�?br>08:00-08:45',
+    '�?�?br>08:55-09:40',
+    '�?�?br>10:00-10:45',
+    '�?�?br>10:55-11:40',
+    '�?�?br>14:00-14:45',
+    '�?�?br>14:55-15:40',
+    '�?�?br>16:00-16:45',
+    '�?�?br>16:55-17:40'
   ];
   
   let rows = '';
@@ -1397,7 +1397,7 @@ function generateTableRowsWithData(scheduleData: any, viewMode: ViewMode): strin
  * 生成批量打印HTML
  * 
  * @param batchOptions 批量打印选项
- * @returns HTML字符串
+ * @returns HTML字符�?
  */
 function generateBatchPrintHtml(batchOptions: ExportOptions['batchPrint']): string {
   const pageSize = 'A4';
@@ -1523,18 +1523,18 @@ function generateBatchPrintHtml(batchOptions: ExportOptions['batchPrint']): stri
 /**
  * 生成空表格行（用于批量打印模板）
  * 
- * @returns HTML字符串
+ * @returns HTML字符�?
  */
 function generateEmptyTableRows(): string {
   const timeSlots = [
-    '第1节<br>08:00-08:45',
-    '第2节<br>08:55-09:40',
-    '第3节<br>10:00-10:45',
-    '第4节<br>10:55-11:40',
-    '第5节<br>14:00-14:45',
-    '第6节<br>14:55-15:40',
-    '第7节<br>16:00-16:45',
-    '第8节<br>16:55-17:40'
+    '�?�?br>08:00-08:45',
+    '�?�?br>08:55-09:40',
+    '�?�?br>10:00-10:45',
+    '�?�?br>10:55-11:40',
+    '�?�?br>14:00-14:45',
+    '�?�?br>14:55-15:40',
+    '�?�?br>16:00-16:45',
+    '�?�?br>16:55-17:40'
   ];
   
   let rows = '';
@@ -1557,7 +1557,7 @@ function generateEmptyTableRows(): string {
  * 下载文件
  * 
  * @param blob 文件blob
- * @param fileName 文件名
+ * @param fileName 文件�?
  */
 function downloadFile(blob: Blob, fileName: string): void {
   const url = window.URL.createObjectURL(blob);

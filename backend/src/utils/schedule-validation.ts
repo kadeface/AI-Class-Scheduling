@@ -42,7 +42,7 @@ export function validateCourseRoomMatch(course: ICourse, room: IRoom): Validatio
       !roomRequirements.types.includes(room.type)) {
     return {
       isValid: false,
-      message: `课程要求教室类型：${roomRequirements.types.join('、')}，但指定教室类型为：${room.type}`
+      message: `课程要求教室类型�?{roomRequirements.types.join('�?)}，但指定教室类型为：${room.type}`
     };
   }
 
@@ -50,7 +50,7 @@ export function validateCourseRoomMatch(course: ICourse, room: IRoom): Validatio
   if (roomRequirements.capacity && room.capacity < roomRequirements.capacity) {
     return {
       isValid: false,
-      message: `课程要求教室容量：${roomRequirements.capacity}，但指定教室容量为：${room.capacity}`
+      message: `课程要求教室容量�?{roomRequirements.capacity}，但指定教室容量为：${room.capacity}`
     };
   }
 
@@ -62,7 +62,7 @@ export function validateCourseRoomMatch(course: ICourse, room: IRoom): Validatio
     if (missingEquipment.length > 0) {
       return {
         isValid: false,
-        message: `教室缺少必需设备：${missingEquipment.join('、')}`
+        message: `教室缺少必需设备�?{missingEquipment.join('�?)}`
       };
     }
   }
@@ -71,14 +71,14 @@ export function validateCourseRoomMatch(course: ICourse, room: IRoom): Validatio
 }
 
 /**
- * 根据课程要求查找匹配的教室
+ * 根据课程要求查找匹配的教�?
  * 
  * Args:
  *   course: 课程对象
  *   availableRooms: 可用教室列表
  * 
  * Returns:
- *   IRoom[]: 匹配的教室列表
+ *   IRoom[]: 匹配的教室列�?
  */
 export function findMatchingRooms(course: ICourse, availableRooms: IRoom[]): IRoom[] {
   return availableRooms.filter(room => {
@@ -123,7 +123,7 @@ export function validateClassRoomCapacity(classInfo: any, room: IRoom): Validati
   if (classInfo.studentCount > room.capacity) {
     return {
       isValid: false,
-      message: `班级学生数量（${classInfo.studentCount}人）超出教室容量（${room.capacity}人）`
+      message: `班级学生数量�?{classInfo.studentCount}人）超出教室容量�?{room.capacity}人）`
     };
   }
 

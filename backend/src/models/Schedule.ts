@@ -87,7 +87,7 @@ const ScheduleSchema = new Schema<ISchedule>({
     type: String,
     enum: {
       values: ['all', 'odd', 'even'],
-      message: '周次类型必须是: all(全周), odd(单周), even(双周) 中的一个'
+      message: '周次类型必须在all(全周), odd(单周), even(双周) 中的一个'
     },
     default: 'all'
   },

@@ -1,8 +1,8 @@
 /**
- * 检查教室分配脚本
+ * 检查教室分配脚�?
  * 
- * 用于诊断排课服务为什么没有分配教室
- * 分析教室分配失败的原因
+ * 用于诊断排课服务为什么没有分配教�?
+ * 分析教室分配失败的原�?
  */
 
 import * as dotenv from 'dotenv';
@@ -51,49 +51,49 @@ async function checkRoomAssignment(): Promise<void> {
     });
     
     console.log('\n📋 教室分配统计:');
-    console.log(`   有教室分配: ${withRoom} 条`);
-    console.log(`   无教室分配: ${withoutRoom} 条`);
-    console.log(`   使用教室数: ${roomIds.size} 个`);
+    console.log(`   有教室分�? ${withRoom} 条`);
+    console.log(`   无教室分�? ${withoutRoom} 条`);
+    console.log(`   使用教室�? ${roomIds.size} 个`);
     
     if (withoutRoom > 0) {
       console.log(`\n⚠️  发现 ${withoutRoom} 条记录没有教室分配！`);
       
       // 检查前几条无教室的记录
       const noRoomSchedules = schedules.filter(s => !s.room).slice(0, 5);
-      console.log('\n📝 无教室记录示例:');
+      console.log('\n📝 无教室记录示�?');
       noRoomSchedules.forEach((schedule, index) => {
         console.log(`   ${index + 1}. ID: ${schedule._id}`);
         console.log(`      班级: ${schedule.class}`);
         console.log(`      课程: ${schedule.course}`);
         console.log(`      教师: ${schedule.teacher}`);
         console.log(`      教室: ${schedule.room || 'NULL'}`);
-        console.log(`      时间: 周${schedule.dayOfWeek}第${schedule.period}节`);
+        console.log(`      时间: �?{schedule.dayOfWeek}�?{schedule.period}节`);
       });
     }
     
   } catch (error) {
-    console.error('❌ 检查教室分配失败:', error);
+    console.error('�?检查教室分配失�?', error);
     throw error;
   }
 }
 
 /**
- * 检查教室资源是否充足
+ * 检查教室资源是否充�?
  */
 async function checkRoomResources(): Promise<void> {
-  console.log('\n🔍 检查教室资源是否充足...');
+  console.log('\n🔍 检查教室资源是否充�?..');
   
   try {
     // 1. 统计教室总数
     const totalRooms = await Room.countDocuments({ isActive: true });
-    console.log(`🏫 总教室数量: ${totalRooms}`);
+    console.log(`🏫 总教室数�? ${totalRooms}`);
     
     if (totalRooms === 0) {
-      console.log('❌ 没有可用的教室！这是教室分配失败的根本原因');
+      console.log('没有可用的教室！这是教室分配失败的根本原因');
       return;
     }
     
-    // 2. 检查教室类型分布
+    // 2. 检查教室类型分�?
     const roomTypes = await Room.aggregate([
       { $match: { isActive: true } },
       { $group: { _id: '$type', count: { $sum: 1 } } },
@@ -105,7 +105,7 @@ async function checkRoomResources(): Promise<void> {
       console.log(`   ${type._id}: ${type.count} 个`);
     });
     
-    // 3. 检查教室容量
+    // 3. 检查教室容�?
     const roomCapacities = await Room.aggregate([
       { $match: { isActive: true } },
       { $group: { _id: null, avgCapacity: { $avg: '$capacity' }, minCapacity: { $min: '$capacity' }, maxCapacity: { $max: '$capacity' } } }
@@ -115,20 +115,20 @@ async function checkRoomResources(): Promise<void> {
       const stats = roomCapacities[0];
       console.log('\n📏 教室容量统计:');
       console.log(`   平均容量: ${Math.round(stats.avgCapacity)} 人`);
-      console.log(`   最小容量: ${stats.minCapacity} 人`);
-      console.log(`   最大容量: ${stats.maxCapacity} 人`);
+      console.log(`   最小容�? ${stats.minCapacity} 人`);
+      console.log(`   最大容�? ${stats.maxCapacity} 人`);
     }
     
   } catch (error) {
-    console.error('❌ 检查教室资源失败:', error);
+    console.error('�?检查教室资源失�?', error);
   }
 }
 
 /**
- * 检查排课冲突情况
+ * 检查排课冲突情�?
  */
 async function checkSchedulingConflicts(): Promise<void> {
-  console.log('\n🔍 检查排课冲突情况...');
+  console.log('\n🔍 检查排课冲突情�?..');
   
   try {
     const semesterKey = '2025-2026-1';
@@ -153,14 +153,14 @@ async function checkSchedulingConflicts(): Promise<void> {
     if (timeSlotConflicts.length > 0) {
       console.log('\n⚠️  时间冲突详情:');
       timeSlotConflicts.slice(0, 3).forEach(conflict => {
-        console.log(`   周${conflict._id.dayOfWeek}第${conflict._id.period}节: ${conflict.count} 个安排`);
+        console.log(`   �?{conflict._id.dayOfWeek}�?{conflict._id.period}�? ${conflict.count} 个安排`);
         conflict.schedules.slice(0, 3).forEach((schedule: any) => {
           console.log(`     - 班级: ${schedule.class}, 课程: ${schedule.course}, 教师: ${schedule.teacher}, 教室: ${schedule.room || 'NULL'}`);
         });
       });
     }
     
-    // 检查教师时间冲突
+    // 检查教师时间冲�?
     const teacherConflicts = await Schedule.aggregate([
       { $match: { semester: semesterKey, status: 'active' } },
       { $group: { 
@@ -174,10 +174,10 @@ async function checkSchedulingConflicts(): Promise<void> {
       { $match: { count: { $gt: 1 } } }
     ]);
     
-    console.log(`👨‍🏫 发现 ${teacherConflicts.length} 个教师时间冲突`);
+    console.log(`👨‍�?发现 ${teacherConflicts.length} 个教师时间冲突`);
     
   } catch (error) {
-    console.error('❌ 检查排课冲突失败:', error);
+    console.error('�?检查排课冲突失�?', error);
   }
 }
 
@@ -220,9 +220,9 @@ async function main(): Promise<void> {
     
     // 连接数据库
     await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    console.log('数据库连接成功\n');
     
-    // 执行检查
+    // 执行检�?
     await checkRoomAssignment();
     await checkRoomResources();
     await checkSchedulingConflicts();
@@ -231,16 +231,16 @@ async function main(): Promise<void> {
     console.log('\n🎉 检查完成！');
     
   } catch (error) {
-    console.error('❌ 检查过程出错:', error);
+    console.error('�?检查过程出�?', error);
   } finally {
-    // 关闭数据库连接
+    // 关闭数据库连�?
     await mongoose.connection.close();
     console.log('📡 数据库连接已关闭');
     process.exit(0);
   }
 }
 
-// 如果直接运行此脚本
+// 如果直接运行此脚�?
 if (require.main === module) {
   main();
 }

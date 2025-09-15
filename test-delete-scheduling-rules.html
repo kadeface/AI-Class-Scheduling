@@ -91,19 +91,19 @@
     </style>
 </head>
 <body>
-    <h1>🗑️ 排课规则删除功能测试</h1>
+    <h1>🗑�?排课规则删除功能测试</h1>
 
     <div class="section">
         <h3>1. 📋 获取规则列表</h3>
-        <button onclick="getAllRules()">获取所有规则</button>
+        <button onclick="getAllRules()">获取所有规�?/button>
         <button onclick="getActiveRules()">获取活跃规则</button>
-        <button onclick="getInactiveRules()">获取已删除规则</button>
+        <button onclick="getInactiveRules()">获取已删除规�?/button>
         
         <div id="rules-list"></div>
     </div>
 
     <div class="section">
-        <h3>2. ➕ 创建测试规则</h3>
+        <h3>2. �?创建测试规则</h3>
         <button onclick="createTestRule()">创建测试规则</button>
         <div id="create-result"></div>
     </div>
@@ -115,12 +115,12 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000';
+        const API_BASE = 'http://localhost:3001';
         let currentRules = [];
 
         function showResult(elementId, type, message, data = null) {
             const element = document.getElementById(elementId);
-            const icons = { success: '✅', error: '❌', warning: '⚠️' };
+            const icons = { success: '�?, error: '�?, warning: '⚠️' };
             
             element.innerHTML = `
                 <div class="result ${type}">
@@ -143,7 +143,7 @@
                     <div class="rule-info">
                         <strong>${rule.name}</strong>
                         <span class="status-badge ${rule.isActive ? 'status-active' : 'status-inactive'}">
-                            ${rule.isActive ? '活跃' : '已删除'}
+                            ${rule.isActive ? '活跃' : '已删�?}
                         </span>
                         <br>
                         <small>学年: ${rule.academicYear} | 学期: ${rule.semester} | ID: ${rule._id}</small>
@@ -203,7 +203,7 @@
                 if (data.success) {
                     const inactiveRules = data.data.items;
                     renderRulesList(inactiveRules, 'rules-list');
-                    showResult('rules-list', 'success', `获取已删除规则成功，共 ${inactiveRules.length} 条`);
+                    showResult('rules-list', 'success', `获取已删除规则成功，�?${inactiveRules.length} 条`);
                 } else {
                     showResult('rules-list', 'error', '获取失败', data);
                 }
@@ -215,7 +215,7 @@
         async function createTestRule() {
             const testData = {
                 name: `删除测试规则_${new Date().toISOString().slice(0, 16)}`,
-                description: '用于测试删除功能的规则',
+                description: '用于测试删除功能的规�?,
                 schoolType: 'high',
                 academicYear: '2024-2025',
                 semester: 1,
@@ -272,7 +272,7 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    showResult('create-result', 'success', '测试规则创建成功！', data.data);
+                    showResult('create-result', 'success', '测试规则创建成功�?, data.data);
                     // 自动刷新规则列表
                     getAllRules();
                 } else {
@@ -284,18 +284,18 @@
         }
 
         async function deleteRule(ruleId, ruleName) {
-            if (!confirm(`确定要删除规则 "${ruleName}" 吗？`)) {
+            if (!confirm(`确定要删除规�?"${ruleName}" 吗？`)) {
                 return;
             }
 
             showResult('delete-result', 'warning', `正在删除规则: ${ruleName}...`);
 
             try {
-                // 记录删除前的状态
+                // 记录删除前的状�?
                 const beforeResponse = await fetch(`${API_BASE}/api/scheduling-rules/${ruleId}`);
                 const beforeData = await beforeResponse.json();
                 
-                console.log('删除前规则状态:', beforeData);
+                console.log('删除前规则状�?', beforeData);
 
                 // 执行删除
                 const deleteResponse = await fetch(`${API_BASE}/api/scheduling-rules/${ruleId}`, {
@@ -307,25 +307,25 @@
                 console.log('删除API响应:', deleteData);
 
                 if (deleteData.success) {
-                    // 验证删除后的状态
+                    // 验证删除后的状�?
                     const afterResponse = await fetch(`${API_BASE}/api/scheduling-rules/${ruleId}`);
                     const afterData = await afterResponse.json();
                     
-                    console.log('删除后规则状态:', afterData);
+                    console.log('删除后规则状�?', afterData);
 
                     if (afterData.success && !afterData.data.isActive) {
                         showResult('delete-result', 'success', 
-                            `删除成功！规则 "${ruleName}" 已被标记为非活跃状态`, 
+                            `删除成功！规�?"${ruleName}" 已被标记为非活跃状态`, 
                             {
-                                删除前: beforeData.data?.isActive,
-                                删除后: afterData.data?.isActive,
+                                删除�? beforeData.data?.isActive,
+                                删除�? afterData.data?.isActive,
                                 删除操作: deleteData
                             }
                         );
                     } else {
                         showResult('delete-result', 'error', 
                             '删除可能失败：规则状态未改变', 
-                            { 删除前: beforeData, 删除后: afterData }
+                            { 删除�? beforeData, 删除�? afterData }
                         );
                     }
 
@@ -339,7 +339,7 @@
             }
         }
 
-        // 页面加载时自动获取规则列表
+        // 页面加载时自动获取规则列�?
         window.onload = function() {
             getAllRules();
         };

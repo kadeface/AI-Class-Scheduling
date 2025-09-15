@@ -178,10 +178,10 @@ interface ImportDialogProps<T> {
         rows = result.data;
       }
 
-      // 表头校验
+      // 表头校验 - 只检查必填字段
       const fileHeaders = Object.keys(rows[0] || {}).map(h => safeTrim(h));
-      const expectedHeaders = template.headers.map(h => safeTrim(h));
-      const missingHeaders = expectedHeaders.filter(h => !fileHeaders.includes(h));
+      const requiredHeaders = template.requiredFields.map(h => safeTrim(h));
+      const missingHeaders = requiredHeaders.filter(h => !fileHeaders.includes(h));
       if (missingHeaders.length > 0) {
         alert(`缺少必需的列: ${missingHeaders.join(', ')}`);
         return;
@@ -231,7 +231,7 @@ interface ImportDialogProps<T> {
     console.log(resourceType) 
     try {
       // 直接上传结构化数据到后端
-      const res = await fetch(`/api/import/${apiType}`, {
+      const res = await fetch(`http://localhost:3001/api/import/${apiType}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(parseResult.data),

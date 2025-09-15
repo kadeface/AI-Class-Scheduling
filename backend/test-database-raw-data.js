@@ -1,5 +1,5 @@
 /**
- * 测试数据库原始数据格式
+ * 测试数据库原始数据格�?
  * 
  * 这个测试文件用于直接检查MongoDB中存储的原始数据格式
  */
@@ -10,18 +10,18 @@ async function testDatabaseRawData() {
   console.log('🧪 开始测试数据库原始数据格式...\n');
   
   try {
-    // 连接数据库
+    // 连接数据�?
     await mongoose.connect('mongodb://localhost:27017/ai-class-scheduling');
-    console.log('✅ 数据库连接成功\n');
+    console.log('�?数据库连接成功\n');
     
     // 1. 检查现有的排课规则数据
     console.log('🔍 检查现有的排课规则数据...');
     
-    // 使用原生MongoDB驱动来获取原始数据
+    // 使用原生MongoDB驱动来获取原始数�?
     const db = mongoose.connection.db;
     const collection = db.collection('schedulingrules');
     
-    // 查找包含固定时间课程的规则
+    // 查找包含固定时间课程的规�?
     const rules = await collection.find({
       'courseArrangementRules.fixedTimeCourses': { $exists: true }
     }).toArray();
@@ -48,7 +48,7 @@ async function testDatabaseRawData() {
           // 检查courses字段
           if (fixedTimeCourses.courses) {
             console.log(`      courses 类型: ${typeof fixedTimeCourses.courses}`);
-            console.log(`      courses 是否为数组: ${Array.isArray(fixedTimeCourses.courses)}`);
+            console.log(`      courses 是否为数�? ${Array.isArray(fixedTimeCourses.courses)}`);
             
             if (Array.isArray(fixedTimeCourses.courses)) {
               console.log(`      courses 长度: ${fixedTimeCourses.courses.length}`);
@@ -58,35 +58,35 @@ async function testDatabaseRawData() {
                 console.log(`          星期: ${course.dayOfWeek} (类型: ${typeof course.dayOfWeek})`);
                 console.log(`          节次: ${course.period} (类型: ${typeof course.period})`);
                 console.log(`          周次类型: ${course.weekType} (类型: ${typeof course.weekType})`);
-                console.log(`          开始周次: ${course.startWeek} (类型: ${typeof course.startWeek})`);
+                console.log(`          开始周�? ${course.startWeek} (类型: ${typeof course.startWeek})`);
                 console.log(`          结束周次: ${course.endWeek} (类型: ${typeof course.endWeek})`);
                 if (course.notes) {
                   console.log(`          备注: ${course.notes} (类型: ${typeof course.notes})`);
                 }
               });
             } else {
-              // 如果不是数组，尝试解析
-              console.log(`      courses 原始值: ${fixedTimeCourses.courses}`);
+              // 如果不是数组，尝试解�?
+              console.log(`      courses 原始�? ${fixedTimeCourses.courses}`);
               try {
                 if (typeof fixedTimeCourses.courses === 'string') {
                   const parsed = JSON.parse(fixedTimeCourses.courses);
-                  console.log(`      courses 解析后: ${JSON.stringify(parsed, null, 4)}`);
+                  console.log(`      courses 解析�? ${JSON.stringify(parsed, null, 4)}`);
                 }
               } catch (parseError) {
-                console.log(`      ❌ courses 解析失败: ${parseError.message}`);
+                console.log(`      �?courses 解析失败: ${parseError.message}`);
               }
             }
           } else {
-            console.log(`      ❌ courses 字段不存在`);
+            console.log(`      �?courses 字段不存在`);
           }
         } else {
-          console.log(`   ❌ 没有固定时间课程配置`);
+          console.log(`   �?没有固定时间课程配置`);
         }
         
         console.log('');
       });
     } else {
-      console.log('❌ 没有找到包含固定时间课程的排课规则');
+      console.log('�?没有找到包含固定时间课程的排课规�?);
     }
     
     // 2. 检查数据库集合的Schema信息
@@ -95,7 +95,7 @@ async function testDatabaseRawData() {
     try {
       const collectionInfo = await db.listCollections({ name: 'schedulingrules' }).toArray();
       if (collectionInfo.length > 0) {
-        console.log('✅ 找到 schedulingrules 集合');
+        console.log('�?找到 schedulingrules 集合');
         console.log(`   集合名称: ${collectionInfo[0].name}`);
         console.log(`   集合类型: ${collectionInfo[0].type}`);
       }
@@ -103,7 +103,7 @@ async function testDatabaseRawData() {
       console.log('⚠️ 无法获取集合信息:', error.message);
     }
     
-    // 3. 尝试创建一个新的测试规则
+    // 3. 尝试创建一个新的测试规�?
     console.log('\n🚀 创建新的测试规则...');
     
     const testRule = {
@@ -179,7 +179,7 @@ async function testDatabaseRawData() {
               weekType: 'all',
               startWeek: 1,
               endWeek: 20,
-              notes: '班主任主持班会'
+              notes: '班主任主持班�?
             }
           ],
           priority: true,
@@ -203,39 +203,39 @@ async function testDatabaseRawData() {
     
     // 直接插入到集合中
     const insertResult = await collection.insertOne(testRule);
-    console.log('✅ 测试规则创建成功，ID:', insertResult.insertedId);
+    console.log('�?测试规则创建成功，ID:', insertResult.insertedId);
     
     // 立即查询刚插入的数据
     const insertedRule = await collection.findOne({ _id: insertResult.insertedId });
-    console.log('\n📊 刚插入的数据格式检查:');
+    console.log('\n📊 刚插入的数据格式检�?');
     
     if (insertedRule.courseArrangementRules && insertedRule.courseArrangementRules.fixedTimeCourses) {
       const ftc = insertedRule.courseArrangementRules.fixedTimeCourses;
       console.log(`   fixedTimeCourses 类型: ${typeof ftc}`);
       console.log(`   courses 类型: ${typeof ftc.courses}`);
-      console.log(`   courses 是否为数组: ${Array.isArray(ftc.courses)}`);
+      console.log(`   courses 是否为数�? ${Array.isArray(ftc.courses)}`);
       
       if (Array.isArray(ftc.courses)) {
         console.log(`   courses 长度: ${ftc.courses.length}`);
         ftc.courses.forEach((course, index) => {
-          console.log(`     课程 ${index + 1}: ${course.type} 周${course.dayOfWeek}第${course.period}节`);
+          console.log(`     课程 ${index + 1}: ${course.type} �?{course.dayOfWeek}�?{course.period}节`);
         });
       } else {
-        console.log(`   ❌ courses 不是数组，值: ${ftc.courses}`);
+        console.log(`   �?courses 不是数组，�? ${ftc.courses}`);
       }
     }
     
     // 清理测试数据
     console.log('\n🧹 清理测试数据...');
     await collection.deleteOne({ _id: insertResult.insertedId });
-    console.log('✅ 测试数据已清理');
+    console.log('�?测试数据已清�?);
     
-    console.log('\n✅ 测试完成！');
+    console.log('\n�?测试完成�?);
     
   } catch (error) {
-    console.error('❌ 测试失败:', error);
+    console.error('�?测试失败:', error);
   } finally {
-    // 关闭数据库连接
+    // 关闭数据库连�?
     await mongoose.disconnect();
     console.log('🔌 数据库连接已关闭');
   }

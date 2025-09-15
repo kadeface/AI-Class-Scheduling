@@ -44,7 +44,7 @@ async function establishClassRoomBinding(): Promise<void> {
       const matchingRoom = rooms.find(room => room.name === classInfo.name);
       
       if (matchingRoom) {
-        console.log(`✅ 班级 "${classInfo.name}" 匹配教室 "${matchingRoom.name}"`);
+        console.log(`班级 "${classInfo.name}" 匹配教室 "${matchingRoom.name}"`);
         
         // 检查是否已经有绑定关系
         if (classInfo.homeroom && classInfo.homeroom.equals(matchingRoom._id as any)) {
@@ -78,7 +78,7 @@ async function establishClassRoomBinding(): Promise<void> {
               action: 'created'
             });
           } catch (error) {
-            console.error(`   ❌ 建立绑定关系失败:`, error);
+            console.error(`   建立绑定关系失败:`, error);
             bindingResults.push({
               className: classInfo.name,
               roomName: matchingRoom.name,
@@ -93,7 +93,7 @@ async function establishClassRoomBinding(): Promise<void> {
         bindingResults.push({
           className: classInfo.name,
           roomName: '无匹配',
-          roomId: '无',
+          roomId: '无匹配',
           matchType: 'none',
           action: 'skipped'
         });
@@ -111,20 +111,20 @@ async function establishClassRoomBinding(): Promise<void> {
     const existingMatches = bindingResults.filter(r => r.matchType === 'existing').length;
     const noMatches = bindingResults.filter(r => r.matchType === 'none').length;
     
-    console.log(`✅ 新建立绑定: ${created} 个`);
+    console.log(`新建建立绑定 ${created} 个`);
     console.log(`🔄 更新绑定: ${updated} 个`);
     console.log(`⏭️  跳过绑定: ${skipped} 个`);
     console.log(`\n📋 匹配类型统计:`);
     console.log(`   名称匹配: ${nameMatches} 个`);
-    console.log(`   已存在: ${existingMatches} 个`);
-    console.log(`   无匹配: ${noMatches} 个`);
+    console.log(`   已存在 ${existingMatches} 个`);
+    console.log(`   无匹配 ${noMatches} 个`);
     
     // 4. 显示详细的绑定结果
     console.log('\n📋 详细绑定结果:');
     console.log('='.repeat(60));
     
     bindingResults.forEach((result, index) => {
-      const status = result.action === 'created' ? '✅' : 
+      const status = result.action === 'created' ? '创建' : 
                     result.action === 'updated' ? '🔄' : '⏭️';
       const matchType = result.matchType === 'name' ? '名称匹配' :
                        result.matchType === 'existing' ? '已存在' : '无匹配';
@@ -137,7 +137,7 @@ async function establishClassRoomBinding(): Promise<void> {
     await verifyClassRoomBinding();
     
   } catch (error) {
-    console.error('❌ 建立班级-教室绑定关系失败:', error);
+    console.error('建立班级-教室绑定关系失败:', error);
     throw error;
   }
 }
@@ -161,28 +161,28 @@ async function verifyClassRoomBinding(): Promise<void> {
     classes.forEach(classInfo => {
       if (classInfo.homeroom) {
         const room = classInfo.homeroom as any;
-        console.log(`✅ ${classInfo.name} -> ${room.name} (${room.type}, 容量: ${room.capacity})`);
+        console.log(`${classInfo.name} -> ${room.name} (${room.type}, 容量: ${room.capacity})`);
         boundClasses++;
       } else {
-        console.log(`❌ ${classInfo.name} -> 无绑定教室`);
+        console.log(`${classInfo.name} -> 无绑定教室`);
         unboundClasses++;
       }
     });
     
     console.log(`\n📊 验证统计:`);
-    console.log(`   已绑定: ${boundClasses} 个班级`);
-    console.log(`   未绑定: ${unboundClasses} 个班级`);
-    console.log(`   绑定率: ${((boundClasses / classes.length) * 100).toFixed(1)}%`);
+    console.log(`   已绑定 ${boundClasses} 个班级`);
+    console.log(`   未绑定 ${unboundClasses} 个班级`);
+    console.log(`   绑定率 ${((boundClasses / classes.length) * 100).toFixed(1)}%`);
     
     if (boundClasses > 0) {
-      console.log('\n🎉 班级-教室绑定关系建立成功！');
+      console.log('\n🎉 班级-教室绑定关系建立成功');
       console.log('💡 现在可以修改排课算法，使用班级的固定教室进行排课');
     } else {
       console.log('\n⚠️  没有建立任何绑定关系，需要检查数据');
     }
     
   } catch (error) {
-    console.error('❌ 验证绑定关系失败:', error);
+    console.error('验证绑定关系失败:', error);
   }
 }
 
@@ -193,8 +193,8 @@ async function generateFixSuggestions(): Promise<void> {
   console.log('\n📋 生成修复建议...');
   console.log('='.repeat(60));
   
-  console.log('🔧 下一步修复方案:');
-  console.log('   1. ✅ 班级-教室绑定关系已建立');
+  console.log('🔧 下一步修复方案');
+  console.log('   1. 班级-教室绑定关系已建立');
   console.log('   2. 🔄 修改排课算法，使用班级固定教室');
   console.log('   3. 🔄 重新执行排课，确保教室分配正确');
   console.log('   4. 🔄 验证前端课表显示');
@@ -206,7 +206,7 @@ async function generateFixSuggestions(): Promise<void> {
   console.log('   4. 特殊课程（如体育、音乐）可以例外处理');
   
   console.log('\n🎯 预期效果:');
-  console.log('   1. 每个班级使用固定教室进行常规课');
+  console.log('   1. 每个班级使用固定教室进行常规课程');
   console.log('   2. 消除教室冲突问题');
   console.log('   3. 前端课表正常显示');
   console.log('   4. 排课结果符合实际教学需求');
@@ -223,16 +223,16 @@ async function main(): Promise<void> {
     
     // 连接数据库
     await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    console.log('数据库连接成功\n');
     
     // 执行绑定
     await establishClassRoomBinding();
     await generateFixSuggestions();
     
-    console.log('\n🎉 绑定关系建立完成！');
+    console.log('\n🎉 绑定关系建立完成');
     
   } catch (error) {
-    console.error('❌ 绑定过程出错:', error);
+    console.error('绑定过程出错:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.connection.close();

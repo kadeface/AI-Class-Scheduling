@@ -61,18 +61,18 @@
         <h2>测试说明</h2>
         <p>此页面用于测试核心课程策略字段的安全访问修复。主要测试以下场景：</p>
         <ul>
-            <li>当 coreSubjectStrategy 字段缺失时的安全访问</li>
-            <li>当 coreSubjectStrategy 字段为空对象时的安全访问</li>
-            <li>当 coreSubjectStrategy 字段结构完整时的正常访问</li>
+            <li>�?coreSubjectStrategy 字段缺失时的安全访问</li>
+            <li>�?coreSubjectStrategy 字段为空对象时的安全访问</li>
+            <li>�?coreSubjectStrategy 字段结构完整时的正常访问</li>
         </ul>
     </div>
 
     <div class="test-section">
         <h2>测试用例</h2>
         <button class="test-button" onclick="testMissingField()">测试缺失字段</button>
-        <button class="test-button" onclick="testEmptyObject()">测试空对象</button>
+        <button class="test-button" onclick="testEmptyObject()">测试空对�?/button>
         <button class="test-button" onclick="testValidData()">测试有效数据</button>
-        <button class="test-button" onclick="testAllScenarios()">测试所有场景</button>
+        <button class="test-button" onclick="testAllScenarios()">测试所有场�?/button>
     </div>
 
     <div class="test-section">
@@ -96,7 +96,7 @@
             balanceWeight: 80
         };
 
-        // 模拟安全的访问函数
+        // 模拟安全的访问函�?
         function getSafeCoreSubjectStrategy(formData) {
             return formData.courseArrangementRules?.coreSubjectStrategy && 
                 typeof formData.courseArrangementRules.coreSubjectStrategy === 'object' &&
@@ -124,14 +124,14 @@
                 };
 
                 const result = getSafeCoreSubjectStrategy(testData);
-                logResult(`✅ 测试通过：成功获取默认值，enableCoreSubjectStrategy = ${result.enableCoreSubjectStrategy}`, 'success');
+                logResult(`�?测试通过：成功获取默认值，enableCoreSubjectStrategy = ${result.enableCoreSubjectStrategy}`, 'success');
                 
                 // 测试访问其他字段
-                logResult(`✅ 核心课程数量：${result.coreSubjects.length}`, 'success');
-                logResult(`✅ 分布模式：${result.distributionMode}`, 'success');
+                logResult(`�?核心课程数量�?{result.coreSubjects.length}`, 'success');
+                logResult(`�?分布模式�?{result.distributionMode}`, 'success');
                 
             } catch (error) {
-                logResult(`❌ 测试失败：${error.message}`, 'error');
+                logResult(`�?测试失败�?{error.message}`, 'error');
             }
         }
 
@@ -141,19 +141,19 @@
             try {
                 const testData = {
                     courseArrangementRules: {
-                        coreSubjectStrategy: {} // 空对象，没有 enableCoreSubjectStrategy 属性
+                        coreSubjectStrategy: {} // 空对象，没有 enableCoreSubjectStrategy 属�?
                     }
                 };
 
                 const result = getSafeCoreSubjectStrategy(testData);
-                logResult(`✅ 测试通过：成功获取默认值，enableCoreSubjectStrategy = ${result.enableCoreSubjectStrategy}`, 'success');
+                logResult(`�?测试通过：成功获取默认值，enableCoreSubjectStrategy = ${result.enableCoreSubjectStrategy}`, 'success');
                 
                 // 测试访问其他字段
-                logResult(`✅ 核心课程数量：${result.coreSubjects.length}`, 'success');
-                logResult(`✅ 分布模式：${result.distributionMode}`, 'success');
+                logResult(`�?核心课程数量�?{result.coreSubjects.length}`, 'success');
+                logResult(`�?分布模式�?{result.distributionMode}`, 'success');
                 
             } catch (error) {
-                logResult(`❌ 测试失败：${error.message}`, 'error');
+                logResult(`�?测试失败�?{error.message}`, 'error');
             }
         }
 
@@ -180,29 +180,29 @@
                 };
 
                 const result = getSafeCoreSubjectStrategy(testData);
-                logResult(`✅ 测试通过：成功获取实际值，enableCoreSubjectStrategy = ${result.enableCoreSubjectStrategy}`, 'success');
+                logResult(`�?测试通过：成功获取实际值，enableCoreSubjectStrategy = ${result.enableCoreSubjectStrategy}`, 'success');
                 
                 // 测试访问其他字段
-                logResult(`✅ 核心课程数量：${result.coreSubjects.length}`, 'success');
-                logResult(`✅ 分布模式：${result.distributionMode}`, 'success');
-                logResult(`✅ 平衡权重：${result.balanceWeight}%`, 'success');
+                logResult(`�?核心课程数量�?{result.coreSubjects.length}`, 'success');
+                logResult(`�?分布模式�?{result.distributionMode}`, 'success');
+                logResult(`�?平衡权重�?{result.balanceWeight}%`, 'success');
                 
             } catch (error) {
-                logResult(`❌ 测试失败：${error.message}`, 'error');
+                logResult(`�?测试失败�?{error.message}`, 'error');
             }
         }
 
         function testAllScenarios() {
-            logResult('开始测试所有场景...', 'info');
+            logResult('开始测试所有场�?..', 'info');
             testMissingField();
             setTimeout(() => testEmptyObject(), 500);
             setTimeout(() => testValidData(), 1000);
             logResult('所有测试场景已启动', 'info');
         }
 
-        // 页面加载完成后的初始化
+        // 页面加载完成后的初始�?
         window.onload = function() {
-            logResult('测试页面已加载完成，可以开始测试', 'info');
+            logResult('测试页面已加载完成，可以开始测�?, 'info');
         };
     </script>
 </body>

@@ -2,7 +2,7 @@
  * 调试智能排课结果脚本
  * 
  * 用于诊断智能排课后结果没有变化的问题
- * 使用现有数据库数据进行测试
+ * 使用现有数据库数据进行测�?
  */
 
 import * as dotenv from 'dotenv';
@@ -23,7 +23,7 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
  * 检查数据库连接和基础数据
  */
 async function checkDatabaseStatus(): Promise<void> {
-  console.log('🔍 检查数据库状态...');
+  console.log('🔍 检查数据库状�?..');
   
   try {
     // 检查各集合的数据量
@@ -34,7 +34,7 @@ async function checkDatabaseStatus(): Promise<void> {
     const teachingPlanCount = await TeachingPlan.countDocuments();
     const rulesCount = await SchedulingRules.countDocuments();
     
-    console.log('📊 数据库统计信息:');
+    console.log('📊 数据库统计信�?');
     console.log(`   排课记录: ${scheduleCount}`);
     console.log(`   班级数量: ${classCount}`);
     console.log(`   教师数量: ${teacherCount}`);
@@ -47,7 +47,7 @@ async function checkDatabaseStatus(): Promise<void> {
     }
     
   } catch (error) {
-    console.error('❌ 检查数据库状态失败:', error);
+    console.error('�?检查数据库状态失�?', error);
     throw error;
   }
 }
@@ -56,7 +56,7 @@ async function checkDatabaseStatus(): Promise<void> {
  * 检查指定学年学期的排课数据
  */
 async function checkScheduleData(academicYear: string, semester: number): Promise<void> {
-  console.log(`\n🔍 检查 ${academicYear} 学年第 ${semester} 学期的排课数据...`);
+  console.log(`\n🔍 检�?${academicYear} 学年�?${semester} 学期的排课数�?..`);
   
   try {
     const semesterKey = `${academicYear}-${semester}`;
@@ -94,7 +94,7 @@ async function checkScheduleData(academicYear: string, semester: number): Promis
       console.log(`   ${className}: ${count} 节`);
     });
     
-    console.log('\n👨‍🏫 教师排课统计:');
+    console.log('\n👨‍🏫教师排课统计:');
     teacherStats.forEach((count, teacherName) => {
       console.log(`   ${teacherName}: ${count} 节`);
     });
@@ -105,7 +105,7 @@ async function checkScheduleData(academicYear: string, semester: number): Promis
     });
     
     // 检查数据完整性
-    console.log('\n🔍 数据完整性检查:');
+    console.log('\n🔍 数据完整性检�?');
     let missingData = 0;
     schedules.forEach((schedule, index) => {
       if (!schedule.class || !schedule.course || !schedule.teacher || !schedule.room) {
@@ -120,13 +120,13 @@ async function checkScheduleData(academicYear: string, semester: number): Promis
     });
     
     if (missingData === 0) {
-      console.log('   ✅ 所有排课记录数据完整');
+      console.log('   所有排课记录数据完整');
     } else {
       console.log(`   ⚠️  发现 ${missingData} 条记录数据不完整`);
     }
     
   } catch (error) {
-    console.error('❌ 检查排课数据失败:', error);
+    console.error('检查排课数据失败', error);
     throw error;
   }
 }
@@ -135,7 +135,7 @@ async function checkScheduleData(academicYear: string, semester: number): Promis
  * 检查排课数据格式一致性
  */
 async function checkDataFormatConsistency(academicYear: string, semester: number): Promise<void> {
-  console.log(`\n🔍 检查数据格式一致性...`);
+  console.log(`\n🔍 检查数据格式一致性..`);
   
   try {
     const semesterKey = `${academicYear}-${semester}`;
@@ -151,7 +151,7 @@ async function checkDataFormatConsistency(academicYear: string, semester: number
       return;
     }
     
-    console.log('📋 数据格式检查结果:');
+    console.log('📋 数据格式检查结果');
     
     // 检查semester格式
     const semesterFormats = new Set(schedules.map(s => s.semester));
@@ -161,7 +161,7 @@ async function checkDataFormatConsistency(academicYear: string, semester: number
     const academicYearFormats = new Set(schedules.map(s => s.academicYear));
     console.log(`   academicYear字段格式: ${Array.from(academicYearFormats).join(', ')}`);
     
-    // 检查时间字段范围
+    // 检查时间字段范�?
     const dayOfWeekRange = {
       min: Math.min(...schedules.map(s => s.dayOfWeek)),
       max: Math.max(...schedules.map(s => s.dayOfWeek))
@@ -179,14 +179,14 @@ async function checkDataFormatConsistency(academicYear: string, semester: number
     const formatConsistent = schedules.every(s => s.semester === expectedSemesterFormat);
     
     if (formatConsistent) {
-      console.log('   ✅ 数据格式一致');
+      console.log('   数据格式一致');
     } else {
-      console.log('   ❌ 数据格式不一致，可能导致查询失败');
+      console.log('   数据格式不一致，可能导致查询失败');
       console.log(`      期望格式: ${expectedSemesterFormat}`);
     }
     
   } catch (error) {
-    console.error('❌ 检查数据格式一致性失败:', error);
+    console.error('检查数据格式一致性失败', error);
     throw error;
   }
 }
@@ -220,7 +220,7 @@ async function testFrontendQuery(academicYear: string, semester: number): Promis
     .populate('room', 'name roomNumber')
     .sort({ dayOfWeek: 1, period: 1 });
     
-    console.log(`📅 查询到 ${schedules.length} 条排课记录`);
+    console.log(`📅 查询${schedules.length} 条排课记录`);
     
     if (schedules.length === 0) {
       console.log('⚠️  该班级没有排课记录');
@@ -273,10 +273,10 @@ async function testFrontendQuery(academicYear: string, semester: number): Promis
     }
     
     console.log(`   空课时段: ${emptySlots} 个`);
-    console.log(`   排课覆盖率: ${((totalHours / (5 * 8)) * 100).toFixed(1)}%`);
+    console.log(`   排课覆盖率 ${((totalHours / (5 * 8)) * 100).toFixed(1)}%`);
     
   } catch (error) {
-    console.error('❌ 前端查询测试失败:', error);
+    console.error('前端查询测试失败:', error);
     throw error;
   }
 }
@@ -300,7 +300,7 @@ async function generateDiagnosticReport(academicYear: string, semester: number):
     });
     
     if (scheduleCount === 0) {
-      issues.push('❌ 没有找到排课记录 - 可能是排课未执行或数据未保存');
+      issues.push('没有找到排课记录 - 可能是排课未执行或数据未保存');
     }
     
     // 2. 检查数据格式
@@ -312,11 +312,11 @@ async function generateDiagnosticReport(academicYear: string, semester: number):
     if (schedules.length > 0) {
       const schedule = schedules[0];
       if (schedule.semester !== semesterKey) {
-        issues.push(`❌ 数据格式不匹配 - 期望: ${semesterKey}, 实际: ${schedule.semester}`);
+        issues.push(`数据格式不匹配- 期望: ${semesterKey}, 实际: ${schedule.semester}`);
       }
     }
     
-    // 3. 检查关联数据完整性
+    // 3. 检查关联数据完整�?
     const incompleteSchedules = await Schedule.find({
       semester: semesterKey,
       status: 'active',
@@ -329,7 +329,7 @@ async function generateDiagnosticReport(academicYear: string, semester: number):
     });
     
     if (incompleteSchedules.length > 0) {
-      issues.push(`❌ 发现 ${incompleteSchedules.length} 条记录关联数据不完整`);
+      issues.push(`�?发现 ${incompleteSchedules.length} 条记录关联数据不完整`);
     }
     
     // 生成报告
@@ -337,13 +337,13 @@ async function generateDiagnosticReport(academicYear: string, semester: number):
     console.log('='.repeat(50));
     
     if (issues.length === 0) {
-      console.log('✅ 未发现明显问题，排课数据正常');
-      console.log('\n💡 建议检查:');
+      console.log('�?未发现明显问题，排课数据正常');
+      console.log('\n💡 建议检�?');
       console.log('   1. 前端是否正确调用了API');
       console.log('   2. 前端查询参数是否正确');
       console.log('   3. 网络请求是否成功');
     } else {
-      console.log('❌ 发现以下问题:');
+      console.log('�?发现以下问题:');
       issues.forEach((issue, index) => {
         console.log(`   ${index + 1}. ${issue}`);
       });
@@ -365,7 +365,7 @@ async function generateDiagnosticReport(academicYear: string, semester: number):
     console.log('='.repeat(50));
     
   } catch (error) {
-    console.error('❌ 生成诊断报告失败:', error);
+    console.error('生成诊断报告失败:', error);
     throw error;
   }
 }
@@ -375,17 +375,17 @@ async function generateDiagnosticReport(academicYear: string, semester: number):
  */
 async function main(): Promise<void> {
   try {
-    console.log('🚀 开始调试智能排课结果问题...\n');
+    console.log('🚀 开始调试智能排课结果问题..\n');
     
     // 连接数据库
     await connectDatabase();
-    console.log('✅ 数据库连接成功\n');
+    console.log('数据库连接成功\n');
     
     // 设置测试参数
     const academicYear = '2024-2025';
     const semester = 1;
     
-    console.log(`🎯 测试参数: ${academicYear} 学年第 ${semester} 学期\n`);
+    console.log(`🎯 测试参数: ${academicYear} 学年${semester} 学期\n`);
     
     // 执行各项检查
     await checkDatabaseStatus();
@@ -394,10 +394,10 @@ async function main(): Promise<void> {
     await testFrontendQuery(academicYear, semester);
     await generateDiagnosticReport(academicYear, semester);
     
-    console.log('\n🎉 调试完成！');
+    console.log('\n🎉 调试完成');
     
   } catch (error) {
-    console.error('❌ 调试过程出错:', error);
+    console.error('调试过程出错:', error);
   } finally {
     // 关闭数据库连接
     await mongoose.connection.close();

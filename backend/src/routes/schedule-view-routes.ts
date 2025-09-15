@@ -42,7 +42,7 @@ router.get('/options/:type', getScheduleOptions);
 // GET /api/schedule-view/teachers-with-schedules?academicYear=2024-2025&semester=1
 router.get('/teachers-with-schedules', getTeachersWithSchedules);
 
-// 获取可用的学年学期列表
+// 获取可用的学年学期列�?
 // GET /api/schedule-view/academic-periods
 router.get('/academic-periods', getAvailableAcademicPeriods);
 

@@ -16,7 +16,7 @@ export interface IRoom extends Document {
   capacity: number;
   building?: string;
   floor?: number;
-  equipment: string[];
+  equipment: string;
   assignedClass?: mongoose.Types.ObjectId;
   isActive: boolean;
   unavailableSlots?: {
@@ -72,14 +72,9 @@ const RoomSchema = new Schema<IRoom>({
   type: {
     type: String,
     required: [true, '教室类型不能为空'],
-    enum: {
-      values: [
-        '普通教室', '多媒体教室', '实验室', '计算机房', 
-        '语音室', '美术室', '音乐室', '舞蹈室', 
-        '体育馆', '操场', '图书馆', '会议室'
-      ],
-      message: '教室类型不在允许的范围内'
-    }
+    trim: true,
+    maxlength: [50, '教室类型不能超过50个字符'],
+    index: true  // 添加索引优化查询性能
   },
   
   capacity: {
@@ -101,18 +96,12 @@ const RoomSchema = new Schema<IRoom>({
     max: [50, '楼层不能超过50']
   },
   
-  equipment: [{
+  equipment: {
     type: String,
+    required: false,
     trim: true,
-    maxlength: [50, '设备名称不能超过50个字符'],
-    enum: {
-      values: [
-        '投影仪', '电脑', '智慧黑板', '音响设备', '空调', 
-        '实验台', '显微镜', '钢琴', '体育器材', '网络设备'
-      ],
-      message: '设备类型不在允许的范围内'
-    }
-  }],
+    maxlength: [500, '设备描述不能超过500个字符']
+  },
   
   assignedClass: {
     type: Schema.Types.ObjectId,
@@ -143,9 +132,9 @@ RoomSchema.index({ assignedClass: 1 });
 /**
  * 虚拟字段：教室完整位置
  */
-RoomSchema.virtual('fullLocation').get(function() {
+RoomSchema.virtual('fullLocation').get(function(this: IRoom) {
   if (this.building && this.floor !== undefined) {
-    return `${this.building}${this.floor}楼-${this.name}`;
+    return `${this.building}${this.floor}楼${this.name}`;
   }
   return this.name;
 });
@@ -173,7 +162,9 @@ RoomSchema.statics.findAvailableRooms = function(
   };
   
   if (equipment && equipment.length > 0) {
-    query.equipment = { $all: equipment };
+    // 对于字符串类型的equipment字段，使用正则表达式匹配
+    const equipmentRegex = equipment.map(eq => new RegExp(eq, 'i'));
+    query.equipment = { $in: equipmentRegex };
   }
   
   return this.find(query).populate('assignedClass');

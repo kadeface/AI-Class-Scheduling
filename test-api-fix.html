@@ -35,7 +35,7 @@
     </div>
 
     <script>
-        const API_BASE = 'http://localhost:5000';
+        const API_BASE = 'http://localhost:3001';
         
         async function testAPI(url, elementId, description) {
             const resultDiv = document.getElementById(elementId);
@@ -47,18 +47,18 @@
                 
                 if (response.ok && data.success) {
                     resultDiv.innerHTML = `
-                        <span class="success">✅ ${description}成功</span>
+                        <span class="success">�?${description}成功</span>
                         <pre>${JSON.stringify(data, null, 2)}</pre>
                     `;
                 } else {
                     resultDiv.innerHTML = `
-                        <span class="error">❌ ${description}失败 (${response.status})</span>
+                        <span class="error">�?${description}失败 (${response.status})</span>
                         <pre>${JSON.stringify(data, null, 2)}</pre>
                     `;
                 }
             } catch (error) {
                 resultDiv.innerHTML = `
-                    <span class="error">❌ ${description}错误: ${error.message}</span>
+                    <span class="error">�?${description}错误: ${error.message}</span>
                 `;
             }
         }
@@ -88,10 +88,10 @@
             );
         }
         
-        // 页面加载后自动运行测试
+        // 页面加载后自动运行测�?
         window.onload = function() {
             setTimeout(() => {
-                console.log('开始自动测试...');
+                console.log('开始自动测�?..');
                 testSchedulesAPI();
                 setTimeout(testClassScheduleAPI, 1000);
                 setTimeout(testScheduleOptionsAPI, 2000);

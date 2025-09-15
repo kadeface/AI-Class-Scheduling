@@ -1,9 +1,6 @@
 /**
- * 生成完整的模拟数据脚本
- * 
- * 创建完整的K-12教学数据，满足一周课程安排需求
- * 包括：教师、班级、课程、场室、教学计划
- */
+ * 生成完整的模拟数据脚�? * 
+ * 创建完整的K-12教学数据，满足一周课程安排需�? * 包括：教师、班级、课程、场室、教学计�? */
 
 import mongoose from 'mongoose';
 import { User } from '../models/User';
@@ -20,9 +17,9 @@ async function connectDatabase(): Promise<void> {
   try {
     const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ai-class-scheduling';
     await mongoose.connect(mongoUri);
-    console.log('✅ 数据库连接成功');
+    console.log('数据库连接成功');
   } catch (error) {
-    console.error('❌ 数据库连接失败:', error);
+    console.error('数据库连接失败:', error);
     throw error;
   }
 }
@@ -40,16 +37,15 @@ async function cleanupExistingData(): Promise<void> {
     await Course.deleteMany({});
     await Room.deleteMany({});
     
-    console.log('✅ 现有数据清理完成');
+    console.log('�?现有数据清理完成');
   } catch (error) {
-    console.error('❌ 数据清理失败:', error);
+    console.error('�?数据清理失败:', error);
     throw error;
   }
 }
 
 /**
- * 创建管理员用户
- */
+ * 创建管理员用�? */
 async function createAdminUser(): Promise<any> {
   try {
     let adminUser = await User.findOne({ username: 'admin' });
@@ -66,73 +62,61 @@ async function createAdminUser(): Promise<any> {
         }
       });
       await adminUser.save();
-      console.log('✅ 创建管理员用户');
+      console.log('创建管理员用户');
     }
     return adminUser;
   } catch (error) {
-    console.error('❌ 创建管理员用户失败:', error);
+    console.error('�?创建管理员用户失�?', error);
     throw error;
   }
 }
 
 /**
- * 创建完整的教师数据
- */
+ * 创建完整的教师数�? */
 async function createTeachers(): Promise<any[]> {
   try {
-    console.log('👨‍🏫 创建教师数据...');
+    console.log('👨‍�?创建教师数据...');
     
     const teachersData = [
-      // 语文组
-      { name: '张文华', employeeId: 'T001', department: '语文组', subjects: ['语文'], title: '高级教师', maxHoursPerWeek: 18 },
-      { name: '李雅琴', employeeId: 'T002', department: '语文组', subjects: ['语文'], title: '一级教师', maxHoursPerWeek: 20 },
-      { name: '王春梅', employeeId: 'T003', department: '语文组', subjects: ['语文'], title: '高级教师', maxHoursPerWeek: 16 },
+      // 语文      { name: '张文', employeeId: 'T001', department: '语文', subjects: ['语文'], title: '高级教师', maxHoursPerWeek: 18 },
+      { name: '李雅', employeeId: 'T002', department: '语文', subjects: ['语文'], title: '一级教师', maxHoursPerWeek: 20 },
+      { name: '王春', employeeId: 'T003', department: '语文', subjects: ['语文'], title: '高级教师', maxHoursPerWeek: 16 },
       
-      // 数学组
-      { name: '陈建国', employeeId: 'T004', department: '数学组', subjects: ['数学'], title: '高级教师', maxHoursPerWeek: 18 },
-      { name: '刘明华', employeeId: 'T005', department: '数学组', subjects: ['数学'], title: '一级教师', maxHoursPerWeek: 20 },
-      { name: '赵志强', employeeId: 'T006', department: '数学组', subjects: ['数学'], title: '高级教师', maxHoursPerWeek: 16 },
+      // 数学      { name: '陈建', employeeId: 'T004', department: '数学', subjects: ['数学'], title: '高级教师', maxHoursPerWeek: 18 },
+      { name: '刘明', employeeId: 'T005', department: '数学', subjects: ['数学'], title: '一级教师', maxHoursPerWeek: 20 },
+      { name: '赵志', employeeId: 'T006', department: '数学', subjects: ['数学'], title: '高级教师', maxHoursPerWeek: 16 },
       
-      // 英语组
-      { name: '孙丽娜', employeeId: 'T007', department: '英语组', subjects: ['英语'], title: '高级教师', maxHoursPerWeek: 16 },
-      { name: '周晓霞', employeeId: 'T008', department: '英语组', subjects: ['英语'], title: '一级教师', maxHoursPerWeek: 18 },
-      { name: '吴桂花', employeeId: 'T009', department: '英语组', subjects: ['英语'], title: '高级教师', maxHoursPerWeek: 16 },
+      // 英语      { name: '孙丽', employeeId: 'T007', department: '英语', subjects: ['英语'], title: '高级教师', maxHoursPerWeek: 16 },
+      { name: '周晓', employeeId: 'T008', department: '英语', subjects: ['英语'], title: '一级教师', maxHoursPerWeek: 18 },
+      { name: '吴桂', employeeId: 'T009', department: '英语', subjects: ['英语'], title: '高级教师', maxHoursPerWeek: 16 },
       
-      // 物理组
-      { name: '郑国强', employeeId: 'T010', department: '物理组', subjects: ['物理'], title: '高级教师', maxHoursPerWeek: 16 },
-      { name: '韩冬梅', employeeId: 'T011', department: '物理组', subjects: ['物理'], title: '一级教师', maxHoursPerWeek: 18 },
+      // 物理      { name: '郑国', employeeId: 'T010', department: '物理', subjects: ['物理'], title: '高级教师', maxHoursPerWeek: 16 },
+      { name: '韩冬', employeeId: 'T011', department: '物理', subjects: ['物理'], title: '一级教师', maxHoursPerWeek: 18 },
       
-      // 化学组
-      { name: '冯志华', employeeId: 'T012', department: '化学组', subjects: ['化学'], title: '高级教师', maxHoursPerWeek: 16 },
-      { name: '蔡丽萍', employeeId: 'T013', department: '化学组', subjects: ['化学'], title: '一级教师', maxHoursPerWeek: 18 },
+      // 化学      { name: '冯志', employeeId: 'T012', department: '化学', subjects: ['化学'], title: '高级教师', maxHoursPerWeek: 16 },
+      { name: '蔡丽', employeeId: 'T013', department: '化学', subjects: ['化学'], title: '一级教师', maxHoursPerWeek: 18 },
       
-      // 生物组
-      { name: '何建军', employeeId: 'T014', department: '生物组', subjects: ['生物'], title: '高级教师', maxHoursPerWeek: 16 },
-      { name: '谢秀芳', employeeId: 'T015', department: '生物组', subjects: ['生物'], title: '一级教师', maxHoursPerWeek: 18 },
+      // 生物      { name: '何建', employeeId: 'T014', department: '生物', subjects: ['生物'], title: '高级教师', maxHoursPerWeek: 16 },
+      { name: '谢秀', employeeId: 'T015', department: '生物', subjects: ['生物'], title: '一级教师', maxHoursPerWeek: 18 },
       
-      // 历史组
-      { name: '邓国华', employeeId: 'T016', department: '历史组', subjects: ['历史'], title: '高级教师', maxHoursPerWeek: 18 },
-      { name: '田素梅', employeeId: 'T017', department: '历史组', subjects: ['历史'], title: '一级教师', maxHoursPerWeek: 20 },
+      // 历史      { name: '邓国', employeeId: 'T016', department: '历史', subjects: ['历史'], title: '高级教师', maxHoursPerWeek: 18 },
+      { name: '田素', employeeId: 'T017', department: '历史', subjects: ['历史'], title: '一级教师', maxHoursPerWeek: 20 },
       
-      // 地理组
-      { name: '范志刚', employeeId: 'T018', department: '地理组', subjects: ['地理'], title: '一级教师', maxHoursPerWeek: 18 },
-      { name: '程丽华', employeeId: 'T019', department: '地理组', subjects: ['地理'], title: '高级教师', maxHoursPerWeek: 16 },
+      // 地理      { name: '范志', employeeId: 'T018', department: '地理', subjects: ['地理'], title: '一级教师', maxHoursPerWeek: 18 },
+      { name: '程丽', employeeId: 'T019', department: '地理', subjects: ['地理'], title: '高级教师', maxHoursPerWeek: 16 },
       
-      // 政治组
-      { name: '卢建华', employeeId: 'T020', department: '政治组', subjects: ['政治'], title: '高级教师', maxHoursPerWeek: 18 },
-      { name: '曾秀兰', employeeId: 'T021', department: '政治组', subjects: ['政治'], title: '一级教师', maxHoursPerWeek: 20 },
+      // 政治      { name: '卢建', employeeId: 'T020', department: '政治', subjects: ['政治'], title: '高级教师', maxHoursPerWeek: 18 },
+      { name: '曾秀', employeeId: 'T021', department: '政治', subjects: ['政治'], title: '一级教师', maxHoursPerWeek: 20 },
       
-      // 体育组
-      { name: '姚志强', employeeId: 'T022', department: '体育组', subjects: ['体育'], title: '一级教师', maxHoursPerWeek: 22 },
-      { name: '石丽萍', employeeId: 'T023', department: '体育组', subjects: ['体育'], title: '高级教师', maxHoursPerWeek: 20 },
+      // 体育      { name: '姚志', employeeId: 'T022', department: '体育', subjects: ['体育'], title: '一级教师', maxHoursPerWeek: 22 },
+      { name: '石丽', employeeId: 'T023', department: '体育', subjects: ['体育'], title: '高级教师', maxHoursPerWeek: 20 },
       
-      // 音美组
-      { name: '龚建国', employeeId: 'T024', department: '音美组', subjects: ['音乐'], title: '一级教师', maxHoursPerWeek: 20 },
-      { name: '崔秀芳', employeeId: 'T025', department: '音美组', subjects: ['美术'], title: '高级教师', maxHoursPerWeek: 18 },
+      // 音美      { name: '龚建', employeeId: 'T024', department: '音美', subjects: ['音乐'], title: '一级教师', maxHoursPerWeek: 20 },
+      { name: '崔秀', employeeId: 'T025', department: '音美', subjects: ['音乐'], title: '高级教师', maxHoursPerWeek: 18 },
       
       // 信息技术组
-      { name: '覃志华', employeeId: 'T026', department: '信息技术组', subjects: ['信息技术'], title: '一级教师', maxHoursPerWeek: 18 },
-      { name: '莫丽娟', employeeId: 'T027', department: '信息技术组', subjects: ['信息技术'], title: '高级教师', maxHoursPerWeek: 16 }
+      { name: '覃志', employeeId: 'T026', department: '信息技术组', subjects: ['信息技术'], title: '一级教师', maxHoursPerWeek: 18 },
+      { name: '莫丽', employeeId: 'T027', department: '信息技术组', subjects: ['信息技术'], title: '高级教师', maxHoursPerWeek: 16 }
     ];
 
     const teachers = [];
@@ -148,10 +132,10 @@ async function createTeachers(): Promise<any[]> {
       teachers.push(teacher);
     }
 
-    console.log(`✅ 创建了 ${teachers.length} 个教师`);
+    console.log(`�?创建�?${teachers.length} 个教师`);
     return teachers;
   } catch (error) {
-    console.error('❌ 创建教师失败:', error);
+    console.error('�?创建教师失败:', error);
     throw error;
   }
 }/**
@@ -161,28 +145,28 @@ async function createClasses(teachers: any[]): Promise<any[]> {
   try {
     console.log('🏫 创建班级数据...');
     
-    // 分配班主任
-    const classesData = [
+    // 分配班主�?    
+     const classesData = [
       // 高一年级 (10年级)
-      { name: '高一(1)班', grade: 10, studentCount: 45, classTeacher: teachers[0]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高一(2)班', grade: 10, studentCount: 42, classTeacher: teachers[1]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高一(3)班', grade: 10, studentCount: 44, classTeacher: teachers[2]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高一(4)班', grade: 10, studentCount: 43, classTeacher: teachers[3]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高一(5)班', grade: 10, studentCount: 46, classTeacher: teachers[4]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高一(6)班', grade: 10, studentCount: 41, classTeacher: teachers[5]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高一(1)', grade: 10, studentCount: 45, classTeacher: teachers[0]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高一(2)', grade: 10, studentCount: 42, classTeacher: teachers[1]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高一(3)', grade: 10, studentCount: 44, classTeacher: teachers[2]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高一(4)', grade: 10, studentCount: 43, classTeacher: teachers[3]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高一(5)', grade: 10, studentCount: 46, classTeacher: teachers[4]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高一(6)', grade: 10, studentCount: 41, classTeacher: teachers[5]._id, academicYear: '2024-2025', semester: 1 },
       
       // 高二年级 (11年级)
-      { name: '高二(1)班', grade: 11, studentCount: 38, classTeacher: teachers[6]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高二(2)班', grade: 11, studentCount: 40, classTeacher: teachers[7]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高二(3)班', grade: 11, studentCount: 39, classTeacher: teachers[8]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高二(4)班', grade: 11, studentCount: 37, classTeacher: teachers[9]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高二(5)班', grade: 11, studentCount: 41, classTeacher: teachers[10]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高二(1)', grade: 11, studentCount: 38, classTeacher: teachers[6]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高二(2)', grade: 11, studentCount: 40, classTeacher: teachers[7]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高二(3)', grade: 11, studentCount: 39, classTeacher: teachers[8]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高二(4)', grade: 11, studentCount: 37, classTeacher: teachers[9]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高二(5)', grade: 11, studentCount: 41, classTeacher: teachers[10]._id, academicYear: '2024-2025', semester: 1 },
       
       // 高三年级 (12年级)
-      { name: '高三(1)班', grade: 12, studentCount: 35, classTeacher: teachers[11]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高三(2)班', grade: 12, studentCount: 36, classTeacher: teachers[12]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高三(3)班', grade: 12, studentCount: 34, classTeacher: teachers[13]._id, academicYear: '2024-2025', semester: 1 },
-      { name: '高三(4)班', grade: 12, studentCount: 37, classTeacher: teachers[14]._id, academicYear: '2024-2025', semester: 1 }
+      { name: '高三(1)', grade: 12, studentCount: 35, classTeacher: teachers[11]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高三(2)', grade: 12, studentCount: 36, classTeacher: teachers[12]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高三(3)', grade: 12, studentCount: 34, classTeacher: teachers[13]._id, academicYear: '2024-2025', semester: 1 },
+      { name: '高三(4)', grade: 12, studentCount: 37, classTeacher: teachers[14]._id, academicYear: '2024-2025', semester: 1 }
     ];
 
     const classes = [];
@@ -196,10 +180,10 @@ async function createClasses(teachers: any[]): Promise<any[]> {
       classes.push(classItem);
     }
 
-    console.log(`✅ 创建了 ${classes.length} 个班级`);
+    console.log(`�?创建�?${classes.length} 个班级`);
     return classes;
   } catch (error) {
-    console.error('❌ 创建班级失败:', error);
+    console.error('�?创建班级失败:', error);
     throw error;
   }
 }
@@ -246,7 +230,7 @@ async function createCourses(): Promise<any[]> {
         weeklyHours: 4,
         requiresContinuous: false,
         roomRequirements: {
-          types: ['普通教室', '语音室'],
+          types: ['普通教室', '语音教室'],
           capacity: 45,
           equipment: ['多媒体设备', '音响设备']
         }
@@ -261,7 +245,7 @@ async function createCourses(): Promise<any[]> {
         requiresContinuous: true,
         continuousHours: 2,
         roomRequirements: {
-          types: ['普通教室', '实验室'],
+          types: ['普通教室', '实验教室'],
           capacity: 40,
           equipment: ['实验设备', '多媒体设备']
         }
@@ -274,7 +258,7 @@ async function createCourses(): Promise<any[]> {
         requiresContinuous: true,
         continuousHours: 2,
         roomRequirements: {
-          types: ['普通教室', '实验室'],
+          types: ['普通教室', '实验教室'],
           capacity: 40,
           equipment: ['实验设备', '通风设备']
         }
@@ -286,7 +270,7 @@ async function createCourses(): Promise<any[]> {
         weeklyHours: 2,
         requiresContinuous: false,
         roomRequirements: {
-          types: ['普通教室', '实验室'],
+          types: ['普通教室', '实验教室'],
           capacity: 40,
           equipment: ['实验设备', '显微镜']
         }
@@ -330,8 +314,8 @@ async function createCourses(): Promise<any[]> {
         }
       },
       
-      // 艺体科
-      {
+      // 艺体     
+       {
         name: '体育',
         subject: '体育',
         courseCode: 'PE001',
@@ -339,7 +323,7 @@ async function createCourses(): Promise<any[]> {
         requiresContinuous: true,
         continuousHours: 2,
         roomRequirements: {
-          types: ['体育馆', '操场'],
+          types: ['体育教室', '操场'],
           capacity: 50,
           equipment: ['体育器材']
         }
@@ -351,7 +335,7 @@ async function createCourses(): Promise<any[]> {
         weeklyHours: 1,
         requiresContinuous: false,
         roomRequirements: {
-          types: ['音乐室'],
+          types: ['音乐教室'],
           capacity: 45,
           equipment: ['钢琴', '音响设备']
         }
@@ -363,7 +347,7 @@ async function createCourses(): Promise<any[]> {
         weeklyHours: 1,
         requiresContinuous: false,
         roomRequirements: {
-          types: ['美术室'],
+          types: ['美术教室'],
           capacity: 45,
           equipment: ['画架', '画具']
         }
@@ -375,7 +359,7 @@ async function createCourses(): Promise<any[]> {
         weeklyHours: 1,
         requiresContinuous: false,
         roomRequirements: {
-          types: ['计算机房'],
+          types: ['计算机教室'],
           capacity: 45,
           equipment: ['电脑', '网络']
         }
@@ -393,10 +377,10 @@ async function createCourses(): Promise<any[]> {
       courses.push(course);
     }
 
-    console.log(`✅ 创建了 ${courses.length} 门课程`);
+    console.log(`创建${courses.length} 门课程`);
     return courses;
   } catch (error) {
-    console.error('❌ 创建课程失败:', error);
+    console.error('创建课程失败:', error);
     throw error;
   }
 }/**
@@ -407,7 +391,7 @@ async function createRooms(): Promise<any[]> {
     console.log('🏢 创建教室数据...');
     
     const roomsData = [
-      // 普通教室 - 教学楼A
+      // 普通教�?- 教学楼A
       ...Array.from({ length: 15 }, (_, i) => ({
         name: `教学楼A-${(i + 101).toString()}`,
         roomNumber: `A${(i + 101).toString()}`,
@@ -418,7 +402,7 @@ async function createRooms(): Promise<any[]> {
         equipment: ['智慧黑板', '投影仪', '音响设备', '空调']
       })),
       
-      // 普通教室 - 教学楼B
+      // 普通教�?- 教学楼B
       ...Array.from({ length: 10 }, (_, i) => ({
         name: `教学楼B-${(i + 201).toString()}`,
         roomNumber: `B${(i + 201).toString()}`,
@@ -429,45 +413,44 @@ async function createRooms(): Promise<any[]> {
         equipment: ['智慧黑板', '投影仪', '音响设备', '空调']
       })),
       
-      // 实验室
-      { name: '物理实验室1', roomNumber: 'LAB01', type: '实验室', building: '实验楼', floor: 1, capacity: 40, equipment: ['实验台', '投影仪', '体育器材', '网络设备'] },
-      { name: '物理实验室2', roomNumber: 'LAB02', type: '实验室', building: '实验楼', floor: 1, capacity: 40, equipment: ['实验台', '投影仪', '体育器材', '网络设备'] },
-      { name: '化学实验室1', roomNumber: 'LAB03', type: '实验室', building: '实验楼', floor: 2, capacity: 36, equipment: ['实验台', '投影仪', '音响设备', '空调'] },
-      { name: '化学实验室2', roomNumber: 'LAB04', type: '实验室', building: '实验楼', floor: 2, capacity: 36, equipment: ['实验台', '投影仪', '音响设备', '空调'] },
-      { name: '生物实验室1', roomNumber: 'LAB05', type: '实验室', building: '实验楼', floor: 3, capacity: 40, equipment: ['实验台', '显微镜', '投影仪', '空调'] },
-      { name: '生物实验室2', roomNumber: 'LAB06', type: '实验室', building: '实验楼', floor: 3, capacity: 40, equipment: ['实验台', '显微镜', '投影仪', '空调'] },
+      // 实验教室      { name: '物理实验室', roomNumber: 'LAB01', type: '实验教室', building: '实验楼', floor: 1, capacity: 40, equipment: ['实验设备', '投影仪', '体育器材', '网络设备'] },
+      { name: '物理实验室', roomNumber: 'LAB02', type: '实验教室', building: '实验楼', floor: 1, capacity: 40, equipment: ['实验设备', '投影仪', '体育器材', '网络设备'] },
+      { name: '化学实验室', roomNumber: 'LAB03', type: '实验教室', building: '实验楼', floor: 2, capacity: 36, equipment: ['实验设备', '投影仪', '音响设备', '空调'] },
+      { name: '化学实验室', roomNumber: 'LAB04', type: '实验教室', building: '实验楼', floor: 2, capacity: 36, equipment: ['实验设备', '投影仪', '音响设备', '空调'] },
+      { name: '生物实验室', roomNumber: 'LAB05', type: '实验教室', building: '实验楼', floor: 3, capacity: 40, equipment: ['实验设备', '显微镜', '投影仪', '空调'] },
+      { name: '生物实验室', roomNumber: 'LAB06', type: '实验教室', building: '实验楼', floor: 3, capacity: 40, equipment: ['实验设备', '显微镜', '投影仪', '空调'] },
       
       // 专用教室
-      { name: '计算机房1', roomNumber: 'COM01', type: '计算机房', building: '信息楼', floor: 1, capacity: 50, equipment: ['电脑', '投影仪', '网络设备', '空调'] },
-      { name: '计算机房2', roomNumber: 'COM02', type: '计算机房', building: '信息楼', floor: 1, capacity: 50, equipment: ['电脑', '投影仪', '网络设备', '空调'] },
-      { name: '语音室1', roomNumber: 'LANG01', type: '语音室', building: '信息楼', floor: 2, capacity: 48, equipment: ['音响设备', '投影仪', '网络设备', '空调'] },
-      { name: '语音室2', roomNumber: 'LANG02', type: '语音室', building: '信息楼', floor: 2, capacity: 48, equipment: ['音响设备', '投影仪', '网络设备', '空调'] },
-      { name: '音乐室1', roomNumber: 'MUS01', type: '音乐室', building: '艺术楼', floor: 1, capacity: 45, equipment: ['钢琴', '音响设备', '投影仪', '空调'] },
-      { name: '音乐室2', roomNumber: 'MUS02', type: '音乐室', building: '艺术楼', floor: 1, capacity: 45, equipment: ['钢琴', '音响设备', '投影仪', '空调'] },
-      { name: '美术室1', roomNumber: 'ART01', type: '美术室', building: '艺术楼', floor: 2, capacity: 45, equipment: ['投影仪', '音响设备', '智慧黑板', '空调'] },
-      { name: '美术室2', roomNumber: 'ART02', type: '美术室', building: '艺术楼', floor: 2, capacity: 45, equipment: ['投影仪', '音响设备', '智慧黑板', '空调'] },
+      { name: '计算机房1', roomNumber: 'COM01', type: '计算机教室', building: '信息楼', floor: 1, capacity: 50, equipment: ['电脑', '投影仪', '网络设备', '空调'] },
+      { name: '计算机房2', roomNumber: 'COM02', type: '计算机教室', building: '信息楼', floor: 1, capacity: 50, equipment: ['电脑', '投影仪', '网络设备', '空调'] },
+      { name: '语音教室', roomNumber: 'LANG01', type: '语音教室', building: '信息楼', floor: 2, capacity: 48, equipment: ['音响设备', '投影仪', '网络设备', '空调'] },
+      { name: '语音教室', roomNumber: 'LANG02', type: '语音教室', building: '信息楼', floor: 2, capacity: 48, equipment: ['音响设备', '投影仪', '网络设备', '空调'] },
+      { name: '音乐教室', roomNumber: 'MUS01', type: '音乐教室', building: '艺术楼', floor: 1, capacity: 45, equipment: ['钢琴', '音响设备', '投影仪', '空调'] },
+      { name: '音乐教室', roomNumber: 'MUS02', type: '音乐教室', building: '艺术楼', floor: 1, capacity: 45, equipment: ['钢琴', '音响设备', '投影仪', '空调'] },
+      { name: '美术教室', roomNumber: 'ART01', type: '美术教室', building: '艺术楼', floor: 2, capacity: 45, equipment: ['投影仪', '音响设备', '智慧黑板', '空调'] },
+      { name: '美术教室', roomNumber: 'ART02', type: '美术教室', building: '艺术楼', floor: 2, capacity: 45, equipment: ['投影仪', '音响设备', '智慧黑板', '空调'] },
       
       // 体育场馆
-      { name: '体育馆', roomNumber: 'GYM01', type: '体育馆', building: '体育馆', floor: 1, capacity: 200, equipment: ['体育器材', '音响设备', '投影仪', '空调'] },
-      { name: '乒乓球室', roomNumber: 'TT01', type: '体育馆', building: '体育馆', floor: 1, capacity: 30, equipment: ['体育器材', '音响设备', '空调'] },
+      { name: '体育馆', roomNumber: 'GYM01', type: '体育馆', building: '体育楼', floor: 1, capacity: 200, equipment: ['体育器材', '音响设备', '投影仪', '空调'] },
+      { name: '乒乓球室', roomNumber: 'TT01', type: '体育场馆', building: '体育楼', floor: 1, capacity: 30, equipment: ['体育器材', '音响设备', '空调'] },
       { name: '操场', roomNumber: 'FIELD01', type: '操场', building: '室外', floor: 1, capacity: 500, equipment: ['体育器材', '音响设备'] }
     ];
+
 
     const rooms = [];
     for (const roomData of roomsData) {
       const room = new Room({
         ...roomData,
-        unavailableSlots: [], // 默认全时段可用
-        isActive: true
+        unavailableSlots: [], // 默认全时段可�?        isActive: true
       });
       await room.save();
       rooms.push(room);
     }
 
-    console.log(`✅ 创建了 ${rooms.length} 个教室/场馆`);
+    console.log(`�?创建�?${rooms.length} 个教�?场馆`);
     return rooms;
   } catch (error) {
-    console.error('❌ 创建教室失败:', error);
+    console.error('�?创建教室失败:', error);
     throw error;
   }
 }
@@ -545,10 +528,10 @@ async function createTeachingPlans(
       teachingPlans.push(teachingPlan);
     }
 
-    console.log(`✅ 创建了 ${teachingPlans.length} 个教学计划`);
+    console.log(`创建了 ${teachingPlans.length} 个教学计划`);
     return teachingPlans;
   } catch (error) {
-    console.error('❌ 创建教学计划失败:', error);
+    console.error('创建教学计划失败:', error);
     throw error;
   }
 }
@@ -560,11 +543,11 @@ async function main(): Promise<void> {
   try {
     console.log('🚀 开始生成完整的模拟数据...');
     console.log('📊 数据规模预览:');
-    console.log('   - 教师: 27人 (覆盖13个学科)');
-    console.log('   - 班级: 15个 (高一6个、高二5个、高三4个)');
-    console.log('   - 课程: 13门 (语数英+理化生+政史地+艺体技)');
-    console.log('   - 教室: 40个 (普通教室25个、专用教室15个)');
-    console.log('   - 教学计划: 15个 (每班一个完整计划)');
+    console.log('   - 教师: 27�?(覆盖13个学�?');
+    console.log('   - 班级: 15�?(高一6个、高�?个、高�?�?');
+    console.log('   - 课程: 13�?(语数�?理化�?政史�?艺体技)');
+    console.log('   - 教室: 40�?(普通教�?5个、专用教�?5�?');
+    console.log('   - 教学计划: 15�?(每班一个完整计�?');
     console.log('');
 
     await connectDatabase();
@@ -583,7 +566,7 @@ async function main(): Promise<void> {
     const teachingPlans = await createTeachingPlans(adminUser, classes, courses, teachers);
     
     console.log('');
-    console.log('✅ 完整模拟数据生成完成！');
+    console.log('完整模拟数据生成完成');
     console.log('📈 最终统计:');
     console.log(`   - 教师数量: ${teachers.length}`);
     console.log(`   - 班级数量: ${classes.length}`);
@@ -594,13 +577,13 @@ async function main(): Promise<void> {
     // 计算总课时数
     const totalHours = teachingPlans.reduce((sum, plan) => sum + plan.totalWeeklyHours, 0);
     console.log(`   - 总周课时: ${totalHours} 节`);
-    console.log(`   - 平均每班: ${Math.round(totalHours / classes.length)} 节/周`);
+    console.log(`   - 平均每班: ${Math.round(totalHours / classes.length)} 周`);
     
     console.log('');
-    console.log('🎯 数据已准备就绪，可以进行智能排课！');
+    console.log('🎯 数据已准备就绪，可以进行智能排课');
     
   } catch (error) {
-    console.error('❌ 执行失败:', error);
+    console.error('执行失败:', error);
     process.exit(1);
   } finally {
     await mongoose.disconnect();

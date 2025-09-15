@@ -30,7 +30,7 @@ const router = Router();
  * 创建教学计划
  * POST /api/teaching-plans
  * 
- * 请求体: CreateTeachingPlanRequest
+ * 请求�? CreateTeachingPlanRequest
  * 响应: ApiResponse<TeachingPlanResponse>
  */
 router.post('/', validateCreateTeachingPlan, createTeachingPlan);
@@ -53,13 +53,13 @@ router.get('/', getTeachingPlans);
 router.get('/academic-years', getAvailableAcademicYears);
 
 /**
- * 获取班级的当前教学计划
+ * 获取班级的当前教学计�?
  * GET /api/teaching-plans/current/:classId/:academicYear/:semester
  * 
  * 路径参数:
  *   classId: 班级ID
  *   academicYear: 学年 (格式: 2024-2025)
- *   semester: 学期 (1或2)
+ *   semester: 学期 (1�?)
  * 响应: ApiResponse<TeachingPlanResponse>
  */
 router.get('/current/:classId/:academicYear/:semester', getCurrentPlan);
@@ -80,13 +80,13 @@ router.get('/:id', getTeachingPlanById);
  * 
  * 路径参数:
  *   id: 教学计划ID
- * 请求体: UpdateTeachingPlanRequest
+ * 请求�? UpdateTeachingPlanRequest
  * 响应: ApiResponse<TeachingPlanResponse>
  */
 router.put('/:id', validateUpdateTeachingPlan, updateTeachingPlan);
 
 /**
- * 删除教学计划（软删除）
+ * 删除教学计划（软删除�?
  * DELETE /api/teaching-plans/:id
  * 
  * 路径参数:
@@ -96,7 +96,7 @@ router.put('/:id', validateUpdateTeachingPlan, updateTeachingPlan);
 router.delete('/:id', deleteTeachingPlan);
 
 /**
- * 永久删除教学计划（硬删除）
+ * 永久删除教学计划（硬删除�?
  * DELETE /api/teaching-plans/:id/permanent
  * 
  * 路径参数:
@@ -113,7 +113,7 @@ router.delete('/:id/permanent', permanentDeleteTeachingPlan);
  * 
  * 路径参数:
  *   id: 教学计划ID
- * 请求体: ApproveTeachingPlanRequest
+ * 请求�? ApproveTeachingPlanRequest
  * 响应: ApiResponse<TeachingPlanResponse>
  */
 router.post('/:id/approve', validateApproveTeachingPlan, approveTeachingPlan);

@@ -53,7 +53,7 @@ const UserSchema = new Schema<IUser>({
     required: [true, '用户角色不能为空'],
     enum: {
       values: ['admin', 'staff', 'teacher'],
-      message: '用户角色必须是: admin, staff, teacher 中的一个'
+      message: '用户角色必须是 admin, staff, teacher 中的一个'
     },
     default: 'teacher'
   },

@@ -33,7 +33,7 @@ const router = Router();
  * 创建排课规则
  * POST /api/scheduling-rules
  * 
- * 请求体: CreateSchedulingRulesRequest
+ * 请求�? CreateSchedulingRulesRequest
  * 响应: ApiResponse<SchedulingRulesResponse>
  */
 router.post('/', validateCreateSchedulingRules, createSchedulingRules);
@@ -63,13 +63,13 @@ router.get('/:id', getSchedulingRulesById);
  * 
  * 路径参数:
  *   id: 排课规则ID
- * 请求体: UpdateSchedulingRulesRequest
+ * 请求�? UpdateSchedulingRulesRequest
  * 响应: ApiResponse<SchedulingRulesResponse>
  */
 router.put('/:id', validateUpdateSchedulingRules, updateSchedulingRules);
 
 /**
- * 删除排课规则（软删除）
+ * 删除排课规则（软删除�?
  * DELETE /api/scheduling-rules/:id
  * 
  * 路径参数:
@@ -79,7 +79,7 @@ router.put('/:id', validateUpdateSchedulingRules, updateSchedulingRules);
 router.delete('/:id', deleteSchedulingRules);
 
 /**
- * 永久删除排课规则（硬删除）
+ * 永久删除排课规则（硬删除�?
  * DELETE /api/scheduling-rules/:id/permanent
  * 
  * 路径参数:
@@ -106,7 +106,7 @@ router.post('/:id/set-default', setDefaultRules);
  * 
  * 路径参数:
  *   academicYear: 学年 (格式: 2024-2025)
- *   semester: 学期 (1或2)
+ *   semester: 学期 (1�?)
  * 响应: ApiResponse<SchedulingRulesResponse>
  */
 router.get('/default/:academicYear/:semester', getDefaultRules);
@@ -117,10 +117,10 @@ router.get('/default/:academicYear/:semester', getDefaultRules);
  * 
  * 路径参数:
  *   id: 源排课规则ID
- * 请求体:
+ * 请求�?
  *   targetAcademicYear: 目标学年
  *   targetSemester: 目标学期
- *   newName: 新规则名称
+ *   newName: 新规则名�?
  * 响应: ApiResponse<SchedulingRulesResponse>
  */
 router.post('/:id/copy', copySchedulingRules);
